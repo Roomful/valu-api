@@ -853,6 +853,66 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": "service__Community__search_communities"
   },
   {
+    "key": "Community.search-my-communities",
+    "service": "Community",
+    "action": "search-my-communities",
+    "fn": "search_my_communities",
+    "method": "searchMyCommunities",
+    "toolName": "service__Community__search_my_communities",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Searches communities belonging to the current user within the current network — the communities they have joined, their pinned ones, or pending invitations. Use this when the user asks about their own communities (search-communities lists open ones anyone can join). Returns {communities[], nextCursor}; every community carries communityId, communityTitle, networkId and a ready-made entity link in its `tag` field (`@[community:communityId|Name]`) — paste that `tag` verbatim when linking to the community and NEVER assemble one from ids yourself. With filter \"invites\" each community also carries `invitation` ({invitationId, initiatorUserId, role, message, invitedAt}).",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "read-through",
+      "ttlMs": 30000,
+      "key": null
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{communities: object[], nextCursor: string}",
+      "description": "A page of the communities the caller joined or pinned, or their invitations; each with its entity tag."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "filter",
+          "type": "string",
+          "description": "Community filter. Must be one of: \"all\" — all communities the current user has joined; \"pinned\" — the user's pinned communities only; \"invites\" — communities the user has been invited to but not yet joined."
+        }
+      ],
+      "optional": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "Search query to filter communities by name. Not applied to \"invites\"."
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "description": "Pagination cursor — the nextCursor of the previous page. Omit for the first page."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "description": "Number of results to return. Defaults to 10."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Developer.create-application",
     "service": "Developer",
     "action": "create-application",

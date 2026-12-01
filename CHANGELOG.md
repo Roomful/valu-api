@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.6.0 — 2026-12-01
+
+### Added
+
+- **`valu.Community.searchMyCommunities({filter, query?, cursor?, size?})`.**
+  The communities the signed-in user belongs to in the current network, as
+  `valu.Rooms.searchMyRooms` is for rooms: `filter` is `"all"` (joined),
+  `"pinned"` or `"invites"` (pending invitations, each with an `invitation`).
+  Answers `{communities, nextCursor}`; pass `nextCursor` back as `cursor` for
+  the next page (empty = no more). Every community carries its entity link in
+  `tag` (`@[community:communityId|Name]`). Served over the Roomful socket
+  (`community:searchCommunities`, invitations from `request:listRequests`),
+  scope `community:read`, consent tier, like `valu.Community.searchCommunities`.
+  Valu Social declares it as the Community service's `search-my-communities`
+  intent; only that intent was taken from the app's manifest.
+
 ## 2.5.0 — 2026-11-27
 
 ### Changed

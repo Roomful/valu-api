@@ -325,6 +325,61 @@ export const CASES = [
     },
   },
   {
+    key: 'Community.search-my-communities',
+    name: 'all is the joined slice, nameless memberships dropped, each with its entity tag',
+    params: { filter: 'all', query: 'mak' },
+    rpc: { 'community:searchCommunities': ok({
+      communities: [{ communityId: 'c-1', communityTitle: 'Makers | Lab' }, { communityId: 'c-sys', communityTitle: ' ' }],
+      nextCursor: 'n-1',
+    }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { query: 'mak', filter: 'joined', cursor: '', limit: 10 });
+      assert.deepEqual(ack.data, {
+        communities: [{ communityId: 'c-1', communityTitle: 'Makers | Lab', tag: '@[community:c-1|Makers Lab]' }],
+        nextCursor: 'n-1',
+      });
+    },
+  },
+  {
+    key: 'Community.search-my-communities',
+    name: 'pinned is the pinned slice and passes the cursor through',
+    params: { filter: 'pinned', cursor: 'n-1', size: 3 },
+    rpc: { 'community:searchCommunities': ok({ communities: [] }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { query: '', filter: 'pinned', cursor: 'n-1', limit: 3 });
+      assert.deepEqual(ack.data, { communities: [], nextCursor: '' });
+    },
+  },
+  {
+    key: 'Community.search-my-communities',
+    name: 'invites are the pending Community requests of this network, the cursor is the next offset',
+    params: { filter: 'invites', cursor: '2', size: 2 },
+    rpc: { 'request:listRequests': ok({ requests: [
+      { id: 'q-1', type: 'Community', status: 'pending', networkId: 'roomful', initiatorUserId: 'u-2', created: 7,
+        data: { communityId: 'c-9', communityTitle: 'Garden' } },
+      { id: 'q-2', type: 'Community', status: 'pending', networkId: 'elsewhere', data: { communityId: 'c-8', communityTitle: 'Other' } },
+    ] }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { type: 'Community', offset: 2, size: 2 });
+      assert.deepEqual(ack.data.communities, [{
+        communityId: 'c-9', communityTitle: 'Garden', thumbnailId: '', networkId: 'roomful',
+        invitation: { invitationId: 'q-1', initiatorUserId: 'u-2', role: 'Participant', message: '', invitedAt: 7 },
+        tag: '@[community:c-9|Garden]',
+      }]);
+      assert.equal(ack.data.nextCursor, '4');
+    },
+  },
+  {
+    key: 'Community.search-my-communities',
+    name: 'an unknown filter is refused before any RPC',
+    params: { filter: 'favourite' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
     key: 'Community.get-community-info',
     params: { communityId: 'c-1' },
     rpc: { 'community:getInfoAndSubscribe': ok({ community: { communityId: 'c-1' } }) },

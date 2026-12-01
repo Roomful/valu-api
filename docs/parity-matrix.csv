@@ -14,6 +14,7 @@ service,function,channel,mutates,cache,scopes,server_tool,status,returns
 "Community","get-community-info","roomful","read","read-through","community:read","service__Community__get_community_info","implemented","{community: object}"
 "Community","get-posts","roomful","read","read-through","community:read","service__Community__get_posts","implemented","{rootChannelId: string, messages: object[]}"
 "Community","search-communities","roomful","read","read-through","community:read","service__Community__search_communities","implemented","{communities: object[]}"
+"Community","search-my-communities","roomful","read","read-through","community:read","","implemented","{communities: object[], nextCursor: string}"
 "Developer","create-application","app-state","write","none","developer:write","","implemented","{appId: string, devId: string, name: string, slug: string, url: string}"
 "Developer","list-applications","app-state","read","none","developer:read","","implemented","{applications: object[]}"
 "Events","create-meeting","roomful","write","none","events:write","service__Events__create_meeting","implemented","{meetingId: string, meeting: object}"

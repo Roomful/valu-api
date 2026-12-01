@@ -1,6 +1,6 @@
 # The Valu Service SDK
 
-A library of **65 socket functions** over **one** connection, the Roomful
+A library of **66 socket functions** over **one** connection, the Roomful
 platform socket: one implementation of every Valu service call, reusable from
 the Valu Social application, from a Node script, from a server-side agent, and
 from an iframe application once it has a socket.
@@ -83,7 +83,7 @@ Two ways in, one path after that — [connecting.md](connecting.md).
 | Auth | `src/auth/` | the app token, and never the session |
 | Application state | `src/app-state/AppState.js` | the three functions no RPC can answer |
 | Upload | `src/upload/ResourceUpload.js` | register → link → PUT → complete |
-| Implementations | `src/services/impl/` | the 65 functions themselves |
+| Implementations | `src/services/impl/` | the 66 functions themselves |
 | Function surface | `src/services/api.js` | `valu.Users.current()` — the tree, and `createValuServices` |
 | SDK-declared | `scripts/extensions.js` | functions this package declares where the manifest has a gap |
 

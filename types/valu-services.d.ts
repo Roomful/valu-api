@@ -480,6 +480,33 @@ export interface CommunitySearchCommunitiesParams {
 }
 
 /**
+ * Community.search-my-communities — A page of the communities the caller joined or pinned, or their invitations; each with its entity tag.
+ */
+export type CommunitySearchMyCommunitiesResult = {communities: Record<string, any>[], nextCursor: string};
+
+/**
+ * Community.search-my-communities — Searches communities belonging to the current user within the current network — the communities they have joined, their pinned ones, or pending invitations. Use this when the user asks about their own communities (search-communities lists open ones anyone can join). Returns {communities[], nextCursor}; every community carries communityId, communityTitle, networkId and a ready-made entity link in its `tag` field (`@[community:communityId|Name]`) — paste that `tag` verbatim when linking to the community and NEVER assemble one from ids yourself. With filter "invites" each community also carries `invitation` ({invitationId, initiatorUserId, role, message, invitedAt}).
+ */
+export interface CommunitySearchMyCommunitiesParams {
+  /**
+   * Community filter. Must be one of: "all" — all communities the current user has joined; "pinned" — the user's pinned communities only; "invites" — communities the user has been invited to but not yet joined.
+   */
+  filter: string;
+  /**
+   * Search query to filter communities by name. Not applied to "invites".
+   */
+  query?: string;
+  /**
+   * Pagination cursor — the nextCursor of the previous page. Omit for the first page.
+   */
+  cursor?: string;
+  /**
+   * Number of results to return. Defaults to 10.
+   */
+  size?: number;
+}
+
+/**
  * Developer.create-application — The application that was registered in the Developer Portal.
  */
 export type DeveloperCreateApplicationResult = {appId: string, devId: string, name: string, slug: string, url: string};
@@ -4888,6 +4915,12 @@ export interface ValuServices {
      * @scope community:read
      */
     searchCommunities(params?: CommunitySearchCommunitiesParams): Promise<ValuAck<CommunitySearchCommunitiesResult>>;
+    /**
+     * Searches communities belonging to the current user within the current network — the communities they have joined, their pinned ones, or pending invitations. Use this when the user asks about their own communities (search-communities lists open ones anyone can join). Returns {communities[], nextCursor}; every community carries communityId, communityTitle, networkId and a ready-made entity link in its `tag` field (`@[community:communityId|Name]`) — paste that `tag` verbatim when linking to the community and NEVER assemble one from ids yourself. With filter "invites" each community also carries `invitation` ({invitationId, initiatorUserId, role, message, invitedAt}).
+     * @channel roomful
+     * @scope community:read
+     */
+    searchMyCommunities(params: CommunitySearchMyCommunitiesParams): Promise<ValuAck<CommunitySearchMyCommunitiesResult>>;
   };
   /**
    * Developer Portal service for creating and listing the current user's applications.

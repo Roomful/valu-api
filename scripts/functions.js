@@ -110,6 +110,7 @@ export const RETURNS = {
 
   // --- Community -----------------------------------------------------------
   'Community.search-communities': { type: '{communities: object[]}', description: 'Open communities matching the query.' },
+  'Community.search-my-communities': { type: '{communities: object[], nextCursor: string}', description: 'A page of the communities the caller joined or pinned, or their invitations; each with its entity tag.' },
   'Community.get-community-info': { type: '{community: object}', description: 'The community record; subscribes the caller as a side effect.' },
   'Community.get-channels': { type: '{communityId: string, channels: object[]}', description: 'The community\'s channels, each stamped with rootChannelId.' },
   'Community.get-posts': { type: '{rootChannelId: string, messages: object[]}', description: 'A page of channel posts with engagement counts.' },

@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **65** of them, on **38** services, and the same
-65 are available from a Valu Social build, from a Node script, from a
+are **66** of them, on **38** services, and the same
+66 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -137,6 +137,9 @@ Community service for browsing communities, listing channels, and loading posts 
   <sub>Roomful socket</sub>
 - `valu.Community.searchCommunities({ query?, limit?, afterCommunityId? }?)` → `{communities: object[]}`
   Search for available communities. Returns community objects with communityId, name, description, and other properties.
+  <sub>Roomful socket</sub>
+- `valu.Community.searchMyCommunities({ filter, query?, cursor?, size? })` → `{communities: object[], nextCursor: string}`
+  Searches communities belonging to the current user within the current network — the communities they have joined, their pinned ones, or pending invitations. Use this when the user asks about their own communities (search-communities lists open ones anyone can join). Returns {communities[], nextCursor}; every community carries communityId, communityTitle, networkId and a ready-made entity link in its `tag` field (`@[community:communityId|Name]`) — paste that `tag` verbatim when linking to the community and NEVER assemble one from ids yourself. With filter "invites" each community also carries `invitation` ({invitationId, initiatorUserId, role, message, invitedAt}).
   <sub>Roomful socket</sub>
 
 ## Developer

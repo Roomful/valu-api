@@ -8,10 +8,10 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **65** |
-| — of them declared by the application's manifest | 64 |
+| functions in the catalogue | **66** |
+| — of them declared by the application's manifest | 65 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **65** |
+| implemented in this package | **66** |
 | declared intents excluded (only the application can serve them) | **82** |
 | server tools with no declared intent | **7** |
 
@@ -23,7 +23,7 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 54 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 55 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
 | `local` | 8 | computed by the SDK |
 
@@ -46,6 +46,7 @@ and the one a caller has to satisfy before the call can work.
 | Community | `get-community-info` | `roomful` | read | `read-through` | `service__Community__get_community_info` | implemented |
 | Community | `get-posts` | `roomful` | read | `read-through` | `service__Community__get_posts` | implemented |
 | Community | `search-communities` | `roomful` | read | `read-through` | `service__Community__search_communities` | implemented |
+| Community | `search-my-communities` | `roomful` | read | `read-through` | — | implemented |
 | Developer | `create-application` | `app-state` | write | `none` | — | implemented |
 | Developer | `list-applications` | `app-state` | read | `none` | — | implemented |
 | Events | `create-meeting` | `roomful` | write | `none` | `service__Events__create_meeting` | implemented |
