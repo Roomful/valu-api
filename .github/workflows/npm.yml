@@ -1,9 +1,25 @@
-name: Publish to npm
+name: Publish the release
 
-# A release is a version in package.json that npm does not have yet. When a
-# push to main brings one, this tests the package, publishes it and tags the
-# commit with a GitHub release of the same name (no `v`, as 1.1.3 was).
-# Pushing main without changing the version publishes nothing.
+# A GITHUB RELEASE is how this package is published. Publishing a release --
+# from the Releases page, or `gh release create 2.8.0 --notes-file notes.md`
+# -- tests the package at that tag, publishes it to npm, attaches the packed
+# tarball to the release, and asks Valu Docs to rebuild. The release name is
+# the version, with no `v` (as 1.1.3 was); a `v` prefix is accepted and
+# matched against package.json, and a release whose tag and package.json
+# disagree fails here rather than publishing the wrong version.
+#
+# A push to main that brings a version npm does not have yet still publishes
+# it and cuts the release itself -- that is how 2.1.0 through 2.7.0 shipped,
+# and it stays, so a merged version bump is never left unpublished. Delete the
+# `push:` trigger below if the release should become the only way to publish.
+# (A release this workflow creates with GITHUB_TOKEN does not trigger
+# workflows, so the two paths cannot publish the same version twice; and a
+# version npm already has publishes nothing on either path.)
+#
+# NOTES: the release body is the CHANGELOG.md section for that version
+# (scripts/release-notes.mjs). A release cut by hand with notes of its own
+# keeps them; one cut empty is filled in from the CHANGELOG; a version the
+# CHANGELOG does not describe falls back to GitHub's generated notes.
 #
 # Run it by hand (workflow_dispatch) to see what would be packed and whether
 # the credentials still work; it publishes only when `dry_run` is off and the
@@ -31,6 +47,8 @@ name: Publish to npm
 # is still used as a fallback.
 
 on:
+  release:
+    types: [published]
   push:
     branches: [main]
     paths: [package.json]
@@ -55,7 +73,11 @@ jobs:
     env:
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
+      # On a release, the tag -- not the branch: a release may be cut from a
+      # commit main has moved past.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -65,11 +87,24 @@ jobs:
       # Trusted Publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
       - run: npm install -g npm@11
 
+      # A tag name is whatever the person who cut the release typed, so it
+      # reaches the shell as an environment variable rather than as ${{ }}
+      # inside the script.
       - name: Which version
         id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           version=$(node -p "require('./package.json').version")
+          tag="${TAG:-$version}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "release" ] && [ "${tag#v}" != "$version" ]; then
+            echo "::error::Release $tag was cut from a commit whose package.json says $version. Retag the release, or bump the version and cut it again."
+            exit 1
+          fi
+
           if npm view "@arkeytyp/valu-api@$version" version > /dev/null 2>&1; then
             echo "new=false" >> "$GITHUB_OUTPUT"
             echo "$version is on npm already: nothing to publish."
@@ -81,7 +116,7 @@ jobs:
       - name: Decide
         id: decide
         run: |
-          if [ "${{ steps.version.outputs.new }}" = "true" ] && { [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.dry_run }}" = "false" ]; }; then
+          if [ "${{ steps.version.outputs.new }}" = "true" ] && { [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ inputs.dry_run }}" = "false" ]; }; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -160,28 +195,83 @@ jobs:
         if: steps.decide.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         run: npm test
 
-      - name: What would be packed
+      # The tarball the release carries, built from the same commit as the
+      # publish below, so what GitHub serves and what npm serves are the same
+      # package.
+      - name: Pack
+        id: pack
         if: steps.decide.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
-        run: npm pack --dry-run
+        run: |
+          set -euo pipefail
+          tarball=$(npm pack --silent)
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+          echo "What this publishes, $tarball:"
+          tar -tzf "$tarball" | sort
+
+      # The notes are the CHANGELOG's section for this version; a version it
+      # does not describe falls back to GitHub's generated notes, which is a
+      # release with a comparison link and nothing else.
+      - name: Write the notes
+        id: notes
+        if: steps.decide.outputs.publish == 'true' || github.event_name == 'release'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if node scripts/release-notes.mjs "$VERSION" > release-notes.md; then
+            echo "from_changelog=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "from_changelog=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CHANGELOG.md has no section for $VERSION; the release gets GitHub's generated notes."
+          fi
+
+      # A release cut by hand with notes of its own keeps them; one cut empty
+      # -- `gh release create 2.8.0` with no --notes -- is given the
+      # CHANGELOG's, so no release is published with an empty body again.
+      - name: Give an empty release its notes
+        if: github.event_name == 'release' && steps.notes.outputs.from_changelog == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          if [ -n "$(printf '%s' "$BODY" | tr -d '[:space:]')" ]; then
+            echo "The release has notes of its own: left as they are."
+          else
+            gh release edit "$TAG" --notes-file release-notes.md
+            echo "Filled the release's empty body from CHANGELOG.md."
+          fi
 
       - name: Publish
         if: steps.decide.outputs.publish == 'true'
         run: npm publish --access public
 
-      # A release of this name may exist already -- somebody cut one by hand
-      # while the publish was broken -- and that is not a reason to end a
-      # successful publish red.
-      - name: Tag it
+      # The push path cuts the release the publish deserves. A release of this
+      # name may exist already -- somebody cut one by hand while the publish
+      # was broken -- and that is not a reason to end a successful publish red.
+      - name: Cut the release
+        if: steps.decide.outputs.publish == 'true' && github.event_name != 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          FROM_CHANGELOG: ${{ steps.notes.outputs.from_changelog }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "A GitHub release named $TAG exists already: left as it is."
+          elif [ "$FROM_CHANGELOG" = "true" ]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi
+
+      # --clobber: a rerun of a failed publish replaces the asset rather than
+      # ending red on a name that is already there.
+      - name: Attach the package to the release
         if: steps.decide.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            echo "A GitHub release named $VERSION exists already: left as it is."
-          else
-            gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
-          fi
+          TAG: ${{ steps.version.outputs.tag }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: gh release upload "$TAG" "$TARBALL" --clobber
 
       # Valu Docs builds its Explorer from whatever @arkeytyp/valu-api npm
       # serves at build time. notify_docs.yaml asks for that build on the same
