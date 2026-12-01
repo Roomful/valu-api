@@ -118,7 +118,7 @@ app page  https://<slug>-ws-<ws>.valuguru.app/            (top-level window)
     │     ├─ guard:   parent-only, one bound origin, resolve(origin) → app, nesting rule
     │     ├─ auth:    session in the iframe's (partitioned) localStorage; token redeem
     │     ├─ perms:   allow-list · validateParams · scope tier · grants · consent
-    │     ├─ master:  ValuSocketConnection {sessionId} + socket.io-client 2.5.0 → api.roomful.net
+    │     ├─ master:  ValuSocketConnection {sessionId} + socket.io-client 2.5.0 → api.valu-social.com
     │     ├─ guru:    GuruClient (WebSocket, one-time token per connect) → valuguru.texpo.io
     │     └─ sdk:     createValuServices({ socket, applicationId, cache: null, config })
     ├─ popup  sign-in  on a Valu origin (valusocial-web page) ──token──▶ host iframe only
@@ -163,7 +163,7 @@ app page  https://<slug>-ws-<ws>.valuguru.app/            (top-level window)
 `ValuSocketConnection` (`src/socket/ValuSocketConnection.js`), the
 `{sessionId}` door:
 
-- Construct with `{ sessionId, io, fetchImpl: fetch, host: 'api.roomful.net', onConnectionLost }`.
+- Construct with `{ sessionId, io, fetchImpl: fetch, host: 'api.valu-social.com', onConnectionLost }`.
   `io` is the socket.io-client 2.5.0 factory passed in by the bundle; never let
   valu-api fall back to its dynamic import.
 - The connection is ready on the `user_info` push; `selfUserId`, `networkId`,
@@ -183,7 +183,7 @@ app page  https://<slug>-ws-<ws>.valuguru.app/            (top-level window)
 modelled on the connect path of `AiGuruService.js` and **nothing else** from
 it:
 
-1. Mint: `POST https://api.roomful.net/api/v1/auth/getOneTimeAuthToken`, headers
+1. Mint: `POST https://api.valu-social.com/api/v1/auth/getOneTimeAuthToken`, headers
    `Content-Type: application/json`, `X-Session-Id`, `X-Network: <networkId>`
    when known, body `{}` → `data.token`.
 2. Open `wss://valuguru.texpo.io/?token=<token>&client=host` (§4.9 for the
@@ -226,7 +226,7 @@ explicit milestone. Where `location.ancestorOrigins` exists, the host also
 refuses to run if any ancestor is not an allowed origin.
 
 **Response headers** on `/host/` and its bundle, set by the server:
-`Content-Security-Policy: frame-ancestors https://*.valuguru.app; default-src 'self'; connect-src 'self' https://api.roomful.net wss://api.roomful.net https://valuguru.texpo.io wss://valuguru.texpo.io; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'`,
+`Content-Security-Policy: frame-ancestors https://*.valuguru.app; default-src 'self'; connect-src 'self' https://api.valu-social.com wss://api.valu-social.com https://valuguru.texpo.io wss://valuguru.texpo.io; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'`,
 `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`,
 `Cache-Control: no-cache` for the HTML and immutable, hashed names for the
 bundle; `consent.html` is served with `frame-ancestors 'none'` instead
@@ -338,10 +338,10 @@ enforces grants per app; the shared session is never shared with app code.
    page and any other frame cannot. The page never reads a target origin from
    its URL. Then it closes. Cancel posts `{type:'valu-host:token', cancelled:true}`
    and closes. `master` names the master API host the build talks to
-   (`api.roomful.net`, or `dev.roomful.net` for a dev-API build); the host
+   (`api.valu-social.com`, or `dev.roomful.net` for a dev-API build); the host
    refuses a token whose `master` differs from its own with `master_mismatch`
    instead of a generic redeem failure **(my call)**.
-4. The host redeems: `POST https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/<token>`,
+4. The host redeems: `POST https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/<token>`,
    body `{}`, no credential. Valid iff HTTP 2xx **and** `error.status === false`
    and `data.user_id` is non-empty. It switches the session into the app's
    home network when needed ("Network" below), stores the session for that
@@ -359,7 +359,7 @@ enforces grants per app; the shared session is never shared with app code.
    `unavailable`) rejects the pending `signIn()` at once, with that code, and
    closes the popup.
 
-**On every host start with a stored session:** `GET https://api.roomful.net/api/v1/auth/check`
+**On every host start with a stored session:** `GET https://api.valu-social.com/api/v1/auth/check`
 with `X-Session-Id`. A JSON `error.code === 401` clears the session. Otherwise
 the master socket connects; `user_info` provides user and network. A session
 that cannot be checked at all is kept, not cleared (§4.11). **(2026-10-21)**
@@ -527,7 +527,7 @@ first sign-in) are out of the core; every scope is asked on first use (D6).
 ### 4.7 API services
 
 **Service functions** run through valu-api's own SDK inside the host:
-`createValuServices({ socket: masterConnection, applicationId: <stamped id>, cache: null, fetchImpl: fetch, config: { webBase: 'https://live.valuverse.io', apiGate: 'https://api.roomful.net' } })`,
+`createValuServices({ socket: masterConnection, applicationId: <stamped id>, cache: null, fetchImpl: fetch, config: { webBase: 'https://live.valuverse.io', apiGate: 'https://api.valu-social.com' } })`,
 re-created whenever the master connection instance is replaced (§4.2). The
 host dispatches `api:call` as `services.call('<service>.<action>', params)`
 and returns the ValuAck unchanged. `webBase` is configuration (it only builds
@@ -703,7 +703,7 @@ an Auth page gets the round trip for free. Signed out, it navigates to
 session `ApplicationStore` holds. `HOST_ORIGIN` and the build's master API
 host come from the platform build config (`.valu-build.json`); the page ships
 in every brand build. The dev web deploys on a push to `develop`, in two
-builds: `texpo.io` against `api.roomful.net`, which M3 uses for testing before
+builds: `texpo.io` against `api.valu-social.com`, which M3 uses for testing before
 any production web deploy, and `dev.texpo.io` against `dev.roomful.net`, whose
 tokens the production host refuses (§4.4 step 3). Production brand sites get
 the page with their next manual `prod_deploy.yml` run.

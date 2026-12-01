@@ -1530,7 +1530,7 @@ test('the Guru client mints its one-time token with the host session and the mas
   assert.equal(await mintToken(), 'ott-42');
   assert.equal(fetchImpl.calls.length, 1);
   const [{ url, init }] = fetchImpl.calls;
-  assert.equal(url, 'https://api.roomful.net/api/v1/auth/getOneTimeAuthToken');
+  assert.equal(url, 'https://api.valu-social.com/api/v1/auth/getOneTimeAuthToken');
   assert.equal(init.method, 'POST');
   assert.equal(init.body, '{}');
   assert.deepEqual(init.headers, { 'Content-Type': 'application/json', 'X-Session-Id': SESSION.sessionId, 'X-Network': 'n1' });

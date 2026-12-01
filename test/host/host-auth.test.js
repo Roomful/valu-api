@@ -85,7 +85,7 @@ test('redeem posts the token to the master with an empty JSON body and no creden
   await auth.redeem(TOKEN, { homeNetworkId: 'n1' });
 
   assert.equal(inner.calls.length, 1);
-  assert.equal(inner.calls[0].url, `https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/${TOKEN}`);
+  assert.equal(inner.calls[0].url, `https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/${TOKEN}`);
   assert.equal(inner.calls[0].method, 'POST');
   assert.deepEqual(inner.calls[0].headers, { 'Content-Type': 'application/json' });
   assert.deepEqual(bodies, ['{}']);
@@ -363,7 +363,7 @@ test('restore returns the session on 200', async () => {
   assert.deepEqual(await auth.restore({ homeNetworkId: 'n1' }), { userId: 'u1', sessionId: SESSION, networkId: 'n1' });
 
   assert.equal(fetch.calls.length, 1);
-  assert.equal(fetch.calls[0].url, 'https://api.roomful.net/api/v1/auth/check');
+  assert.equal(fetch.calls[0].url, 'https://api.valu-social.com/api/v1/auth/check');
   assert.equal(fetch.calls[0].method, 'GET');
   assert.deepEqual(fetch.calls[0].headers, { 'X-Session-Id': SESSION });
   assert.equal(sessionStore.get('n1').sessionId, SESSION, 'a good session stays stored');

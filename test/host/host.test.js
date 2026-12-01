@@ -166,7 +166,7 @@ test('createHost wires the bridge with the config origins', async () => {
   );
   // master: the stored session was checked there, and the socket went there
   assert.ok(env.fetchImpl.urls().includes('https://master.example.test/api/v1/auth/check'));
-  assert.ok(!env.fetchImpl.urls().some((url) => url.includes('api.roomful.net')), 'the default master is not asked');
+  assert.ok(!env.fetchImpl.urls().some((url) => url.includes('api.valu-social.com')), 'the default master is not asked');
   assert.match(env.io.calls[0].url, /master\.example\.test/);
   assert.equal(env.last().name, MSG.READY);
   assert.equal(env.last().message.host.signedIn, true);
@@ -221,8 +221,8 @@ test('createHost defaults: the production hosts, master and the four Valu sign-i
     env.fetchImpl.urls()[0],
     `https://valuguru.texpo.io/api/host/v1/resolve?origin=${encodeURIComponent(APP_ORIGIN)}`,
   );
-  assert.ok(env.fetchImpl.urls().includes('https://api.roomful.net/api/v1/auth/check'));
-  assert.match(env.io.calls[0].url, /api\.roomful\.net/);
+  assert.ok(env.fetchImpl.urls().includes('https://api.valu-social.com/api/v1/auth/check'));
+  assert.match(env.io.calls[0].url, /api\.valu-social\.com/);
   env.send({ name: MSG.CALL, message: { service: 'Groups', action: 'list-groups', params: {}, requestId: 1 } });
   for (let i = 0; i < 20 && !env.WebSocketImpl.last?.sent.length; i += 1) await settle();
   assert.equal(env.WebSocketImpl.last.url, 'wss://valuguru.texpo.io/?token=ott-1&client=host');
@@ -233,17 +233,17 @@ test('createHost defaults: a token from each of the four Valu origins is redeeme
     const env = page();
     env.hello();
     await settle();
-    env.host.dispatch({ data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.roomful.net' }, origin, source: { popup: true } });
+    env.host.dispatch({ data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.valu-social.com' }, origin, source: { popup: true } });
     for (let i = 0; i < 20 && env.authPushes().length === 0; i += 1) await settle();
     assert.equal(env.authPushes().at(-1)?.signedIn, true, `${origin} signs the user in`);
-    assert.ok(env.fetchImpl.urls().includes('https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/ott-1'));
+    assert.ok(env.fetchImpl.urls().includes('https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/ott-1'));
   }
 
   for (const origin of ['https://evil.example', 'https://live.valuverse.io.evil.example', 'http://texpo.io', APP_ORIGIN]) {
     const env = page();
     env.hello();
     await settle();
-    env.host.dispatch({ data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.roomful.net' }, origin, source: { popup: true } });
+    env.host.dispatch({ data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.valu-social.com' }, origin, source: { popup: true } });
     await settle();
     await settle();
     assert.equal(env.authPushes().length, 0, `${origin} is not trusted`);
@@ -256,7 +256,7 @@ test('a signInOrigins list the page gets wrong allows nobody, and one it leaves 
   wrong.hello();
   await settle();
   wrong.host.dispatch({
-    data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.roomful.net' }, origin: 'https://live.valuverse.io', source: { popup: true },
+    data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.valu-social.com' }, origin: 'https://live.valuverse.io', source: { popup: true },
   });
   await settle();
   await settle();
@@ -266,7 +266,7 @@ test('a signInOrigins list the page gets wrong allows nobody, and one it leaves 
   left.hello();
   await settle();
   left.host.dispatch({
-    data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.roomful.net' }, origin: 'https://texpo.io', source: { popup: true },
+    data: { type: POPUP_MSG.TOKEN, token: 'ott-1', master: 'api.valu-social.com' }, origin: 'https://texpo.io', source: { popup: true },
   });
   for (let i = 0; i < 20 && left.authPushes().length === 0; i += 1) await settle();
   assert.equal(left.authPushes().at(-1)?.signedIn, true);

@@ -24,7 +24,7 @@ export const VALU_ORIGINS = Object.freeze([
   { origin: 'https://valu-social.com', why: 'Valu Social: sign-in and the framing app.' },
   { origin: 'https://chabaduniverse.com', why: 'Valu Social (Chabad Universe brand): sign-in and the framing app.' },
   { origin: 'https://app.roomful.net', why: 'The Roomful web app that resource share links point at.' },
-  { origin: 'https://api.roomful.net', why: 'The Roomful API: resource thumbnails and files.' },
+  { origin: 'https://api.valu-social.com', why: 'The Roomful API: resource thumbnails and files.' },
 ].map((entry) => Object.freeze(entry)));
 
 /**

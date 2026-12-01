@@ -32,7 +32,7 @@ import { FakeStorage, fakeAuthFetch } from '../helpers/hostFakes.js';
 // Fakes and helpers
 // ---------------------------------------------------------------------------
 
-const MASTER = 'api.roomful.net';
+const MASTER = 'api.valu-social.com';
 const SIGN_IN = 'https://live.valuverse.io';
 const SIGN_IN_ORIGINS = ['https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io'];
 const TOKEN = 'ott-SECRET-TOKEN';

@@ -149,7 +149,7 @@ test('the handshake is the one the platform already answers', async () => {
   const socket = await openValuSocket({ sessionId: SESSION, io, bootstrap: false });
 
   const [{ url, options }] = io.calls;
-  assert.match(url, /^wss:\/\/api\.roomful\.net\?sessionId=/);
+  assert.match(url, /^wss:\/\/api\.valu-social\.com\?sessionId=/);
   assert.ok(url.includes(encodeURIComponent(SESSION)), 'the credential rides the handshake query');
   assert.equal(options.path, '/socket', 'not the socket.io default');
   assert.deepEqual(options.transports, ['websocket']);
@@ -224,7 +224,7 @@ test('a handshake the platform never answers fails, and says what that means', a
 
   await assert.rejects(() => connection.connect(), (error) => {
     assert.match(error.message, /user_info timeout after 20ms/);
-    assert.match(error.message, /host=api\.roomful\.net/);
+    assert.match(error.message, /host=api\.valu-social\.com/);
     assert.match(error.message, /rejected session/, 'the likely cause, not just the symptom');
     assert.ok(!error.message.includes(SESSION), 'a rejection is the most-logged value this object produces');
     return true;

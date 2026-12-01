@@ -179,7 +179,7 @@ import {
 export const DEV_SIGN_IN_ORIGINS = Object.freeze(['http://localhost:3005']);
 
 const DEFAULT_CONFIG = Object.freeze({
-  master: 'api.roomful.net',
+  master: 'api.valu-social.com',
   signInOrigins: Object.freeze([]),
   allowedAncestors: Object.freeze(['https://*.valuguru.app']),
   devAncestors: Object.freeze(['http://localhost:*', 'http://127.0.0.1:*']),
@@ -294,7 +294,7 @@ export const defaultMakeServices = (fetchImpl) => (connection, app) => createVal
   applicationId: app.slug,
   cache: null,
   fetchImpl,
-  config: { webBase: 'https://live.valuverse.io', apiGate: 'https://api.roomful.net' },
+  config: { webBase: 'https://live.valuverse.io', apiGate: 'https://api.valu-social.com' },
 });
 
 /**

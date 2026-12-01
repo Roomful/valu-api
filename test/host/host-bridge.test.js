@@ -1085,7 +1085,7 @@ test('the default makeServices serves over the master socket for the app slug, w
 
   assert.equal(services.socket, socket);
   assert.equal(services.transport.applicationId, 'demo', 'the slug, stamped by the host');
-  assert.deepEqual({ ...services.transport.config }, { webBase: 'https://live.valuverse.io', apiGate: 'https://api.roomful.net' });
+  assert.deepEqual({ ...services.transport.config }, { webBase: 'https://live.valuverse.io', apiGate: 'https://api.valu-social.com' });
   assert.equal(services.cache, null, 'no cache in the host');
 });
 

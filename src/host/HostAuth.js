@@ -40,7 +40,7 @@ import { HOST_ERRORS } from './protocol.js';
 export const INVALID_TOKEN = 'invalid_token';
 
 /** The master API host a host build talks to unless told otherwise. */
-export const DEFAULT_MASTER = 'api.roomful.net';
+export const DEFAULT_MASTER = 'api.valu-social.com';
 
 /** The longest a whole redeem (the token check, the temporary connection, the network switch) may take. */
 export const REDEEM_TIMEOUT_MS = 15_000;

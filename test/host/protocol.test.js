@@ -401,39 +401,39 @@ test('fakeResolveFetch answers the resolve lookup from a table', async () => {
 
 test('fakeAuthFetch signals 401 in the body, as the master does, and redeems tokens', async () => {
   const ok = fakeAuthFetch();
-  const checked = await ok('https://api.roomful.net/api/v1/auth/check', { headers: { 'X-Session-Id': 's1' } });
+  const checked = await ok('https://api.valu-social.com/api/v1/auth/check', { headers: { 'X-Session-Id': 's1' } });
   assert.equal(checked.status, 200);
   assert.deepEqual(await checked.json(), { data: null, error: { status: false, code: 200, message: '' } });
 
   const expired = fakeAuthFetch({ check: 401 });
-  const rejected = await expired('https://api.roomful.net/api/v1/auth/check', { headers: { 'X-Session-Id': 's1' } });
+  const rejected = await expired('https://api.valu-social.com/api/v1/auth/check', { headers: { 'X-Session-Id': 's1' } });
   assert.equal(rejected.status, 200, 'the HTTP status is 200 even for a rejected session');
   assert.equal(rejected.ok, true);
   assert.deepEqual(await rejected.json(), { error: { status: true, code: 401, message: 'Unauthorized' } });
 
-  const redeemed = await ok('https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/tok-1', { method: 'POST' });
+  const redeemed = await ok('https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/tok-1', { method: 'POST' });
   assert.equal(redeemed.status, 200);
   assert.deepEqual(await redeemed.json(), {
     data: { user_id: 'u1', session_token: 's1', is_new: false, need_verification: false },
     error: { status: false, code: 200, message: '' },
   });
   assert.deepEqual(ok.calls[1], {
-    url: 'https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/tok-1', method: 'POST', headers: undefined,
+    url: 'https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/tok-1', method: 'POST', headers: undefined,
   });
   assert.deepEqual(ok.calls[0].headers, { 'X-Session-Id': 's1' });
   assert.equal(ok.calls[0].method, 'GET');
 
   const bad = { error: { status: true, code: 400, message: 'Not found' } };
   const refusing = fakeAuthFetch({ redeem: bad });
-  const refused = await refusing('https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/nope', { method: 'POST' });
+  const refused = await refusing('https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/nope', { method: 'POST' });
   assert.equal(refused.status, 200);
   assert.deepEqual(await refused.json(), bad);
 
-  const unknown = await ok('https://api.roomful.net/api/v1/auth/nothing');
+  const unknown = await ok('https://api.valu-social.com/api/v1/auth/nothing');
   assert.equal(unknown.status, 500);
   // check is a knob a test can turn mid-way: a session that was good and then is not.
   ok.check = 401;
-  assert.equal((await (await ok('https://api.roomful.net/api/v1/auth/check')).json()).error.code, 401);
+  assert.equal((await (await ok('https://api.valu-social.com/api/v1/auth/check')).json()).error.code, 401);
 });
 
 test('identityOf: a user or a network as an app is told it, {id, name}, or null without an id', () => {

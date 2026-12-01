@@ -164,7 +164,7 @@ test('connect resolves user and network from user_info', async () => {
   assert.equal(info.network.id, 'n1');
   assert.equal(master.state, 'ready');
   assert.ok(master.connection instanceof ValuSocketConnection, 'the default instance is valu-api\'s own door');
-  assert.match(io.last.url, /^wss:\/\/api\.roomful\.net\?sessionId=/, 'the host defaults to the production master');
+  assert.match(io.last.url, /^wss:\/\/api\.valu-social\.com\?sessionId=/, 'the host defaults to the production master');
   await master.close();
 });
 
@@ -772,7 +772,7 @@ test('connect rejects with session_expired when auth/check says 401', async () =
   assert.equal(master.lastError, error);
   assert.equal(instances[0].closeCalls, 1);
   const [check] = checks(fetchImpl);
-  assert.equal(check.url, 'https://api.roomful.net/api/v1/auth/check');
+  assert.equal(check.url, 'https://api.valu-social.com/api/v1/auth/check');
   assert.equal(check.method, 'GET');
   assert.equal(check.headers['X-Session-Id'], SESSION);
 });
@@ -781,7 +781,7 @@ test('connect rejects with session_expired from the real connection too, without
   const fetchImpl = fakeAuthFetch({ check: 401 });
   const { master } = realMaster({
     fetchImpl,
-    io: () => { throw new Error(`cannot open wss://api.roomful.net?sessionId=${encodeURIComponent(SESSION)}`); },
+    io: () => { throw new Error(`cannot open wss://api.valu-social.com?sessionId=${encodeURIComponent(SESSION)}`); },
   });
 
   const error = await rejection(master.connect());

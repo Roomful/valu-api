@@ -42,7 +42,7 @@ export { DEFAULT_SIGN_IN_ORIGINS };
 
 /** What a config key left out becomes. `hostOrigin` has none: a host must know where it is served. */
 export const DEFAULT_CONFIG = Object.freeze({
-  master: 'api.roomful.net',
+  master: 'api.valu-social.com',
   guruUrl: 'wss://valuguru.texpo.io/',
   resolveBaseUrl: 'https://valuguru.texpo.io',
   signInOrigins: DEFAULT_SIGN_IN_ORIGINS,
@@ -103,7 +103,7 @@ function localStorageOf(win) {
  *   the window's `localStorage`; where that cannot be read, the sessions live in memory).
  * @param {object} options.config
  * @param {string} options.config.hostOrigin Where the host page is served from.
- * @param {string} [options.config.master] The master API host. Default `api.roomful.net`.
+ * @param {string} [options.config.master] The master API host. Default `api.valu-social.com`.
  * @param {string} [options.config.guruUrl] Default `wss://valuguru.texpo.io/`.
  * @param {string} [options.config.resolveBaseUrl] Where `…/api/host/v1/resolve` is asked. Default `https://valuguru.texpo.io`.
  * @param {string[]} [options.config.signInOrigins] Default: the four Valu origins.

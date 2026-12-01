@@ -52,7 +52,7 @@ import { emitOverSocketIo, loadSocketIo, SOCKET_IO_OPTIONS } from './socketio.js
 import { readUserInfo, displayNameOf } from './user-info.js';
 
 /** Where the platform lives unless told otherwise. Mirrors `ROOMFUL_API_HOST`. */
-export const DEFAULT_API_HOST = 'api.roomful.net';
+export const DEFAULT_API_HOST = 'api.valu-social.com';
 
 /** How long to wait for `user_info` before calling the handshake failed. */
 export const READY_TIMEOUT_MS = 20_000;
@@ -117,7 +117,7 @@ export class ValuSocketConnection {
    * @param {string} options.sessionId The user's Roomful session id. Required —
    *   the other door takes a socket instead (`openValuSocket({ socket })`).
    * @param {string} [options.host] API host. Defaults to `ROOMFUL_API_HOST` or
-   *   `api.roomful.net`; `init.client` may redirect it.
+   *   `api.valu-social.com`; `init.client` may redirect it.
    * @param {Function} [options.io] The `socket.io-client` factory. Pass it:
    *   this package has no socket.io dependency (src/socket/socketio.js).
    * @param {Function} [options.fetchImpl] `fetch`, for the bootstrap call.

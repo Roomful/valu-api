@@ -19,7 +19,7 @@ const defaultWebBase = () => {
 
 /** The API gate — `https://{apiHost}`, mirroring MetaverseApi.gate. */
 const defaultApiGate = () => {
-  const host = globalThis.process?.env?.ROOMFUL_API_HOST || 'api.roomful.net';
+  const host = globalThis.process?.env?.ROOMFUL_API_HOST || 'api.valu-social.com';
   return `https://${host}`;
 };
 

@@ -149,7 +149,7 @@ app page (any host: *.valuguru.app / custom / Valu Social frame)
 
 **Roomful (master) socket.** Reuse valu-api's `ValuSocketConnection` ("door 2",
 `src/socket/ValuSocketConnection.js`). It already does:
-- `POST https://api.roomful.net/api/v0/publicRpc/init.client` with `X-Session-Id`;
+- `POST https://api.valu-social.com/api/v0/publicRpc/init.client` with `X-Session-Id`;
 - socket.io to `wss://<host>?sessionId=…` (path `/socket`, websocket only);
 - waits for the `user_info` push to know the user and network;
 - reconnects (retrying for 120s before declaring the connection lost) and
@@ -165,7 +165,7 @@ no socket.io dependency on purpose.
 - `request()` at ~2473–2530.
 
 The protocol:
-1. Mint `POST https://api.roomful.net/api/v1/auth/getOneTimeAuthToken` with
+1. Mint `POST https://api.valu-social.com/api/v1/auth/getOneTimeAuthToken` with
    `X-Session-Id`. CORS allows any origin, `x-session-id` included (verified).
 2. Open `wss://valuguru.texpo.io/?token=<oneTime>`.
    - This is the production API host. `valuguru.app` serves published sites,
@@ -235,7 +235,7 @@ must obtain its own session per app site.
    `window.opener.frames[i].postMessage(token, '<valu-origin>')`. It is never
    sent to the app page.
 5. The host redeems it with
-   `POST https://api.roomful.net/api/v1/auth/checkOneTimeAuthToken/{token}`,
+   `POST https://api.valu-social.com/api/v1/auth/checkOneTimeAuthToken/{token}`,
    which returns `{user_id, session_token}` (Valu Guru calls it with an empty
    body and no credential). **Verify CORS for that call from a browser.**
 6. The host stores the session in its partitioned storage.
