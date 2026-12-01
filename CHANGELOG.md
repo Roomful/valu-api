@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.7.0 — 2026-12-01
+
+### Changed
+
+- **The master API is `api.valu-social.com`.** Every default in the package that
+  named `api.roomful.net` now names the new host: `DEFAULT_API_HOST` on
+  `ValuSocketConnection`, `DEFAULT_MASTER` on `HostAuth`, the host and bridge
+  defaults, and the `apiGate` the Config and the bridge's services hand to
+  resource share links. A caller that passes its own `master`/`apiHost` is
+  unaffected; a caller that relied on the default now talks to the new name, so
+  take this version together with the deployment that serves it.
+  `app.roomful.net` (the web app share links point at) and `dev.roomful.net` are
+  unchanged.
+- **The privacy audit accepts both names for the master.** `VALU_ORIGINS`
+  (`src/scan/valuOrigins.js`) counts `https://api.valu-social.com` *and*
+  `https://api.roomful.net` as inside Valu while the rename is in flight: an app
+  audited before it names the old host for thumbnails and files, and failing it
+  for a name change Valu made is a finding about us, not about the app. The old
+  entry goes when the old name stops answering.
+
 ## 2.6.0 — 2026-12-01
 
 ### Added

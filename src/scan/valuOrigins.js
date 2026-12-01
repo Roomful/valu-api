@@ -4,13 +4,19 @@
 // The privacy audit (docs/privacy-audit.md) fails an app whose code reaches any
 // other address. This list is the one place that says which addresses are Valu:
 // the valu-api host, the Valu Social sites a person signs in on, and the
-// Roomful API that serves resource images. The app's own site is Valu too
+// master API that serves resource images. The app's own site is Valu too
 // (Valu hosts every audited app), but ANOTHER app's site on the same parent
 // domain is not — it is somebody else's app — so `*.valuguru.app` is never a
 // wildcard here; the caller passes the app's own origin as `siteOrigin`.
 //
 // An entry with a `path` matches only under that path, for hosts that serve
 // other people's content too.
+//
+// The master API answers on two names while it is being renamed from
+// `api.roomful.net` to `api.valu-social.com`. Both are here on purpose: an app
+// audited before the rename names the old host in its code, and failing it for
+// a name change Valu made is a finding about us, not about the app. The old
+// entry goes when the old name stops answering.
 // ===========================================================================
 
 /** @typedef {{origin: string, path?: string, why: string}} ValuOrigin */
@@ -24,7 +30,8 @@ export const VALU_ORIGINS = Object.freeze([
   { origin: 'https://valu-social.com', why: 'Valu Social: sign-in and the framing app.' },
   { origin: 'https://chabaduniverse.com', why: 'Valu Social (Chabad Universe brand): sign-in and the framing app.' },
   { origin: 'https://app.roomful.net', why: 'The Roomful web app that resource share links point at.' },
-  { origin: 'https://api.valu-social.com', why: 'The Roomful API: resource thumbnails and files.' },
+  { origin: 'https://api.valu-social.com', why: 'The master API: resource thumbnails and files.' },
+  { origin: 'https://api.roomful.net', why: "The master API's previous name, still answering during the rename." },
 ].map((entry) => Object.freeze(entry)));
 
 /**

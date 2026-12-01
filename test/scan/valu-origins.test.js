@@ -9,6 +9,11 @@ import { VALU_ORIGINS, isValuUrl, hostOf } from '../../src/scan/valuOrigins.js';
 test('Valu hosts are inside, other hosts are not', () => {
   assert.equal(isValuUrl('https://api.valuguru.app/x'), true);
   assert.equal(isValuUrl('https://api.valu-social.com/api/v0/thumb/1'), true);
+  assert.equal(
+    isValuUrl('https://api.roomful.net/api/v0/thumb/1'),
+    true,
+    "the master's previous name is inside while the rename is in flight",
+  );
   assert.equal(isValuUrl('https://evil.example/x'), false);
   assert.equal(isValuUrl('http://api.valuguru.app/x'), false, 'plain http is a different origin');
 });
