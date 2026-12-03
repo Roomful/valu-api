@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.8.0 — 2026-12-03
+
+### Added
+
+- **`valu.CMS.fileSearch` can search one folder and every folder below it.**
+  New optional `folderId`: only files in that folder or in any folder below it,
+  including files placed there as copies. Give it alone, or with the `roomId` or
+  `communityId` that holds the folder; not with `propId` or `channelId`. A folder
+  of another room or community than the one given is refused. It only narrows
+  what the user may already see. Browsing a folder level by level stays with
+  `CMS.resourceSearch`. Needs the Valu Social release that forwards `folderId`;
+  until then the parameter is ignored and the whole network (or the room or
+  community given) is searched.
+
 ## 2.7.0 — 2026-12-01
 
 ### Changed

@@ -362,6 +362,10 @@ export interface CMSFileSearchParams {
    * Only files in this channel of the community; needs communityId.
    */
   channelId?: string;
+  /**
+   * Only files in this folder and every folder below it, including files placed there as copies. Alone, or with the roomId or communityId that holds the folder; not with propId or channelId.
+   */
+  folderId?: string;
 }
 
 /**
