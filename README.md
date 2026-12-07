@@ -215,43 +215,20 @@ await valu.Commerce.subscribeEvents({ events: ['catalogue-updated', 'order-updat
 - **A dedicated app subscribes the same way**, and nothing arrives without it: `valu.onCommerceEvent(handler)` only listens, `valu.Commerce.subscribeEvents({ events })` subscribes (`commerce:read`, which needs the user's consent). The host holds the subscription for the signed-in session, so a sign-out, a reload or a revoked consent ends it: subscribe after every start and every sign-in ([docs/connecting.md](docs/connecting.md#what-the-host-serves)).
 - If your app extends `ValuApplication`, `onCommerceEvent(event)` receives the same events, after the listeners.
 
-### Without the Package
+### A Page With No Build Step
 
-Nothing above needs this package. The bridge is plain `window.postMessage`, and an app with no dependencies at all speaks it directly — `callService` posts exactly this `api:service-intent` message, and `ON_COMMERCE` is the `api:trigger` message with `action: 'commerce'`:
+A page without a bundler uses the same package from jsDelivr, not a bridge of its own:
 
-```javascript
-let host;                 // the Valu Social application — known from api:ready
-const pending = new Map();
-let nextRequestId = 0;
-
-window.addEventListener('message', (event) => {
-  const { target, name, message, requestId } = event.data ?? {};
-  if (target !== 'valuApi') return;
-
-  if (name === 'api:ready') {
-    host = { window: event.source, origin: event.origin };
-    callService('Commerce', 'subscribe-events', { events: ['cart-updated'] });
-  }
-  if (name === 'api:run-console-completed' && pending.has(requestId)) {
-    pending.get(requestId)(message);   // a service intent's answer
-    pending.delete(requestId);
-  }
-  if (name === 'api:trigger' && message.action === 'commerce') {
-    console.log(message.data);         // e.g. {event: 'cart-updated', count: 3}
-  }
-});
-
-function callService(applicationId, action, params = {}) {
-  return new Promise((resolve) => {
-    const requestId = ++nextRequestId;
-    pending.set(requestId, resolve);
-    host.window.postMessage(
-      { name: 'api:service-intent', message: { applicationId, action, params, requestId } },
-      host.origin,
-    );
-  });
-}
+```html
+<script type="module">
+  import { createValuApp } from 'https://cdn.jsdelivr.net/npm/@arkeytyp/valu-api@2/src/ValuApi.js';
+  const valu = await createValuApp();
+  valu.onCommerceEvent(({ event, ...data }) => console.log(event, data));
+  await valu.Commerce.subscribeEvents({ events: ['cart-updated'] });
+</script>
 ```
+
+Never post to Valu Social with `window.postMessage` yourself (`api:service-intent`, `api:run-intent`, `api:create-pointer`): that is the older bridge, and Valu Social is closing it to apps. See [The Older Bridge](#the-older-bridge-being-retired).
 
 ## Handling Application Lifecycle
 
@@ -304,92 +281,24 @@ valu.bridge.setApplication(new MyApp());
 ```
 
 
-## Using the System API
+## The Older Bridge (Being Retired)
 
-> **Being retired.** API pointers and console commands are Valu Social's older bridge, which it will close to apps. What apps use them for is a function now: `network.id` is `valu.Networks.getCurrentNetwork()`, `app.isApplicationLoaded` is `valu.Apps.isLoaded(appId)`, `app.open` is `valu.Apps.open(appId)`. Do not start new code on them.
->
-> **Inside Valu Social only.** API pointers and console commands belong to the Valu Social application. At the app's own address the host answers them `not_available`, and the permission check refuses every console command. For data, use the service functions above; the examples below take `valuApi = valu.bridge`.
+Before version 2, apps reached Valu Social through `new ValuApi()`: API pointers (`getApi('users').run('current')`), console commands (`runConsoleCommand('network id')`), `sendIntent` / `callService` with `new Intent(...)`, `pushRoute` / `replaceRoute`, or the same messages posted by hand with `window.postMessage`. Valu Social is closing that bridge to apps. Each of those calls has a typed function on the `valu` that `createValuApp()` answers:
 
-The **System API** allows your iframe app to interact directly with the Valu Social platform and its internal applications.
-It provides a unified way to:
+| Older call | Use instead |
+|---|---|
+| `getApi('users').run('current')`, `runConsoleCommand('users current')` | `valu.data.Users.current()` |
+| `getApi('network').run('id')` | `valu.Networks.getCurrentNetwork()` |
+| `getApi('app').run('isApplicationLoaded', id)` | `valu.Apps.isLoaded(appId)` |
+| `getApi('app').run('open', id)`, `sendIntent(new Intent('<app>'))` | `valu.Apps.open(appId)` |
+| `sendIntent(new Intent('textchat', 'open-channel', { userId }))` | `valu.Chats.openChannel({ userId })` |
+| `callService(new Intent('Commerce', 'get-cart'))` | `valu.Commerce.getCart()` |
+| `callService(new Intent('Application', 'get-identity-token'))` | `valu.Application.getIdentityToken()` |
+| `pushRoute(path)` / `replaceRoute(path)` | `valu.route.push(path)` / `valu.route.replace(path)` |
 
-- Access core platform features (apps, chat, etc.)
-- Call commands on these features
-- Subscribe to real-time events from the platform
-- Run and test commands from the console for debugging
+The complete table, a prompt to give your AI agent and a script that lists every old call in your code are in **[Migrate to Valu API 2](https://docs.texpo.io/valu-api-migration)** ([docs/migrating.md](docs/migrating.md)). In code, `bridgeReplacement(kind, name)` from `@arkeytyp/valu-api/src/scan/index.js` answers the same thing.
 
-### 1. Get an API Pointer
-
-Once the API is ready, you can get an `APIPointer` by specifying the API name and (optionally) the version.
-
-> **Important:** `getApi()` is asynchronous — always use `await`.
-
-```javascript
-const appApi = await valuApi.getApi('app', 1); // Specific version
-const appApiLatest = await valuApi.getApi('app'); // Latest version
-```
-
-### 2. Invoke API Commands
-
-After obtaining the API pointer, you can invoke commands.
-For example, to get the current network id:
-
-```javascript
-const networkApi = await valuApi.getApi('network');
-const networkId = await networkApi.run('id');
-console.log(networkId);
-```
-
-### 3. Subscribe to Events
-
-You can subscribe to events emitted by the API.
-For example, listen for the `app-open` event:
-
-```javascript
-const appApi = await valuApi.getApi('app');
-appApi.addEventListener('app-open', (event) => {
-  console.log(event);
-});
-```
-
-### 4. Run Console Commands (For Testing)
-
-Use `runConsoleCommand` to execute commands directly in the console environment.
-
-```javascript
-const reply = await valuApi.runConsoleCommand('network id');
-console.log(reply);
-```
-
-#### Run Intents via Console Commands
-
-You can also use the console to run intents — the following two examples achieve the same result:
-
-**Via API:**
-
-```javascript
-import { Intent } from "@arkeytyp/valu-api";
-
-const usersApi = await valuApi.getApi('users');
-const currentUser = await usersApi.run('current');
-if (!currentUser) {
-  console.error('Something went wrong');
-  return;
-}
-
-const intent = new Intent('textchat', 'open-channel', { userId: currentUser.id });
-await valuApi.sendIntent(intent);
-```
-
-**Via Console:**
-
-```javascript
-const currentUser = await valuApi.runConsoleCommand('users current');
-const reply = await valuApi.runConsoleCommand(
-  `app run -applicationId textchat -action open-channel -userId ${currentUser.id}`
-);
-console.log(reply);
-```
+Until the bridge is closed, `valu.bridge` still carries these calls inside Valu Social; at an app's own address the host answers them `not_available`. Do not start new code on them.
 
 ## Light and dark themes
 
