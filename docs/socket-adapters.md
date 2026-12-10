@@ -174,7 +174,7 @@ socket.io socket can always subscribe, and republishes the socket as
 
 All three answer every one of the 68 functions identically, and that is tested
 rather than asserted in prose: `test/conformance.test.js` runs the same suite
-and the same 98-case per-function table against each adapter, with no
+and the same 100-case per-function table against each adapter, with no
 adapter-specific expectations anywhere in it. A function that behaves
 differently in a browser than in Node fails the build.
 

@@ -2011,10 +2011,10 @@ export const SERVICE_DESCRIPTORS = [
     "cache": {
       "mode": "none"
     },
-    "channel": "local",
+    "channel": "roomful",
     "returns": {
-      "type": "{url: string}",
-      "description": "The public downscaled URL for the resource."
+      "type": "{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}",
+      "description": "The downscaled image's URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet."
     },
     "params": {
       "required": [

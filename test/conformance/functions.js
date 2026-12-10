@@ -643,9 +643,34 @@ export const CASES = [
   },
   {
     key: 'Resources.get-thumbnail-url',
-    params: { resourceId: 'res-1', thumbnailSize: 512 },
+    name: 'asks the server, and answers its URL with the decryption metadata',
+    params: { resourceId: ' res-1 ', thumbnailSize: 512 },
+    rpc: { 'resource:getThumbnailUrl': ok({ url: 'https://cdn.valu.test/t/512/res-1', encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res-1', thumbnailSize: 512 });
+      assert.deepEqual(ack.data, { url: 'https://cdn.valu.test/t/512/res-1', encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' });
+    },
+  },
+  {
+    key: 'Resources.get-thumbnail-url',
+    name: 'a file with no thumbnail fails the call with the server\'s 14001',
+    params: { resourceId: 'doc-1' },
+    rpc: { 'resource:getThumbnailUrl': { error: { status: true, code: 14001, message: 'Thumbnail not found' } } },
+    expect: ({ ack, calls }) => {
+      assert.equal(calls[0].data.thumbnailSize, 256);
+      assert.equal(ack.error.code, ERROR_CODES.THUMBNAIL_NOT_FOUND);
+      assert.equal(ack.error.message, 'Thumbnail not found');
+    },
+  },
+  {
+    key: 'Resources.get-thumbnail-url',
+    name: 'no resourceId is refused before the socket',
+    params: { resourceId: '  ' },
     rpc: {},
-    expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/thumbnail/512/res-1'),
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
   },
   {
     key: 'Resources.list-bot-avatars',

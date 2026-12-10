@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.10.0 — 2026-12-10
+
+Merkos 302 asked on Valu Boards (Reported issues: API request A21) for a clear
+"no thumbnail" answer instead of a picture that fails to load.
+
+**Behaviour change:** a `getThumbnailUrl` call for a file with no thumbnail
+used to succeed with an address that did not load. It now fails with 14001.
+Catch it and show a file-type icon.
+
+### Fixed
+
+- **`valu.Resources.getThumbnailUrl` asks the server.** It used to build
+  `/api/v0/resource/thumbnail/{size}/{id}` itself, so it answered an address for
+  every file, including the ones the server makes no thumbnail for (.doc, video),
+  and the picture then failed to load. It now calls `resource:getThumbnailUrl`, as
+  Valu Social does: a file with no thumbnail fails the call with code **14001**
+  (`ERROR_CODES.THUMBNAIL_NOT_FOUND`), so an app can show a file-type icon instead.
+  The answer also carries the decryption metadata an encrypted resource needs
+  (`encryptionVersion`, `encryptionEpoch`, `encryptionEpk`). The answer is no
+  longer cached. A missing `resourceId` is refused before the call.
+
+### Added
+
+- `ERROR_CODES.THUMBNAIL_NOT_FOUND` (14001) and `ERROR_CODES.RESOURCE_NOT_FOUND`
+  (801), the platform's own codes, passed through unchanged.
+
 ## 2.9.0 — 2026-12-10
 
 Merkos 302's discovery app asked for these on Valu Boards (Reported issues:

@@ -16,10 +16,10 @@ import { ServiceRegistry } from '../src/services/registry.js';
 test('the catalogue matches the parity target', () => {
   assert.deepEqual(catalogSummary(), {
     total: 68,       // everything in the catalogue — all of it runnable here
-    roomful: 57,     // the Roomful platform socket, and the only one
+    roomful: 58,     // the Roomful platform socket, and the only one
     'app-state': 3,  // no RPC exists; the runtime supplies the state
-    local: 8,        // answered by the SDK itself
-    socket: 57,      // there is one socket; this is it
+    local: 7,        // answered by the SDK itself
+    socket: 58,      // there is one socket; this is it
     implemented: 32, // already server tools, exact name match
     // WHO declared them. 67 is a fact about valusocial-web and must not move
     // when this package adds a function; 1 is scripts/extensions.js.
@@ -264,7 +264,7 @@ test('every declared function is implemented', async () => {
   const { serviceRegistry } = await import('../src/services/impl/index.js');
   const implemented = new Set(serviceRegistry.implemented());
 
-  assert.equal(SERVICE_DESCRIPTORS.length, 68, '57 socket + 3 app-state + 8 local');
+  assert.equal(SERVICE_DESCRIPTORS.length, 68, '58 socket + 3 app-state + 7 local');
 
   const missing = SERVICE_DESCRIPTORS.map((d) => d.key).filter((key) => !implemented.has(key));
   assert.deepEqual(missing, [], 'a declared function with no handler answers 501');
@@ -277,8 +277,8 @@ test('the channel says WHAT answers, and every function has one', () => {
     assert.ok(d.channel in counts, `${d.key} has channel "${d.channel}"`);
     counts[d.channel]++;
   }
-  assert.deepEqual(counts, { roomful: 57, 'app-state': 3, local: 8 });
-  assert.equal(counts.roomful, 57, 'the socket functions');
+  assert.deepEqual(counts, { roomful: 58, 'app-state': 3, local: 7 });
+  assert.equal(counts.roomful, 58, 'the socket functions');
   assert.equal(findDescriptor('Users.get').channel, 'roomful');
 });
 

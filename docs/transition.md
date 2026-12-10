@@ -232,8 +232,7 @@ these functions came from. Its transition is the inverse of the server's: not
 nor decrypts; needs `appState.encryptMessage` / `decryptMessage`), `Events`
 (`create-meeting` creates a Group as a side effect), `ApplicationStorage` + `CMS`
 (scoped to the CALLING application, and one shared client cannot carry a
-per-caller id), `Resources` (three of five build URLs from a configured origin,
-and `get-thumbnail-url` has a known delta), `Http` (same call, different CORS
+per-caller id), `Resources` (three of six build URLs from a configured origin), `Http` (same call, different CORS
 story), and `Users.current` (the app has the answer in `baseUser`; the package
 spends an RPC on it because headless has no `baseUser`).
 
@@ -277,7 +276,6 @@ where the difference is visible to a user.
 
 | function | the difference | what it needs |
 |---|---|---|
-| `Resources.get-thumbnail-url` | the SDK builds the public URL; the app's RPC also returns decryption metadata, so an encrypted resource gets a URL it cannot decrypt with | reclassify to `roomful` and emit `resource:getThumbnailUrl`. Moves the frozen local/socket split, so it is a Phase 3 change, not a quiet one |
 | `TextChat.get-channel-history` | the SDK does not decrypt | the app already has the key material — pass `appState.decryptMessage`, which the `AppState` interface already declares |
 | `TextChat.send-message` | the SDK does not encrypt outbound bodies | needs the mirror of the above: an outbound `appState.encryptMessage`. Not yet declared |
 | `Events.create-meeting` | a `direct` meeting with more than one participant is refused; the app silently creates a Group for it | keep the group creation in the app's service, above the SDK call. It is a UI decision with a second write and no undo |

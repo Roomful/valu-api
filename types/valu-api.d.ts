@@ -260,6 +260,10 @@ declare module '@arkeytyp/valu-api' {
         TIMEOUT: 408;
         UNSUPPORTED: 501;
         DISCONNECTED: 503;
+        /** The platform's own code: the resource does not exist, or the caller may not see it. */
+        RESOURCE_NOT_FOUND: 801;
+        /** The platform's own code: the file has no thumbnail (`Resources.get-thumbnail-url`). Show a file-type icon instead. */
+        THUMBNAIL_NOT_FOUND: 14001;
     };
 
     export class ValuServiceError extends Error {

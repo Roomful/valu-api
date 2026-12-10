@@ -1097,9 +1097,9 @@ export interface ResourcesGeneratePublicUrlParams {
 }
 
 /**
- * Resources.get-thumbnail-url — The public downscaled URL for the resource.
+ * Resources.get-thumbnail-url — The downscaled image's URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet.
  */
-export type ResourcesGetThumbnailUrlResult = {url: string};
+export type ResourcesGetThumbnailUrlResult = {url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
 
 /**
  * Resources.get-thumbnail-url — Returns a thumbnail URL for a resource at the specified size.
@@ -5210,7 +5210,7 @@ export interface ValuServices {
     generatePublicUrl(params: ResourcesGeneratePublicUrlParams): Promise<ValuAck<ResourcesGeneratePublicUrlResult>>;
     /**
      * Returns a thumbnail URL for a resource at the specified size.
-     * @channel local
+     * @channel roomful
      * @scope resources:read
      */
     getThumbnailUrl(params: ResourcesGetThumbnailUrlParams): Promise<ValuAck<ResourcesGetThumbnailUrlResult>>;

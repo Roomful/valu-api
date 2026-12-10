@@ -109,7 +109,7 @@ export const API_POINTER_MODULES = [
       { fn: 'getResource', arg: '{resourceId, forceUpdate?}', does: "The resource record itself, from the app's own cache or the server.", sdk: null, via: null },
       { fn: 'invalidateResource', arg: 'resourceId', does: "Drop the app's cached copy.", sdk: null, via: null },
       { fn: 'getResourcePath', arg: '{resourceId}', does: 'The storage path of a resource.', sdk: null, via: null },
-      { fn: 'getThumbnailUrl', arg: '{resourceId, thumbnailSize?}', does: 'A thumbnail URL, with the decryption metadata an encrypted resource needs.', sdk: 'Resources.get-thumbnail-url', via: 'close', note: 'The declared function BUILDS the URL locally (as the server does) and therefore has no decryption metadata — a known delta, recorded in parity.md. For an encrypted resource the pointer is still the only complete answer.' },
+      { fn: 'getThumbnailUrl', arg: '{resourceId, thumbnailSize?}', does: 'A thumbnail URL, with the decryption metadata an encrypted resource needs.', sdk: 'Resources.get-thumbnail-url', via: 'same', note: 'Same RPC (`resource:getThumbnailUrl`), decryption metadata included. A file with no thumbnail fails with 14001.' },
       { fn: 'getResourceUrl', arg: '{resourceId}', does: 'The public URL of a resource.', sdk: 'Resources.generate-public-url', via: 'close', note: "The declared function builds the URL from `config.webBase`; this one goes through the app's own resource service." },
       { fn: 'listBotAvatars', arg: '{limit?}', does: "The network's allowed bot avatars.", sdk: 'Resources.list-bot-avatars', via: 'same' },
     ],

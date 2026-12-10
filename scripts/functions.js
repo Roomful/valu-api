@@ -7,16 +7,17 @@
 // is WHICH connection answers, and this package now has exactly one:
 //
 //   roomful     `ValuSocket.emit(ns, payload)` — the Roomful platform socket.
-//               54 functions: Users, Rooms, Community, Events, Groups,
+//               58 functions: Users, Rooms, Community, Events, Groups,
 //               Networks, TextChat, Cbac, Profile, CMS, ApplicationStorage,
-//               Resources.list-bot-avatars, VerusWallet.transfer.
+//               Resources.get-thumbnail-url, Resources.list-bot-avatars,
+//               VerusWallet.transfer.
 //   app-state   served from state only the process running the application
 //               holds — no RPC exists. 3 functions: the two Developer Portal
 //               reads/writes (DeveloperPortalStore) and VerusWallet.get-balance
 //               (the store's cached balance, which is exactly the case the
 //               implementation plan warned about).
 //   local       computed by the SDK from configuration, the clock or `fetch`.
-//               8 functions.
+//               7 functions.
 //
 // There is no fourth channel. There used to be `valuguru`, for the Commerce
 // catalogue and the knowledge-base search — a SECOND socket, to the Valu Guru
@@ -154,7 +155,7 @@ export const RETURNS = {
   'Profile.get-user-badges': { type: '{badges: object[]}', description: 'Badges assigned to the user in the requested network scope.' },
 
   // --- Resources -----------------------------------------------------------
-  'Resources.get-thumbnail-url': { type: '{url: string}', description: 'The public downscaled URL for the resource.' },
+  'Resources.get-thumbnail-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The downscaled image\'s URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet.' },
   'Resources.generate-public-url': { type: '{url: string}', description: 'The web-app preview page URL.' },
   'Resources.generate-best-view-url': { type: '{url: string}', description: 'The web-app "best view" URL.' },
   'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes.' },
@@ -302,16 +303,6 @@ export const SERVER_ONLY_RECONCILIATION = [
  */
 export const KNOWN_DELTAS = [
   {
-    key: 'Resources.get-thumbnail-url',
-    delta:
-      'The app emits `resource:getThumbnailUrl`, which answers a URL PLUS decryption '
-      + 'metadata; the server builds the public `/api/v0/resource/thumbnail/{size}/{id}` '
-      + 'URL with no call, and Phase 1 classed the function `local` on that basis. The SDK '
-      + 'builds it. A caller holding an ENCRYPTED resource therefore gets a URL it cannot '
-      + 'decrypt with. Reclassifying it `socket` would change the frozen parity counts, so '
-      + 'the decision is recorded here instead and belongs to Phase 3.',
-  },
-  {
     key: 'TextChat.get-channel-history',
     delta:
       'The app decrypts an encrypted body with the user\'s key material, which lives in the '
@@ -385,7 +376,6 @@ export const REQUIREMENTS = {
   'Resources.generate-public-url': ['config'],
   'Resources.generate-best-view-url': ['config'],
   'Resources.generate-direct-public-url': ['config'],
-  'Resources.get-thumbnail-url': ['config'],
   'Developer.list-applications': ['appState.listDeveloperApplications'],
   'Developer.create-application': ['appState.createDeveloperApplication'],
   'VerusWallet.get-balance': ['appState.getAgentWallet'],

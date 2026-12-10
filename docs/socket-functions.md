@@ -11,8 +11,8 @@ application, in a Node script, in a server-side agent, and in an iframe
 application that has a socket. No Valu Social application is needed at any
 point.
 
-57 run on the **Roomful socket**. 3 read state a socket cannot produce
-and 8 need no connection at all; both are below.
+58 run on the **Roomful socket**. 3 read state a socket cannot produce
+and 7 need no connection at all; both are below.
 
 Where to read what:
 
@@ -75,10 +75,10 @@ the capability it wanted, never a guess.
 | `Developer.list-applications` | The caller's own Developer Portal applications. | `listDeveloperApplications` |
 | `VerusWallet.get-balance` | The agent wallet's last known balance. Read from application state, never the network. | `getAgentWallet` |
 
-## 8 functions with no connection at all
+## 7 functions with no connection at all
 
 Answered inside the SDK from configuration, the clock or `fetch`:
-`Http.get`, `Http.ping`, `Http.post`, `Resources.generate-best-view-url`, `Resources.generate-direct-public-url`, `Resources.generate-public-url`, `Resources.get-thumbnail-url`, `Time.get-local-time`.
+`Http.get`, `Http.ping`, `Http.post`, `Resources.generate-best-view-url`, `Resources.generate-direct-public-url`, `Resources.generate-public-url`, `Time.get-local-time`.
 
 ## Errors
 
@@ -659,7 +659,7 @@ Source: `src/Services/Resources/ResourceService.js`
 | `Resources.generate-best-view-url` | {resourceId} | `{url: string}` | read | `config` | `none` |
 | `Resources.generate-direct-public-url` | {resourceId} | `{url: string}` | read | `config` | `none` |
 | `Resources.generate-public-url` | {resourceId} | `{url: string}` | read | `config` | `none` |
-| `Resources.get-thumbnail-url` | {resourceId, thumbnailSize?} | `{url: string}` | read | `config` | `none` |
+| `Resources.get-thumbnail-url` | {resourceId, thumbnailSize?} | `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}` | read | `socket` | `none` |
 | `Resources.list-bot-avatars` | {limit?} | `{avatars: object[]}` | read | `socket` | `read-through` |
 
 **Reads**
@@ -670,8 +670,8 @@ Source: `src/Services/Resources/ResourceService.js`
   Generates a direct public API URL for downloading a resource. Answers the API URL that serves the raw bytes. **also needs `config`.** *(not cached; scope `resources:read`)*
 - **`Resources.generate-public-url`** `{resourceId}` → `{url: string}`
   Generates a public preview URL for a resource. Answers the web-app preview page URL. **also needs `config`.** *(not cached; scope `resources:read`)*
-- **`Resources.get-thumbnail-url`** `{resourceId, thumbnailSize?}` → `{url: string}`
-  Returns a thumbnail URL for a resource at the specified size. Answers the public downscaled URL for the resource. **also needs `config`.** *(not cached; scope `resources:read`)*
+- **`Resources.get-thumbnail-url`** `{resourceId, thumbnailSize?}` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
+  Returns a thumbnail URL for a resource at the specified size. Answers the downscaled image's URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet. *(not cached; scope `resources:read`)*
 - **`Resources.list-bot-avatars`** `{limit?}` → `{avatars: object[]}`
   Returns the network-allowed bot avatar collection (id, name, tags) from the shared bot-avatars directory. Avatars carrying the current network's denied tags (same modesty/policy filter as the user avatar picker) are excluded. Use a returned `id` as a 3D avatar resource id (e.g. an agent's avatarResourceId). Answers network-allowed bot avatars ({id, name, tags}). *(cached 30s; scope `resources:read`)*
 

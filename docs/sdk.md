@@ -222,10 +222,8 @@ by, and the list a reader of [parity.md](parity.md) sees.
 
 ## Known behaviour deltas
 
-Recorded in [parity.md](parity.md) rather than hidden. The two worth knowing
-before you delegate a call: `Resources.get-thumbnail-url` builds the public URL
-(as the server does) instead of emitting the app's RPC, which also returns
-decryption metadata for an encrypted resource; and `TextChat` neither encrypts
+Recorded in [parity.md](parity.md) rather than hidden. The one worth knowing
+before you delegate a call: `TextChat` neither encrypts
 what it sends nor decrypts what it reads, because that key material is the
 browser's — an encrypted body comes back flagged `encrypted: true` rather than
 as noise that reads like a message.

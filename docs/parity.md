@@ -23,9 +23,9 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 57 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 58 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
-| `local` | 8 | computed by the SDK |
+| `local` | 7 | computed by the SDK |
 
 ## Functions
 
@@ -67,7 +67,7 @@ and the one a caller has to satisfy before the call can work.
 | Resources | `generate-best-view-url` | `local` | read | `none` | `service__Resources__generate_best_view_url` | implemented |
 | Resources | `generate-direct-public-url` | `local` | read | `none` | `service__Resources__generate_direct_public_url` | implemented |
 | Resources | `generate-public-url` | `local` | read | `none` | `service__Resources__generate_public_url` | implemented |
-| Resources | `get-thumbnail-url` | `local` | read | `none` | — | implemented |
+| Resources | `get-thumbnail-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `list-bot-avatars` | `roomful` | read | `read-through` | — | implemented |
 | Rooms | `create-room-from-template` | `roomful` | write | `none` | — | implemented |
 | Rooms | `delete-prop-invitation` | `roomful` | write | `none` | `service__Rooms__delete_prop_invitation` | implemented |
@@ -249,10 +249,6 @@ Image generation is a MODEL capability, not a platform service: it needs the ser
 
 Parity is not identical behaviour. These are the places this package knowingly
 differs from the app, each one a decision rather than an oversight.
-
-### `Resources.get-thumbnail-url`
-
-The app emits `resource:getThumbnailUrl`, which answers a URL PLUS decryption metadata; the server builds the public `/api/v0/resource/thumbnail/{size}/{id}` URL with no call, and Phase 1 classed the function `local` on that basis. The SDK builds it. A caller holding an ENCRYPTED resource therefore gets a URL it cannot decrypt with. Reclassifying it `socket` would change the frozen parity counts, so the decision is recorded here instead and belongs to Phase 3.
 
 ### `TextChat.get-channel-history`
 

@@ -224,7 +224,6 @@ export const APPLICATION_ONLY_REASON = Object.fromEntries(
 /** Answered by the SDK itself — no socket, no server. */
 export const LOCAL = [
   // Pure URL builders over a resource id + the network's CDN host.
-  'Resources.get-thumbnail-url',
   'Resources.generate-public-url',
   'Resources.generate-best-view-url',
   'Resources.generate-direct-public-url',
@@ -272,6 +271,9 @@ export const CACHE_OVERRIDES = {
   'VerusWallet.get-balance': { mode: 'seeded', ttlMs: 15_000, key: 'currency' },
   'Users.current': { mode: 'read-through', ttlMs: 300_000, key: null },
   'Networks.get-current-network': { mode: 'read-through', ttlMs: 300_000, key: null },
+  // Keyed by resourceId alone, a 256 answer would come back for a 512 call; and a
+  // thumbnail that is not made yet (14001) must not stay missing for 30 seconds.
+  'Resources.get-thumbnail-url': { mode: 'none' },
 };
 
 /** Param names that identify the entity a read is keyed by, in priority order. */

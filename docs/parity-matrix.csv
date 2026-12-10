@@ -35,7 +35,7 @@ service,function,channel,mutates,cache,scopes,server_tool,status,returns
 "Resources","generate-best-view-url","local","read","none","resources:read","service__Resources__generate_best_view_url","implemented","{url: string}"
 "Resources","generate-direct-public-url","local","read","none","resources:read","service__Resources__generate_direct_public_url","implemented","{url: string}"
 "Resources","generate-public-url","local","read","none","resources:read","service__Resources__generate_public_url","implemented","{url: string}"
-"Resources","get-thumbnail-url","local","read","none","resources:read","","implemented","{url: string}"
+"Resources","get-thumbnail-url","roomful","read","none","resources:read","","implemented","{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}"
 "Resources","list-bot-avatars","roomful","read","read-through","resources:read","","implemented","{avatars: object[]}"
 "Rooms","create-room-from-template","roomful","write","none","rooms:write","","implemented","{roomId: string, name: string, networkId: string, price: number, isFree: boolean, paymentRequired: boolean}"
 "Rooms","delete-prop-invitation","roomful","write","none","rooms:write","service__Rooms__delete_prop_invitation","implemented","void"

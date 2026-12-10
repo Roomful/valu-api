@@ -1,18 +1,16 @@
 // ===========================================================================
-// Resources — 6 functions: 4 `local`, 2 `roomful`.
+// Resources — 6 functions: 3 `local`, 3 `roomful`.
 //
-// The four URL builders take no network at all: a resource's public links are
+// The three URL builders take no network at all: a resource's public links are
 // an origin plus its id, which is why the plan classes them local and why the
 // server can build them with no socket (valu-tools/resources.ts).
 //
-// PARITY NOTE on `get-thumbnail-url`. The app does NOT build this one — it
-// emits `resource:getThumbnailUrl`, which answers a URL *plus decryption
-// metadata* for an encrypted resource. The server builds the public
-// `/api/v0/resource/thumbnail/{size}/{id}` URL instead, unauthenticated, and
-// Phase 1 classed the function `local` on that basis. The SDK builds it, so a
-// caller holding an ENCRYPTED resource gets a URL it cannot decrypt with.
-// Recorded in docs/parity.md as the one place where this phase's behaviour is
-// knowingly the server's and not the app's.
+// `get-thumbnail-url` is NOT one of them. A thumbnail exists only once the
+// server has made one, and it never makes one for some types (.doc, video), so
+// a URL built here pointed at a picture that may not exist. It asks
+// `resource:getThumbnailUrl`, as the app does: the answer carries the
+// decryption metadata an encrypted resource needs, and a file with no
+// thumbnail fails the call with 14001 (ERROR_CODES.THUMBNAIL_NOT_FOUND).
 // ===========================================================================
 import { ok, rpc, str, limit, invalid } from './support.js';
 import { RESOURCE_PREVIEW, RESOURCE_LINK } from '../../Config.js';
@@ -66,8 +64,10 @@ export function register(registry) {
       ok({ url: `${ctx.config.apiGate}/api/v0/resource/${id(params.resourceId)}` }))
 
     .define('Resources.get-thumbnail-url', (params, ctx) => {
-      const size = Math.trunc(Number(params.thumbnailSize) || 256);
-      return ok({ url: `${ctx.config.apiGate}/api/v0/resource/thumbnail/${size}/${id(params.resourceId)}` });
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      const thumbnailSize = Math.trunc(Number(params.thumbnailSize) || 256);
+      return rpc(ctx, 'resource:getThumbnailUrl', { resourceId, thumbnailSize });
     })
 
     // A share link: a URL that opens the resource for anyone, signed in or

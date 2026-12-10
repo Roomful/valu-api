@@ -277,9 +277,9 @@ Low-level resource service for generating URLs (thumbnails, public links, direct
 - `valu.Resources.generatePublicUrl({ resourceId })` → `{url: string}`
   Generates a public preview URL for a resource.
   <sub>answered by the SDK</sub>
-- `valu.Resources.getThumbnailUrl({ resourceId, thumbnailSize? })` → `{url: string}`
+- `valu.Resources.getThumbnailUrl({ resourceId, thumbnailSize? })` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
   Returns a thumbnail URL for a resource at the specified size.
-  <sub>answered by the SDK</sub>
+  <sub>Roomful socket</sub>
 - `valu.Resources.listBotAvatars({ limit? }?)` → `{avatars: object[]}`
   Returns the network-allowed bot avatar collection (id, name, tags) from the shared bot-avatars directory. Avatars carrying the current network's denied tags (same modesty/policy filter as the user avatar picker) are excluded. Use a returned `id` as a 3D avatar resource id (e.g. an agent's avatarResourceId).
   <sub>Roomful socket</sub>
