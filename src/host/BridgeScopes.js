@@ -21,7 +21,7 @@
 // The scopes are the catalogue's where the same thing is a catalogue function
 // (a bridge read of rooms is `rooms:read`), plus the few the bridge needs
 // that the catalogue has no word for (`ui:open`, `apps:intent`,
-// `networks:write`, `videochat:*`, `hubs:*`, `valuguru:write`, in
+// `networks:write`, `videochat:*`, `hubs:*`, `valuguru:*`, in
 // `Permissions.TIER_OF`).
 //
 // No DOM, no I/O.
@@ -68,6 +68,8 @@ const SERVICE_INTENT_SCOPE = byScope({
     'Commerce.unlist-product', 'Commerce.update-discount-code',
   ],
   'developer:read': ['Developer.list-application-apis', 'Developer.list-my-application-apis'],
+  // The network's chatbot library: what anyone in the network can browse in Valu Guru (2026-12-10).
+  'valuguru:read': ['AiGuru.list-chatbots'],
 });
 
 /**
@@ -95,7 +97,7 @@ const APP_INTENT_SCOPE = byScope({
     'merchant.open-section', 'merchant.open-products', 'merchant.open-product',
     'games.open', 'puzzles.start-puzzle', 'hubs.open',
     'valuguru.open', 'valuguru.show-agents', 'valuguru.open-chat', 'valuguru.open-agent', 'valuguru.open-chatbot',
-    'valuguru.create-chatbot',
+    'valuguru.create-chatbot', 'valuguru.show-chatbots',
     'workspace.open-project', 'workspace.open-session',
   ],
   'textchat:write': ['textchat.share-card', 'textchat.send-message', 'textchat.send-message-with-approve'],

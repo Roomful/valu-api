@@ -171,6 +171,24 @@
               }
             ]
           }
+        },
+        {
+          "action": "list-chatbots",
+          "description": "Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.",
+          "availability": [
+            "developer"
+          ],
+          "permissions": [],
+          "params": {
+            "required": [],
+            "optional": [
+              {
+                "name": "tags",
+                "type": "string[]",
+                "description": "Only chatbots carrying every one of these tags; matched case-insensitively. Every published chatbot when omitted."
+              }
+            ]
+          }
         }
       ]
     },
@@ -572,6 +590,35 @@
                 "name": "cursor",
                 "type": "string",
                 "description": "Pagination cursor for fetching the next page of results."
+              },
+              {
+                "name": "filesOnly",
+                "type": "boolean",
+                "description": "Only files: leave out the folder records. Not applied to a post's attachments."
+              }
+            ]
+          }
+        },
+        {
+          "action": "resource-get",
+          "description": "Reads one resource, or several, by id: the same resource objects resource-search answers, read as the signed-in user, so the platform's permission check applies. Returns {resources[], missing[]}: resources in the order asked, and the ids that do not exist or that the user may not see. Tag every resource you reference in your reply as @[cms-resource:id|title].",
+          "availability": [
+            "ai",
+            "developer"
+          ],
+          "permissions": [],
+          "params": {
+            "required": [],
+            "optional": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "description": "The id of one resource to read. Not with resourceIds."
+              },
+              {
+                "name": "resourceIds",
+                "type": "string[]",
+                "description": "The ids of the resources to read, at most 50. Not with resourceId."
               }
             ]
           }
@@ -2900,6 +2947,30 @@
               }
             ],
             "optional": []
+          }
+        },
+        {
+          "action": "create-share-link",
+          "description": "Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.",
+          "availability": [
+            "developer"
+          ],
+          "permissions": [],
+          "params": {
+            "required": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "description": "The unique identifier of the resource to share."
+              }
+            ],
+            "optional": [
+              {
+                "name": "expires",
+                "type": "string",
+                "description": "When the link stops working, as an ISO 8601 date-time (e.g. \"2027-01-31T00:00:00Z\"). Omit it for a link that never expires."
+              }
+            ]
           }
         },
         {

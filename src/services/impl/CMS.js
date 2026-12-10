@@ -1,6 +1,7 @@
 // ===========================================================================
-// CMS — 3 functions, channel `roomful`. Each one is THREE functions wearing a
-// trench coat, and the ids decide which.
+// CMS — 4 functions, channel `roomful`. Three of them are THREE functions
+// wearing a trench coat, and the ids decide which (`resource-get` reads files
+// by id and has no scope).
 //
 //   (roomId, propId)                → the prop's content list
 //   (communityId, channelId, postId) → the post's attachments
@@ -12,12 +13,35 @@
 // pretend the branches behave alike — `resource-delete` on a prop DETACHES,
 // on a post DETACHES, and everywhere else DELETES the resource itself.
 // ===========================================================================
-import { ok, rpc, raw, str, limit, isAckError, ackErrorMessage, invalid } from './support.js';
+import { ok, rpc, raw, str, ids, limit, isAckError, ackErrorMessage, invalid } from './support.js';
+import { ERROR_CODES } from '../../Errors.js';
 import { resolveBelonging, TEMP_SESSION } from './belonging.js';
 import { uploadResources, toFileArray } from '../../upload/ResourceUpload.js';
 import { findTargetChannel, loadPostByAddress, resolveContentDirectory } from './posts.js';
 
 const isPropScope = (p) => Boolean(p.roomId && p.propId);
+
+/** The most ids `resource-get` reads in one call, and how many it reads at once. */
+export const RESOURCE_GET_MAX = 50;
+const RESOURCE_GET_PARALLEL = 8;
+
+/** The connection failed, not the file: the whole call fails, nothing is "missing". */
+const isTransportError = (ack) => [ERROR_CODES.TIMEOUT, ERROR_CODES.DISCONNECTED, ERROR_CODES.UNSUPPORTED]
+  .includes(ack?.error?.code);
+
+/** `run` over `items`, at most `width` at a time, answers in the items' order. */
+async function mapLimited(items, width, run) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await run(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(width, items.length) }, worker));
+  return out;
+}
 const isPostScope = (p) => Boolean(p.communityId && p.channelId && p.postId);
 
 /** `directoryId`, or the content directory the channel points at. */
@@ -126,11 +150,39 @@ export function register(registry) {
         limit: limit(params.limit, 10),
         query: str(params.query),
         cursor: str(params.cursor),
+        // The platform's own switch: files, no folder records.
+        ...(params.filesOnly === true ? { filterBy: 'noDirectory' } : {}),
       }, (data) => ({
         resources: data.resources ?? [],
         hasMore: data.hasMore ?? false,
         cursor: data.nextCursor ?? data.cursor ?? '',
       }));
+    })
+
+    // One file or several by id, as the search answers them. Each read is the
+    // platform's own `resource:get`, made as the signed-in user, so its
+    // permission check is the platform's: a file the user may not see is
+    // "missing", exactly like a file that does not exist.
+    .define('CMS.resource-get', async (params, ctx) => {
+      const one = str(params.resourceId).trim();
+      const many = ids(params.resourceIds).map((id) => id.trim()).filter(Boolean);
+      if (one && many.length) return invalid('pass resourceId or resourceIds, not both');
+      const wanted = [...new Set(one ? [one] : many)];
+      if (!wanted.length) return invalid('resourceId or resourceIds is required');
+      if (wanted.length > RESOURCE_GET_MAX) return invalid(`at most ${RESOURCE_GET_MAX} resourceIds in one call`);
+
+      const answers = await mapLimited(wanted, RESOURCE_GET_PARALLEL, (id) => raw(ctx, 'resource:get', { resource: id }));
+      const broken = answers.find(isTransportError);
+      if (broken) return broken;
+
+      const resources = [];
+      const missing = [];
+      answers.forEach((got, i) => {
+        const resource = !isAckError(got) && got?.data?.resource;
+        if (resource) resources.push(resource);
+        else missing.push(wanted[i]);
+      });
+      return ok({ resources, missing });
     })
 
     .define('CMS.resource-delete', async (params, ctx) => {

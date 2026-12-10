@@ -232,6 +232,25 @@ export interface CMSResourceDeleteParams {
 }
 
 /**
+ * CMS.resource-get — The resources read, in the order asked, and the ids that do not exist or that the user may not see.
+ */
+export type CMSResourceGetResult = {resources: Record<string, any>[], missing: string[]};
+
+/**
+ * CMS.resource-get — Reads one resource, or several, by id: the same resource objects resource-search answers, read as the signed-in user, so the platform's permission check applies. Returns {resources[], missing[]}: resources in the order asked, and the ids that do not exist or that the user may not see. Tag every resource you reference in your reply as @[cms-resource:id|title].
+ */
+export interface CMSResourceGetParams {
+  /**
+   * The id of one resource to read. Not with resourceIds.
+   */
+  resourceId?: string;
+  /**
+   * The ids of the resources to read, at most 50. Not with resourceId.
+   */
+  resourceIds?: string[];
+}
+
+/**
  * CMS.resource-search — A page of resources in the addressed scope.
  */
 export type CMSResourceSearchResult = {resources: Record<string, any>[], hasMore: boolean, cursor: string};
@@ -276,6 +295,10 @@ export interface CMSResourceSearchParams {
    * Pagination cursor for fetching the next page of results.
    */
   cursor?: string;
+  /**
+   * Only files: leave out the folder records. Not applied to a post's attachments.
+   */
+  filesOnly?: boolean;
 }
 
 /**
@@ -1007,6 +1030,25 @@ export interface ProfileShowUserParams {
    * Whether opening the app is a new entry in the browser history.
    */
   pushToHistory?: boolean;
+}
+
+/**
+ * Resources.create-share-link — A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.
+ */
+export type ResourcesCreateShareLinkResult = {url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null};
+
+/**
+ * Resources.create-share-link — Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+ */
+export interface ResourcesCreateShareLinkParams {
+  /**
+   * The unique identifier of the resource to share.
+   */
+  resourceId: string;
+  /**
+   * When the link stops working, as an ISO 8601 date-time (e.g. "2027-01-31T00:00:00Z"). Omit it for a link that never expires.
+   */
+  expires?: string;
 }
 
 /**
@@ -1855,9 +1897,9 @@ export interface VerusWalletTransferParams {
 }
 
 /**
- * AiGuru.get-application-header — Returns an application's title and its icon already drawn with the platform font ({kind: 'glyph', mask, width, height} or {kind: 'image', light, dark}, or null), so a page on another origin can show the platform's own name and icon in its header. Null when the application is unknown.
+ * AiGuru.get-application-header — The application's title and its icon drawn with the platform font (a white-on-clear PNG to paint as a CSS mask), or theme artwork; null when the application is unknown.
  */
-export type AppsGetHeaderResult = any;
+export type AppsGetHeaderResult = {title: string, icon: {kind: 'glyph', mask: string, width: number, height: number} | {kind: 'image', light: string, dark: string} | null} | null;
 
 /**
  * AiGuru.get-application-header — Returns an application's title and its icon already drawn with the platform font ({kind: 'glyph', mask, width, height} or {kind: 'image', light, dark}, or null), so a page on another origin can show the platform's own name and icon in its header. Null when the application is unknown.
@@ -1870,9 +1912,9 @@ export interface AppsGetHeaderParams {
 }
 
 /**
- * AiGuru.get-applications — Returns a list of all registered applications with their id, slug, icon, and title.
+ * AiGuru.get-applications — Applications the dock can open.
  */
-export type AppsListResult = any;
+export type AppsListResult = {applications: Record<string, any>[]};
 
 /**
  * AiGuru.get-applications — Returns a list of all registered applications with their id, slug, icon, and title.
@@ -1881,9 +1923,9 @@ export interface AppsListParams {
 }
 
 /**
- * AiGuru.get-loaded-applications — Returns the ids of the applications open in the dock right now, the caller included. One call answers what an app used to ask isApplicationLoaded once per registered application.
+ * AiGuru.get-loaded-applications — The ids of the applications open in the dock right now, the caller included.
  */
-export type AppsLoadedResult = any;
+export type AppsLoadedResult = {applicationIds: string[]};
 
 /**
  * AiGuru.get-loaded-applications — Returns the ids of the applications open in the dock right now, the caller included. One call answers what an app used to ask isApplicationLoaded once per registered application.
@@ -1892,9 +1934,9 @@ export interface AppsLoadedParams {
 }
 
 /**
- * AiGuru.has-application — Checks whether an application with the given ID exists in the registry.
+ * AiGuru.has-application — Whether the dock knows this application.
  */
-export type AppsHasResult = any;
+export type AppsHasResult = {hasApplication: boolean};
 
 /**
  * AiGuru.has-application — Checks whether an application with the given ID exists in the registry.
@@ -1907,9 +1949,9 @@ export interface AppsHasParams {
 }
 
 /**
- * AiGuru.is-application-loaded — Checks whether an application with the given ID is currently loaded (open) in the dock.
+ * AiGuru.is-application-loaded — Whether the application is loaded in the dock.
  */
-export type AppsIsLoadedResult = any;
+export type AppsIsLoadedResult = {loaded: boolean};
 
 /**
  * AiGuru.is-application-loaded — Checks whether an application with the given ID is currently loaded (open) in the dock.
@@ -1919,6 +1961,225 @@ export interface AppsIsLoadedParams {
    * The unique identifier of the application to check.
    */
   applicationId: string;
+}
+
+/**
+ * AiGuru.list-chatbots — The published chatbots of the network's library that carry every given tag, each with its full tag list.
+ */
+export type ValuGuruListChatbotsResult = {chatbots: {chatbotId: string, name: string, description: string | null, icon: string | null, category: string | null, tags: string[], author: string | null, ratingAvg: number, ratingCount: number}[]};
+
+/**
+ * AiGuru.list-chatbots — Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.
+ */
+export interface ValuGuruListChatbotsParams {
+  /**
+   * Only chatbots carrying every one of these tags; matched case-insensitively. Every published chatbot when omitted.
+   */
+  tags?: string[];
+}
+
+/**
+ * ValuGuru.create-chatbot — Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
+ */
+export type ValuGuruCreateChatbotResult = any;
+
+/**
+ * ValuGuru.create-chatbot — Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
+ */
+export interface ValuGuruCreateChatbotParams {
+  /**
+   * Plain-language task description to seed the Describe step (e.g. "a bot that answers HR policy questions"). Ignored if `instructions` is also given.
+   */
+  prompt?: string;
+  /**
+   * Full system-prompt instructions for the chatbot. When given, the wizard opens straight on the Design step instead of Describe.
+   */
+  instructions?: string;
+  /**
+   * Chatbot display name.
+   */
+  name?: string;
+  /**
+   * Short chatbot description shown in the library/list.
+   */
+  description?: string;
+  /**
+   * Font Awesome icon class (e.g. "fa-light fa-robot") or a DiceBear avatar URL.
+   */
+  icon?: string;
+  /**
+   * IDs of skills (from the shared Skills Catalogue) to pre-select for the chatbot.
+   */
+  skillIds?: string[];
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.open — Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
+ */
+export type ValuGuruOpenResult = any;
+
+/**
+ * ValuGuru.open — Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
+ */
+export interface ValuGuruOpenParams {
+  /**
+   * When true, always lands on the empty new-chat screen instead of resuming the most recent Valu Guru conversation.
+   */
+  newChat?: boolean;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.open-agent — Opens the Valu Guru app and navigates to a specific agent chat by ID.
+ */
+export type ValuGuruOpenAgentResult = any;
+
+/**
+ * ValuGuru.open-agent — Opens the Valu Guru app and navigates to a specific agent chat by ID.
+ */
+export interface ValuGuruOpenAgentParams {
+  /**
+   * The agent ID to open.
+   */
+  agentId: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.open-chat — Opens the Valu Guru app and navigates to a specific chat session by ID.
+ */
+export type ValuGuruOpenChatResult = any;
+
+/**
+ * ValuGuru.open-chat — Opens the Valu Guru app and navigates to a specific chat session by ID.
+ */
+export interface ValuGuruOpenChatParams {
+  /**
+   * The chat session ID to open.
+   */
+  chatId: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.open-chatbot — Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
+ */
+export type ValuGuruOpenChatbotResult = any;
+
+/**
+ * ValuGuru.open-chatbot — Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
+ */
+export interface ValuGuruOpenChatbotParams {
+  /**
+   * The library chatbot ID whose detail page to open.
+   */
+  chatbotId: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.show-agents — Opens the Valu Guru app and switches to the Agents tab in the left panel.
+ */
+export type ValuGuruShowAgentsResult = any;
+
+/**
+ * ValuGuru.show-agents — Opens the Valu Guru app and switches to the Agents tab in the left panel.
+ */
+export interface ValuGuruShowAgentsParams {
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.show-chatbots — Opens the Valu Guru app on the Chatbot Library — the browse list of published chatbots, not one chatbot's detail page (that is open-chatbot). Pass `tags` to land with the tag filter already applied, so the grid shows only the chatbots carrying those tags. Several tags NARROW the result (a chatbot must carry all of them). Matching is case-insensitive, and a tag no published chatbot in this network uses is dropped rather than leaving an empty grid.
+ */
+export type ValuGuruShowChatbotsResult = any;
+
+/**
+ * ValuGuru.show-chatbots — Opens the Valu Guru app on the Chatbot Library — the browse list of published chatbots, not one chatbot's detail page (that is open-chatbot). Pass `tags` to land with the tag filter already applied, so the grid shows only the chatbots carrying those tags. Several tags NARROW the result (a chatbot must carry all of them). Matching is case-insensitive, and a tag no published chatbot in this network uses is dropped rather than leaving an empty grid.
+ */
+export interface ValuGuruShowChatbotsParams {
+  /**
+   * Discovery tags to pre-select in the library's tag filter (e.g. ["Shabbat"]). Omit to open the library unfiltered.
+   */
+  tags?: string[];
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * ValuGuru.start-session — Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
+ */
+export type ValuGuruStartSessionResult = any;
+
+/**
+ * ValuGuru.start-session — Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
+ */
+export interface ValuGuruStartSessionParams {
+  /**
+   * The initial user message to send in the new session.
+   */
+  message: string;
+  /**
+   * Chatbot ID to start the session with. Accepts a personal "my chatbots" id, a published LIBRARY chatbot id (auto-added to "my chatbots" if not already there), or 'default'. Defaults to the default Valu Guru chatbot ('default').
+   */
+  chatbotId?: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
 }
 
 /**
@@ -4581,187 +4842,6 @@ export interface ValuGamesOpenParams {
 }
 
 /**
- * ValuGuru.create-chatbot — Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
- */
-export type ValuGuruCreateChatbotResult = any;
-
-/**
- * ValuGuru.create-chatbot — Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
- */
-export interface ValuGuruCreateChatbotParams {
-  /**
-   * Plain-language task description to seed the Describe step (e.g. "a bot that answers HR policy questions"). Ignored if `instructions` is also given.
-   */
-  prompt?: string;
-  /**
-   * Full system-prompt instructions for the chatbot. When given, the wizard opens straight on the Design step instead of Describe.
-   */
-  instructions?: string;
-  /**
-   * Chatbot display name.
-   */
-  name?: string;
-  /**
-   * Short chatbot description shown in the library/list.
-   */
-  description?: string;
-  /**
-   * Font Awesome icon class (e.g. "fa-light fa-robot") or a DiceBear avatar URL.
-   */
-  icon?: string;
-  /**
-   * IDs of skills (from the shared Skills Catalogue) to pre-select for the chatbot.
-   */
-  skillIds?: string[];
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.open — Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
- */
-export type ValuGuruOpenResult = any;
-
-/**
- * ValuGuru.open — Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
- */
-export interface ValuGuruOpenParams {
-  /**
-   * When true, always lands on the empty new-chat screen instead of resuming the most recent Valu Guru conversation.
-   */
-  newChat?: boolean;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.open-agent — Opens the Valu Guru app and navigates to a specific agent chat by ID.
- */
-export type ValuGuruOpenAgentResult = any;
-
-/**
- * ValuGuru.open-agent — Opens the Valu Guru app and navigates to a specific agent chat by ID.
- */
-export interface ValuGuruOpenAgentParams {
-  /**
-   * The agent ID to open.
-   */
-  agentId: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.open-chat — Opens the Valu Guru app and navigates to a specific chat session by ID.
- */
-export type ValuGuruOpenChatResult = any;
-
-/**
- * ValuGuru.open-chat — Opens the Valu Guru app and navigates to a specific chat session by ID.
- */
-export interface ValuGuruOpenChatParams {
-  /**
-   * The chat session ID to open.
-   */
-  chatId: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.open-chatbot — Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
- */
-export type ValuGuruOpenChatbotResult = any;
-
-/**
- * ValuGuru.open-chatbot — Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
- */
-export interface ValuGuruOpenChatbotParams {
-  /**
-   * The library chatbot ID whose detail page to open.
-   */
-  chatbotId: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.show-agents — Opens the Valu Guru app and switches to the Agents tab in the left panel.
- */
-export type ValuGuruShowAgentsResult = any;
-
-/**
- * ValuGuru.show-agents — Opens the Valu Guru app and switches to the Agents tab in the left panel.
- */
-export interface ValuGuruShowAgentsParams {
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * ValuGuru.start-session — Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
- */
-export type ValuGuruStartSessionResult = any;
-
-/**
- * ValuGuru.start-session — Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
- */
-export interface ValuGuruStartSessionParams {
-  /**
-   * The initial user message to send in the new session.
-   */
-  message: string;
-  /**
-   * Chatbot ID to start the session with. Accepts a personal "my chatbots" id, a published LIBRARY chatbot id (auto-added to "my chatbots" if not already there), or 'default'. Defaults to the default Valu Guru chatbot ('default').
-   */
-  chatbotId?: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
  * ValuPuzzles.start-puzzle — Open Valu Puzzles and launch a specific puzzle, optionally with a score-to-beat challenge from another user.
  */
 export type ValuPuzzlesStartPuzzleResult = any;
@@ -4862,6 +4942,12 @@ export interface ValuServices {
      * @scope cms:write
      */
     resourceDelete(params: CMSResourceDeleteParams): Promise<ValuAck<CMSResourceDeleteResult>>;
+    /**
+     * Reads one resource, or several, by id: the same resource objects resource-search answers, read as the signed-in user, so the platform's permission check applies. Returns {resources[], missing[]}: resources in the order asked, and the ids that do not exist or that the user may not see. Tag every resource you reference in your reply as @[cms-resource:id|title].
+     * @channel roomful
+     * @scope cms:read
+     */
+    resourceGet(params?: CMSResourceGetParams): Promise<ValuAck<CMSResourceGetResult>>;
     /**
      * Searches for resources within a given scope (room, prop, community, channel, directory, or post). Each returned resource has an id (and a title/name) — tag every resource you reference in your reply as @[cms-resource:id|title].
      * @channel roomful
@@ -5098,6 +5184,12 @@ export interface ValuServices {
    * Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.
    */
   Resources: {
+    /**
+     * Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+     * @channel roomful
+     * @scope resources:write
+     */
+    createShareLink(params: ResourcesCreateShareLinkParams): Promise<ValuAck<ResourcesCreateShareLinkResult>>;
     /**
      * Generates an optimized view URL for a resource.
      * @channel local
@@ -5422,6 +5514,83 @@ export interface ValuServices {
      * @mode embedded-served
      */
     send(appId: string, action: string, params?: Record<string, any>): Promise<ValuAck<any>>;
+  };
+  /**
+   * Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.
+   */
+  ValuGuru: {
+    /**
+     * Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.
+     * @channel intent
+     * @scope valuguru:read
+     * @mode embedded-served
+     * @intent service `AiGuru` `list-chatbots`
+     */
+    listChatbots(params?: ValuGuruListChatbotsParams): Promise<ValuAck<ValuGuruListChatbotsResult>>;
+    /**
+     * Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `create-chatbot`
+     */
+    createChatbot(params?: ValuGuruCreateChatbotParams): Promise<ValuAck<ValuGuruCreateChatbotResult>>;
+    /**
+     * Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `open`
+     */
+    open(params?: ValuGuruOpenParams): Promise<ValuAck<ValuGuruOpenResult>>;
+    /**
+     * Opens the Valu Guru app and navigates to a specific agent chat by ID.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `open-agent`
+     */
+    openAgent(params: ValuGuruOpenAgentParams): Promise<ValuAck<ValuGuruOpenAgentResult>>;
+    /**
+     * Opens the Valu Guru app and navigates to a specific chat session by ID.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `open-chat`
+     */
+    openChat(params: ValuGuruOpenChatParams): Promise<ValuAck<ValuGuruOpenChatResult>>;
+    /**
+     * Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `open-chatbot`
+     */
+    openChatbot(params: ValuGuruOpenChatbotParams): Promise<ValuAck<ValuGuruOpenChatbotResult>>;
+    /**
+     * Opens the Valu Guru app and switches to the Agents tab in the left panel.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `show-agents`
+     */
+    showAgents(params?: ValuGuruShowAgentsParams): Promise<ValuAck<ValuGuruShowAgentsResult>>;
+    /**
+     * Opens the Valu Guru app on the Chatbot Library — the browse list of published chatbots, not one chatbot's detail page (that is open-chatbot). Pass `tags` to land with the tag filter already applied, so the grid shows only the chatbots carrying those tags. Several tags NARROW the result (a chatbot must carry all of them). Matching is case-insensitive, and a tag no published chatbot in this network uses is dropped rather than leaving an empty grid.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `valuguru` `show-chatbots`
+     */
+    showChatbots(params?: ValuGuruShowChatbotsParams): Promise<ValuAck<ValuGuruShowChatbotsResult>>;
+    /**
+     * Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
+     * @channel intent
+     * @scope valuguru:write
+     * @mode embedded-served
+     * @intent application `valuguru` `start-session`
+     */
+    startSession(params: ValuGuruStartSessionParams): Promise<ValuAck<ValuGuruStartSessionResult>>;
   };
   /**
    * Issues short-lived signed identity JWTs for iFrame (mini-app) applications. Allows an embedded application to obtain a signed token proving the current user's identity to the mini-app's own backend.
@@ -6421,67 +6590,6 @@ export interface ValuServices {
      * @intent application `games` `open`
      */
     open(params?: ValuGamesOpenParams): Promise<ValuAck<ValuGamesOpenResult>>;
-  };
-  /**
-   * Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.
-   */
-  ValuGuru: {
-    /**
-     * Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `create-chatbot`
-     */
-    createChatbot(params?: ValuGuruCreateChatbotParams): Promise<ValuAck<ValuGuruCreateChatbotResult>>;
-    /**
-     * Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `open`
-     */
-    open(params?: ValuGuruOpenParams): Promise<ValuAck<ValuGuruOpenResult>>;
-    /**
-     * Opens the Valu Guru app and navigates to a specific agent chat by ID.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `open-agent`
-     */
-    openAgent(params: ValuGuruOpenAgentParams): Promise<ValuAck<ValuGuruOpenAgentResult>>;
-    /**
-     * Opens the Valu Guru app and navigates to a specific chat session by ID.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `open-chat`
-     */
-    openChat(params: ValuGuruOpenChatParams): Promise<ValuAck<ValuGuruOpenChatResult>>;
-    /**
-     * Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `open-chatbot`
-     */
-    openChatbot(params: ValuGuruOpenChatbotParams): Promise<ValuAck<ValuGuruOpenChatbotResult>>;
-    /**
-     * Opens the Valu Guru app and switches to the Agents tab in the left panel.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `valuguru` `show-agents`
-     */
-    showAgents(params?: ValuGuruShowAgentsParams): Promise<ValuAck<ValuGuruShowAgentsResult>>;
-    /**
-     * Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
-     * @channel intent
-     * @scope valuguru:write
-     * @mode embedded-served
-     * @intent application `valuguru` `start-session`
-     */
-    startSession(params: ValuGuruStartSessionParams): Promise<ValuAck<ValuGuruStartSessionResult>>;
   };
   /**
    * Valu Social's Valu Puzzles app (`puzzles`): the intents it declares, as functions.

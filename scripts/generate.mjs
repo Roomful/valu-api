@@ -194,6 +194,28 @@ descriptors.sort((a, b) => a.key.localeCompare(b.key));
 // A `not-ported` intent is typed too (the RoomPoints reads and writes): the
 // Roomful socket could answer it, and until this package does, Valu Social
 // does, as an intent.
+// The namespace header of a typed intent that the tree files under another name:
+// `valu.Apps`, or the namespace of the Valu Social app it belongs with (`app`), whose
+// header it then shares word for word, so one namespace never has two descriptions.
+function namedHeader(service, named) {
+  if (!named.app) {
+    return {
+      ...service,
+      id: named.service,
+      title: named.service,
+      description: 'Any Valu Social app, by its id: open one, send it an intent, and ask which apps there are and which are open.',
+    };
+  }
+  const app = applicationsSnapshot.applications.find((a) => a.id === named.app);
+  if (!app) throw new Error(`bindings.js files an intent under the app ${named.app}, which no application declares`);
+  return {
+    ...service,
+    id: named.service,
+    title: app.title,
+    description: `Valu Social's ${app.title} app (\`${app.id}\`): the intents it declares, as functions.`,
+  };
+}
+
 const intentServices = new Set(INTENT_FUNCTION_SERVICES);
 const intentKeys = new Set(INTENT_FUNCTION_KEYS);
 for (const key of [...intentKeys, ...Object.keys(INTENT_FUNCTION_NAMES)]) {
@@ -208,16 +230,13 @@ for (const intent of applicationOnlyIntents) {
   if (!scope) throw new Error(`${intent.key} is a typed intent with no scope: add it to BridgeScopes.js`);
   const mode = INTENT_MODE_OVERRIDES[intent.key] ?? (served ? 'both' : scope === 'ui:open' ? 'window' : 'embedded-served');
   const named = INTENT_FUNCTION_NAMES[intent.key];
-  const base = buildDescriptor(named ? {
-    ...service,
-    id: named.service,
-    title: named.service,
-    description: 'Any Valu Social app, by its id: open one, send it an intent, and ask which apps there are and which are open.',
-  } : service, intent, 'manifest');
+  const base = buildDescriptor(named ? namedHeader(service, named) : service, intent, 'manifest');
   intentDescriptors.push({
     ...base,
-    // The intent's own name stays its key, whatever the tree calls it.
+    // The intent's own name stays its key, whatever the tree calls it, and so
+    // does its answer (RETURNS is keyed by the intent, not by the tree's name).
     key: intent.key,
+    ...(named && RETURNS[intent.key] ? { returns: RETURNS[intent.key] } : {}),
     ...(named ? { method: named.method, toolName: `service__${named.service}__${snake(named.method)}` } : {}),
     ...(named?.positional ? { positional: named.positional } : {}),
     scopes: [scope],

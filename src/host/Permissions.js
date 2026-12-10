@@ -58,6 +58,8 @@ export const TIER_OF = Object.freeze({
   // request to another framed app, which decides for itself what it does with it
   'ui:open': 'basic',
   'apps:intent': 'basic',
+  // the network's Valu Guru chatbot library, which every member can browse
+  'valuguru:read': 'basic',
   // consent: reaches other people, or the user's data, or money
   'users:write': 'consent',
   'rooms:read': 'consent',
@@ -73,6 +75,7 @@ export const TIER_OF = Object.freeze({
   'cms:read': 'consent',
   'cms:search': 'consent',
   'cms:write': 'consent',
+  'resources:write': 'consent',
   'commerce:read': 'consent',
   'commerce:write': 'consent',
   'commerce:sell': 'consent',

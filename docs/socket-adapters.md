@@ -1,6 +1,6 @@
 # The socket, and what an adapter is
 
-The 66 functions in this package all run over **one** connection: the Roomful
+The 68 functions in this package all run over **one** connection: the Roomful
 platform socket. Usually the runtime that already has a connection hands it in,
 and an **adapter** is the thin piece that makes that particular connection look
 like the one thing every function here depends on. For a runtime that has a
@@ -19,7 +19,7 @@ Three adapters ship:
 They exist because those connections are **not** interchangeable as they are,
 and the difference is not cosmetic: one rejects when a call fails, one resolves
 an error object with no code on it, and one answers through a callback and does
-not time itself out at all. A library of 66 functions cannot have three error
+not time itself out at all. A library of 68 functions cannot have three error
 paths, so each adapter converts its connection into one shape and nothing above
 them ever learns which is underneath.
 
@@ -172,9 +172,9 @@ times the call out itself (socket.io v2 has neither), always has push because a
 socket.io socket can always subscribe, and republishes the socket as
 `.transport`.
 
-All three answer every one of the 66 functions identically, and that is tested
+All three answer every one of the 68 functions identically, and that is tested
 rather than asserted in prose: `test/conformance.test.js` runs the same suite
-and the same 90-case per-function table against each adapter, with no
+and the same 98-case per-function table against each adapter, with no
 adapter-specific expectations anywhere in it. A function that behaves
 differently in a browser than in Node fails the build.
 

@@ -47,7 +47,7 @@ test('every service function is on the tree, under its service', () => {
   const onTree = ValuServiceApi.services()
     .reduce((n, service) => n + Object.values(valu[service]).filter((m) => m.descriptor?.channel !== 'intent').length, 0);
   assert.equal(onTree, methods, 'the tree is the catalogue, not a subset of it');
-  assert.equal(methods, 66);
+  assert.equal(methods, 68);
 });
 
 test('the typed intents are on the tree, as intents; the untyped application-served ones are not', () => {
@@ -79,12 +79,13 @@ test('the typed intents are on the tree, as intents; the untyped application-ser
   assert.equal(valu.Developer.listApplicationApis.descriptor.channel, 'intent');
   assert.equal(valu.Developer.listMyApplicationApis.descriptor.mode, 'embedded-served');
   assert.equal(valu.Developer.listApplications.descriptor.channel, 'app-state');
-  // 76 service intents (2026-11-06: + CMS.pickResource, the five RoomZones, the three RoomPoints the socket
+  // 77 service intents (2026-11-06: + CMS.pickResource, the five RoomZones, the three RoomPoints the socket
   // could answer, the three valu.Apps reads; 2026-11-10: + the two Developer REST API reads; 2026-11-17: + valu.Apps.loaded,
-  // valu.Apps.getHeader and valu.Users.getIcon; 2026-11-24: + valu.CMS.fileSearch) and 62 application intents.
-  assert.equal(INTENT_FUNCTIONS.filter((d) => d.target === 'service').length, 76);
-  assert.equal(INTENT_FUNCTIONS.filter((d) => d.target === 'application').length, 62);
-  assert.equal(INTENT_FUNCTIONS.length, 138);
+  // valu.Apps.getHeader and valu.Users.getIcon; 2026-11-24: + valu.CMS.fileSearch; 2026-12-10: + valu.ValuGuru.listChatbots) and 63
+  // application intents (2026-12-10: + valu.ValuGuru.showChatbots, once it had a scope).
+  assert.equal(INTENT_FUNCTIONS.filter((d) => d.target === 'service').length, 77);
+  assert.equal(INTENT_FUNCTIONS.filter((d) => d.target === 'application').length, 63);
+  assert.equal(INTENT_FUNCTIONS.length, 140);
 });
 
 test('the last API pointers apps used the older bridge for are typed (2026-11-17)', () => {

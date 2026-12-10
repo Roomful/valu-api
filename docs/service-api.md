@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **66** of them, on **38** services, and the same
-66 are available from a Valu Social build, from a Node script, from a
+are **68** of them, on **38** services, and the same
+68 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -23,10 +23,10 @@ is the same call with the envelope taken off: it returns the payload and throws
 `ValuServiceError`. `valu.call('Users.current')` takes the name as a string,
 which is what an LLM tool call has.
 
-**Intents are functions too.** 138 of the functions below are intents
+**Intents are functions too.** 140 of the functions below are intents
 that Valu Social serves (`createValuApp()` only: a socket client has nowhere to send
-one): 76 of its services' (`valu.Commerce.getCart()`, `valu.CMS.pickResource()`) and
-62 of its apps' — every intent an app may send to Chats, Calendar, My Cart
+one): 77 of its services' (`valu.Commerce.getCart()`, `valu.CMS.pickResource()`) and
+63 of its apps' — every intent an app may send to Chats, Calendar, My Cart
 and the rest, on a namespace named by the app's title
 (`valu.Chats.openChannel({ userId })`, `valu.MyCart.openCart()`), or on the
 service of the same name (`valu.Rooms.showRoom({ roomId })`). Every app intent
@@ -101,7 +101,10 @@ Content management service for uploading, searching, and deleting resources scop
 
 **Reads**
 
-- `valu.CMS.resourceSearch({ communityId?, channelId?, directoryId?, postId?, roomId?, propId?, limit?, query?, cursor? }?)` → `{resources: object[], hasMore: boolean, cursor: string}`
+- `valu.CMS.resourceGet({ resourceId?, resourceIds? }?)` → `{resources: object[], missing: string[]}`
+  Reads one resource, or several, by id: the same resource objects resource-search answers, read as the signed-in user, so the platform's permission check applies. Returns {resources[], missing[]}: resources in the order asked, and the ids that do not exist or that the user may not see. Tag every resource you reference in your reply as @[cms-resource:id|title].
+  <sub>Roomful socket</sub>
+- `valu.CMS.resourceSearch({ communityId?, channelId?, directoryId?, postId?, roomId?, propId?, limit?, query?, cursor?, filesOnly? }?)` → `{resources: object[], hasMore: boolean, cursor: string}`
   Searches for resources within a given scope (room, prop, community, channel, directory, or post). Each returned resource has an id (and a title/name) — tag every resource you reference in your reply as @[cms-resource:id|title].
   <sub>Roomful socket</sub>
 - `valu.CMS.fileSearch({ query, networkId, types?, pageSize?, cursor?, roomId?, propId?, communityId?, channelId?, folderId? })` → `{results: {file: object, copies: object[], moreCopies: number}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}`
@@ -281,6 +284,12 @@ Low-level resource service for generating URLs (thumbnails, public links, direct
   Returns the network-allowed bot avatar collection (id, name, tags) from the shared bot-avatars directory. Avatars carrying the current network's denied tags (same modesty/policy filter as the user avatar picker) are excluded. Use a returned `id` as a 3D avatar resource id (e.g. an agent's avatarResourceId).
   <sub>Roomful socket</sub>
 
+**Writes**
+
+- `valu.Resources.createShareLink({ resourceId, expires? })` → `{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}`
+  Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+  <sub>Roomful socket</sub>
+
 ## Rooms
 
 Room management service for searching rooms, browsing room templates, creating rooms from templates, retrieving room details, managing prop content, and checking permissions.
@@ -443,21 +452,58 @@ Any Valu Social app, by its id: open one, send it an intent, and ask which apps 
 
 **Reads**
 
-- `valu.Apps.getHeader(applicationId)` → `?`
+- `valu.Apps.getHeader(applicationId)` → `{title: string, icon: {kind: 'glyph', mask: string, width: number, height: number} | {kind: 'image', light: string, dark: string} | null} | null`
   Returns an application's title and its icon already drawn with the platform font ({kind: 'glyph', mask, width, height} or {kind: 'image', light, dark}, or null), so a page on another origin can show the platform's own name and icon in its header. Null when the application is unknown.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.get-application-header`</sub>
-- `valu.Apps.list()` → `?`
+- `valu.Apps.list()` → `{applications: object[]}`
   Returns a list of all registered applications with their id, slug, icon, and title.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.get-applications`</sub>
-- `valu.Apps.loaded()` → `?`
+- `valu.Apps.loaded()` → `{applicationIds: string[]}`
   Returns the ids of the applications open in the dock right now, the caller included. One call answers what an app used to ask isApplicationLoaded once per registered application.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.get-loaded-applications`</sub>
-- `valu.Apps.has(applicationId)` → `?`
+- `valu.Apps.has(applicationId)` → `{hasApplication: boolean}`
   Checks whether an application with the given ID exists in the registry.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.has-application`</sub>
-- `valu.Apps.isLoaded(applicationId)` → `?`
+- `valu.Apps.isLoaded(applicationId)` → `{loaded: boolean}`
   Checks whether an application with the given ID is currently loaded (open) in the dock.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.is-application-loaded`</sub>
+
+## ValuGuru
+
+Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.
+
+**Reads**
+
+- `valu.ValuGuru.listChatbots({ tags? }?)` → `{chatbots: {chatbotId: string, name: string, description: string | null, icon: string | null, category: string | null, tags: string[], author: string | null, ratingAvg: number, ratingCount: number}[]}`
+  Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.
+  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the intent `AiGuru.list-chatbots`</sub>
+- `valu.ValuGuru.open({ newChat?, route?, pushToHistory? }?)` → `?`
+  Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open`</sub>
+- `valu.ValuGuru.openAgent({ agentId, route?, pushToHistory? })` → `?`
+  Opens the Valu Guru app and navigates to a specific agent chat by ID.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-agent`</sub>
+- `valu.ValuGuru.openChat({ chatId, route?, pushToHistory? })` → `?`
+  Opens the Valu Guru app and navigates to a specific chat session by ID.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-chat`</sub>
+- `valu.ValuGuru.openChatbot({ chatbotId, route?, pushToHistory? })` → `?`
+  Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-chatbot`</sub>
+- `valu.ValuGuru.showAgents({ route?, pushToHistory? }?)` → `?`
+  Opens the Valu Guru app and switches to the Agents tab in the left panel.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `show-agents`</sub>
+- `valu.ValuGuru.showChatbots({ tags?, route?, pushToHistory? }?)` → `?`
+  Opens the Valu Guru app on the Chatbot Library — the browse list of published chatbots, not one chatbot's detail page (that is open-chatbot). Pass `tags` to land with the tag filter already applied, so the grid shows only the chatbots carrying those tags. Several tags NARROW the result (a chatbot must carry all of them). Matching is case-insensitive, and a tag no published chatbot in this network uses is dropped rather than leaving an empty grid.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `show-chatbots`</sub>
+- `valu.ValuGuru.startSession({ message, chatbotId?, route?, pushToHistory? })` → `?`
+  Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
+  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `valuguru` app's `start-session`</sub>
+
+**Writes**
+
+- `valu.ValuGuru.createChatbot({ prompt?, instructions?, name?, description?, icon?, skillIds?, route?, pushToHistory? }?)` → `?`
+  Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `create-chatbot`</sub>
 
 ## Application
 
@@ -952,37 +998,6 @@ Valu Social's Valu Games app (`games`): the intents it declares, as functions.
   Open the Valu Games app.
   <sub>intent · opens a Valu Social tab at the app's own address · the `games` app's `open`</sub>
 
-## ValuGuru
-
-Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.
-
-**Reads**
-
-- `valu.ValuGuru.open({ newChat?, route?, pushToHistory? }?)` → `?`
-  Opens the Valu Guru app on a chat with the built-in Valu Guru assistant, without sending anything. Resumes the most recent built-in-assistant conversation, or lands on the empty new-chat screen when there is none. Custom chatbot conversations are never resumed, and nothing is created on the server — a session appears only once a message is sent.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open`</sub>
-- `valu.ValuGuru.openAgent({ agentId, route?, pushToHistory? })` → `?`
-  Opens the Valu Guru app and navigates to a specific agent chat by ID.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-agent`</sub>
-- `valu.ValuGuru.openChat({ chatId, route?, pushToHistory? })` → `?`
-  Opens the Valu Guru app and navigates to a specific chat session by ID.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-chat`</sub>
-- `valu.ValuGuru.openChatbot({ chatbotId, route?, pushToHistory? })` → `?`
-  Opens the Valu Guru app on a library chatbot's detail page. Unlike open-chat, the target is not personal — any user in the network can view it (used e.g. by the bot badge on shared chatbot replies).
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `open-chatbot`</sub>
-- `valu.ValuGuru.showAgents({ route?, pushToHistory? }?)` → `?`
-  Opens the Valu Guru app and switches to the Agents tab in the left panel.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `show-agents`</sub>
-- `valu.ValuGuru.startSession({ message, chatbotId?, route?, pushToHistory? })` → `?`
-  Opens the Valu Guru app and starts a brand-new conversation session with an initial message. Always creates a new session regardless of existing ones.
-  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `valuguru` app's `start-session`</sub>
-
-**Writes**
-
-- `valu.ValuGuru.createChatbot({ prompt?, instructions?, name?, description?, icon?, skillIds?, route?, pushToHistory? }?)` → `?`
-  Opens the Valu Guru app on the new-chatbot creation wizard, optionally pre-filled. Pass `instructions` to land on the Design step fully filled in, or just `prompt` to land on the Describe step with the task pre-typed and ready to generate.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `valuguru` app's `create-chatbot`</sub>
-
 ## ValuPuzzles
 
 Valu Social's Valu Puzzles app (`puzzles`): the intents it declares, as functions.
@@ -995,7 +1010,7 @@ Valu Social's Valu Puzzles app (`puzzles`): the intents it declares, as function
 
 ## Application intents with no function
 
-16 intents Valu Social's apps declare are not functions here: Valu Social's
+15 intents Valu Social's apps declare are not functions here: Valu Social's
 own (decision 1 of the typed-app-intents design), and any with no scope, which
 Valu Social refuses once permissions are enforced.
 
@@ -1014,7 +1029,6 @@ Valu Social refuses once permissions are enforced.
 - `staging-content-studio.open-search` — the staging copy of Content Studio
 - `staging-content-studio.navigate` — the staging copy of Content Studio
 - `merchant.open-moderation` — no scope in BridgeScopes.js: Valu Social refuses it once permissions are enforced
-- `valuguru.show-chatbots` — no scope in BridgeScopes.js: Valu Social refuses it once permissions are enforced
 
 ## The app's own route
 

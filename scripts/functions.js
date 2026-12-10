@@ -68,6 +68,7 @@ export const RETURNS = {
   'AiGuru.get-chat-history': { type: '{session: object, messages: object[]}', description: 'The session header and its in-memory messages.' },
   'AiGuru.get-agent-history': { type: '{agent: object, messages: object[]}', description: 'The agent header and its in-memory messages.' },
   'AiGuru.query-knowledge-base': { type: '{toolName: string, result: string}', description: 'The RAG tool that answered and its raw result text.' },
+  'AiGuru.list-chatbots': { type: '{chatbots: {chatbotId: string, name: string, description: string | null, icon: string | null, category: string | null, tags: string[], author: string | null, ratingAvg: number, ratingCount: number}[]}', description: 'The published chatbots of the network\'s library that carry every given tag, each with its full tag list.' },
 
   // --- Application ---------------------------------------------------------
   'Application.get-identity-token': { type: '{token: string}', description: 'A short-lived identity token for the calling application.' },
@@ -90,6 +91,7 @@ export const RETURNS = {
   // --- CMS -----------------------------------------------------------------
   'CMS.resource-upload': { type: '{resolved: object[], failed: object[], placed?: string}', description: 'Resources created, and where they were placed (prop or post) when a scope was given.' },
   'CMS.resource-search': { type: '{resources: object[], hasMore: boolean, cursor: string}', description: 'A page of resources in the addressed scope.' },
+  'CMS.resource-get': { type: '{resources: object[], missing: string[]}', description: 'The resources read, in the order asked, and the ids that do not exist or that the user may not see.' },
   'CMS.file-search': { type: '{results: {file: object, copies: object[], moreCopies: number}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}', description: 'A page of the files the user may see in the network, best match first, each with the copies of it the user may see.' },
   'CMS.resource-delete': { type: 'void', description: 'The resource was deleted, or detached from the prop/post that held it.' },
 
@@ -156,6 +158,7 @@ export const RETURNS = {
   'Resources.generate-public-url': { type: '{url: string}', description: 'The web-app preview page URL.' },
   'Resources.generate-best-view-url': { type: '{url: string}', description: 'The web-app "best view" URL.' },
   'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes.' },
+  'Resources.create-share-link': { type: '{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}', description: 'A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.' },
   'Resources.list-bot-avatars': { type: '{avatars: object[]}', description: 'Network-allowed bot avatars ({id, name, tags}).' },
 
   // --- Rooms ---------------------------------------------------------------

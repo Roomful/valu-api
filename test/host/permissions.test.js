@@ -27,11 +27,13 @@ const SPEC = {
     'applicationstorage:read', 'applicationstorage:write', 'application:identity',
     // the older Valu Social bridge (BridgeScopes.js, 2026-10-29)
     'ui:open', 'apps:intent',
+    // the network's Valu Guru chatbot library (2026-12-10)
+    'valuguru:read',
   ],
   consent: [
     'users:write', 'rooms:read', 'rooms:write', 'textchat:read', 'textchat:write',
     'groups:read', 'groups:write', 'events:read', 'events:write', 'community:read',
-    'cbac:read', 'cms:read', 'cms:search', 'cms:write',
+    'cbac:read', 'cms:read', 'cms:search', 'cms:write', 'resources:write',
     'commerce:read', 'commerce:write', 'commerce:sell',
     // the older Valu Social bridge (BridgeScopes.js, 2026-10-29)
     'networks:write', 'videochat:read', 'videochat:write', 'hubs:read', 'hubs:write', 'valuguru:write',
@@ -70,12 +72,12 @@ test('TIER_OF is the table of spec 4.6, and is frozen', () => {
     const actual = Object.entries(TIER_OF).filter(([, t]) => t === tier).map(([scope]) => scope);
     assert.deepEqual(actual.sort(), [...scopes].sort(), `tier ${tier}`);
   }
-  assert.equal(Object.keys(TIER_OF).length, 10 + 23 + 2 + 5);
+  assert.equal(Object.keys(TIER_OF).length, 11 + 24 + 2 + 5);
 });
 
-test('every one of the 27 descriptor scopes has a tier', () => {
+test('every one of the 28 descriptor scopes has a tier', () => {
   const scopes = new Set(SERVICE_DESCRIPTORS.map((d) => d.scopes[0]));
-  assert.equal(scopes.size, 27);
+  assert.equal(scopes.size, 28);
   for (const descriptor of SERVICE_DESCRIPTORS) {
     assert.equal(descriptor.scopes.length, 1, `${descriptor.key} has one scope`);
     assert.notEqual(tierOf(descriptor.scopes[0]), null, `${descriptor.key}: ${descriptor.scopes[0]}`);

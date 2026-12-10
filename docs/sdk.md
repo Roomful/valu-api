@@ -83,7 +83,7 @@ Two ways in, one path after that — [connecting.md](connecting.md).
 | Auth | `src/auth/` | the app token, and never the session |
 | Application state | `src/app-state/AppState.js` | the three functions no RPC can answer |
 | Upload | `src/upload/ResourceUpload.js` | register → link → PUT → complete |
-| Implementations | `src/services/impl/` | the 66 functions themselves |
+| Implementations | `src/services/impl/` | the 68 functions themselves |
 | Function surface | `src/services/api.js` | `valu.Users.current()` — the tree, and `createValuServices` |
 | SDK-declared | `scripts/extensions.js` | functions this package declares where the manifest has a gap |
 

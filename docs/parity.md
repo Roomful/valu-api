@@ -8,11 +8,11 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **66** |
-| — of them declared by the application's manifest | 65 |
+| functions in the catalogue | **68** |
+| — of them declared by the application's manifest | 67 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **66** |
-| declared intents excluded (only the application can serve them) | **82** |
+| implemented in this package | **68** |
+| declared intents excluded (only the application can serve them) | **83** |
 | server tools with no declared intent | **7** |
 
 ## Channels
@@ -23,7 +23,7 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 55 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 57 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
 | `local` | 8 | computed by the SDK |
 
@@ -40,6 +40,7 @@ and the one a caller has to satisfy before the call can work.
 | Cbac | `list-policies` | `roomful` | read | `read-through` | — | implemented |
 | Cbac | `search-users-by-badge-id` | `roomful` | read | `read-through` | — | implemented |
 | CMS | `resource-delete` | `roomful` | write | `none` | — | implemented |
+| CMS | `resource-get` | `roomful` | read | `read-through` | — | implemented |
 | CMS | `resource-search` | `roomful` | read | `read-through` | — | implemented |
 | CMS | `resource-upload` | `roomful` | write | `none` | — | implemented |
 | Community | `get-channels` | `roomful` | read | `read-through` | `service__Community__get_channels` | implemented |
@@ -62,6 +63,7 @@ and the one a caller has to satisfy before the call can work.
 | Networks | `get-current-network` | `roomful` | read | `read-through` | `service__Networks__get_current_network` | implemented |
 | Profile | `get-user-badges` | `roomful` | read | `read-through` | — | implemented |
 | Profile | `get-user-credentials` | `roomful` | read | `read-through` | — | implemented |
+| Resources | `create-share-link` | `roomful` | write | `none` | — | implemented |
 | Resources | `generate-best-view-url` | `local` | read | `none` | `service__Resources__generate_best_view_url` | implemented |
 | Resources | `generate-direct-public-url` | `local` | read | `none` | `service__Resources__generate_direct_public_url` | implemented |
 | Resources | `generate-public-url` | `local` | read | `none` | `service__Resources__generate_public_url` | implemented |
@@ -100,7 +102,7 @@ and the one a caller has to satisfy before the call can work.
 
 ## Declared, and deliberately not here
 
-82 intents in the application's manifest get no descriptor, no method
+83 intents in the application's manifest get no descriptor, no method
 and no tool definition, for one of three reasons.
 
 They are not unreachable. An iframe application asks for any intent **by name**
@@ -159,12 +161,13 @@ Nothing but the application process can answer these: they open a dock or one of
 - `RoomZones.zone-occupancy` — Who holds the room's claimable zones right now: {status: "ok", occupancy} keyed by zone id, each {claim, conflicts, stale}. `claim` is null when the zone is free, else {userId, claimedAt, source, doorPolicy, displayName, status}. `stale` means the occupant no longer has access to the room, so the zone is effectively free. `conflicts` are losing claims a moderator should clear. This reads the server every time — there is no push for prop invitations.
 - `Users.get-icon` — Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.
 
-### The Valu Guru server answers them, on its own socket — 33
+### The Valu Guru server answers them, on its own socket — 34
 
 These do not ride the Roomful socket at all. Commerce is a catalogue of `valuguru.*` ops on the Valu Guru server's `data_request` channel (valusocial-web src/Services/Commerce/CommerceDataService.js); the knowledge-base query is a typed `rag_search` message on the same channel; the two history reads are the Valu Guru chat's own in-memory message lists. A second server, a second envelope and a second auth — and none of it is this package's. The Valu Social application holds that connection and serves these intents over the bridge.
 
 - `AiGuru.get-agent-history` — Returns the in-memory message history for a background agent.
 - `AiGuru.get-chat-history` — Returns the in-memory message history for a chat session. Omit chatId to get the currently active session.
+- `AiGuru.list-chatbots` — Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.
 - `AiGuru.query-knowledge-base` — Queries the RAG knowledge base directly over the Valu Guru server's socket connection, bypassing chat entirely. Returns the raw tool result text.
 - `Commerce.add-to-cart` — Put a product in the user's cart, credited to your app. The server re-checks that it can be bought here before accepting it, so a refusal comes back with a code to show.
 - `Commerce.check-entitlements` — Which of these products the current user owns. This is how an app unlocks a ticket, a seat or an in-app good it sold through the shared cart.

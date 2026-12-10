@@ -600,6 +600,48 @@ export const CASES = [
     expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/res%2F1', 'the id is escaped'),
   },
   {
+    key: 'Resources.create-share-link',
+    name: 'asks resource:createShareToken and answers the URL to hand out',
+    params: { resourceId: ' res/1 ', expires: '2027-01-31T00:00:00Z' },
+    rpc: { 'resource:createShareToken': ok({ token: {
+      shareToken: 'tok/en+1', resourceId: 'res/1', createdBy: 'u-1',
+      created: '2026-12-08T10:00:00Z', expires: '2027-01-31T00:00:00Z',
+    } }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res/1', expires: '2027-01-31T00:00:00.000Z' });
+      assert.deepEqual(ack.data, {
+        url: 'https://api.valu.test/api/v0/resource/res%2F1?shareToken=tok%2Fen%2B1',
+        shareToken: 'tok/en+1',
+        resourceId: 'res/1',
+        createdBy: 'u-1',
+        created: '2026-12-08T10:00:00.000Z',
+        expires: '2027-01-31T00:00:00.000Z',
+      });
+    },
+  },
+  {
+    key: 'Resources.create-share-link',
+    name: 'no expires sends none, and the zero time comes back as null',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:createShareToken': ok({ token: {
+      shareToken: 't-1', resourceId: 'res-1', createdBy: 'u-1', created: '2026-12-08T10:00:00Z', expires: '0001-01-01T00:00:00Z',
+    } }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res-1' });
+      assert.equal(ack.data.expires, null);
+    },
+  },
+  {
+    key: 'Resources.create-share-link',
+    name: 'an expires that is no date is refused before the socket',
+    params: { resourceId: 'res-1', expires: 'next week' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
     key: 'Resources.get-thumbnail-url',
     params: { resourceId: 'res-1', thumbnailSize: 512 },
     rpc: {},
@@ -972,6 +1014,59 @@ export const CASES = [
     expect: ({ ack, calls }) => {
       assert.equal(ack.data.resources.length, 1);
       assert.equal(calls[0].data.belonging, 'roomSortingTable:r-1');
+    },
+  },
+  {
+    key: 'CMS.resource-search',
+    name: 'filesOnly asks the platform for no folder records',
+    params: { directoryId: 'd-1', filesOnly: true },
+    rpc: { 'resource:searchBelonging': ok({ resources: [], hasMore: false }) },
+    expect: ({ calls }) => {
+      assert.equal(calls[0].data.belonging, 'directory:d-1');
+      assert.equal(calls[0].data.filterBy, 'noDirectory');
+    },
+  },
+  {
+    key: 'CMS.resource-get',
+    name: 'one id is one resource:get, answered as a list',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:get': (payload) => ok({ resource: { id: payload.resource, title: 'Chanukah' } }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls.map((c) => c.data), [{ resource: 'res-1' }]);
+      assert.deepEqual(ack.data, { resources: [{ id: 'res-1', title: 'Chanukah' }], missing: [] });
+    },
+  },
+  {
+    key: 'CMS.resource-get',
+    name: 'several ids keep their order, duplicates read once, the unreadable ones are missing',
+    params: { resourceIds: ['res-1', 'res-x', 'res-2', 'res-1'] },
+    rpc: {
+      'resource:get': (payload) => (payload.resource === 'res-x'
+        ? { error: { status: true, code: 801, message: 'Resource not found' } }
+        : ok({ resource: { id: payload.resource } })),
+    },
+    expect: ({ ack, calls }) => {
+      assert.equal(calls.length, 3);
+      assert.deepEqual(ack.data, { resources: [{ id: 'res-1' }, { id: 'res-2' }], missing: ['res-x'] });
+    },
+  },
+  {
+    key: 'CMS.resource-get',
+    name: 'no id, both forms, or more than 50 ids are refused before any RPC',
+    params: { resourceIds: Array.from({ length: 51 }, (_, i) => `res-${i}`) },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
+    key: 'CMS.resource-get',
+    name: 'a call that never answered fails the whole read, rather than calling the file missing',
+    params: { resourceIds: ['res-1', 'res-2'] },
+    rpc: { 'resource:get': (payload) => (payload.resource === 'res-2' ? 'timeout' : ok({ resource: { id: 'res-1' } })) },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.TIMEOUT);
     },
   },
   {

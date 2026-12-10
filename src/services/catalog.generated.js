@@ -484,6 +484,55 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": null
   },
   {
+    "key": "CMS.resource-get",
+    "service": "CMS",
+    "action": "resource-get",
+    "fn": "resource_get",
+    "method": "resourceGet",
+    "toolName": "service__CMS__resource_get",
+    "serviceTitle": "CMS Service",
+    "serviceDescription": "Content management service for uploading, searching, and deleting resources scoped to rooms, props, communities, channels, and directories.",
+    "source": "src/Services/CMS/CMSService.js",
+    "description": "Reads one resource, or several, by id: the same resource objects resource-search answers, read as the signed-in user, so the platform's permission check applies. Returns {resources[], missing[]}: resources in the order asked, and the ids that do not exist or that the user may not see. Tag every resource you reference in your reply as @[cms-resource:id|title].",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "cms:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "read-through",
+      "ttlMs": 30000,
+      "key": "resourceId"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{resources: object[], missing: string[]}",
+      "description": "The resources read, in the order asked, and the ids that do not exist or that the user may not see."
+    },
+    "params": {
+      "required": [],
+      "optional": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The id of one resource to read. Not with resourceIds."
+        },
+        {
+          "name": "resourceIds",
+          "type": "string[]",
+          "description": "The ids of the resources to read, at most 50. Not with resourceId."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "CMS.resource-search",
     "service": "CMS",
     "action": "resource-search",
@@ -560,6 +609,11 @@ export const SERVICE_DESCRIPTORS = [
           "name": "cursor",
           "type": "string",
           "description": "Pagination cursor for fetching the next page of results."
+        },
+        {
+          "name": "filesOnly",
+          "type": "boolean",
+          "description": "Only files: leave out the folder records. Not applied to a post's attachments."
         }
       ]
     },
@@ -1755,6 +1809,53 @@ export const SERVICE_DESCRIPTORS = [
           "name": "status",
           "type": "string",
           "description": "Optional claim status filter (e.g. \"Verified And Persisted\"). Omit to return credentials of all statuses the caller may see."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
+    "key": "Resources.create-share-link",
+    "service": "Resources",
+    "action": "create-share-link",
+    "fn": "create_share_link",
+    "method": "createShareLink",
+    "toolName": "service__Resources__create_share_link",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:write"
+    ],
+    "mutates": true,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}",
+      "description": "A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource to share."
+        }
+      ],
+      "optional": [
+        {
+          "name": "expires",
+          "type": "string",
+          "description": "When the link stops working, as an ISO 8601 date-time (e.g. \"2027-01-31T00:00:00Z\"). Omit it for a link that never expires."
         }
       ]
     },
@@ -3604,8 +3705,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "unknown",
-      "description": ""
+      "type": "{title: string, icon: {kind: 'glyph', mask: string, width: number, height: number} | {kind: 'image', light: string, dark: string} | null} | null",
+      "description": "The application's title and its icon drawn with the platform font (a white-on-clear PNG to paint as a CSS mask), or theme artwork; null when the application is unknown."
     },
     "params": {
       "required": [
@@ -3649,8 +3750,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "unknown",
-      "description": ""
+      "type": "{applications: object[]}",
+      "description": "Applications the dock can open."
     },
     "params": {
       "required": [],
@@ -3685,8 +3786,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "unknown",
-      "description": ""
+      "type": "{applicationIds: string[]}",
+      "description": "The ids of the applications open in the dock right now, the caller included."
     },
     "params": {
       "required": [],
@@ -3721,8 +3822,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "unknown",
-      "description": ""
+      "type": "{hasApplication: boolean}",
+      "description": "Whether the dock knows this application."
     },
     "params": {
       "required": [
@@ -3766,8 +3867,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "unknown",
-      "description": ""
+      "type": "{loaded: boolean}",
+      "description": "Whether the application is loaded in the dock."
     },
     "params": {
       "required": [
@@ -3785,6 +3886,50 @@ export const INTENT_DESCRIPTORS = [
     "positional": [
       "applicationId"
     ],
+    "target": "service",
+    "to": "AiGuru",
+    "mode": "embedded-served"
+  },
+  {
+    "key": "AiGuru.list-chatbots",
+    "service": "ValuGuru",
+    "action": "list-chatbots",
+    "fn": "list_chatbots",
+    "method": "listChatbots",
+    "toolName": "service__ValuGuru__listChatbots",
+    "serviceTitle": "Valu Guru",
+    "serviceDescription": "Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.",
+    "source": "src/Services/AiGuru/AiGuruService.js",
+    "description": "Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "valuguru:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "{chatbots: {chatbotId: string, name: string, description: string | null, icon: string | null, category: string | null, tags: string[], author: string | null, ratingAvg: number, ratingCount: number}[]}",
+      "description": "The published chatbots of the network's library that carry every given tag, each with its full tag list."
+    },
+    "params": {
+      "required": [],
+      "optional": [
+        {
+          "name": "tags",
+          "type": "string[]",
+          "description": "Only chatbots carrying every one of these tags; matched case-insensitively. Every published chatbot when omitted."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null,
     "target": "service",
     "to": "AiGuru",
     "mode": "embedded-served"
@@ -11356,6 +11501,63 @@ export const INTENT_DESCRIPTORS = [
     "mode": "window"
   },
   {
+    "key": "ValuGuru.show-chatbots",
+    "service": "ValuGuru",
+    "action": "show-chatbots",
+    "fn": "show_chatbots",
+    "method": "showChatbots",
+    "toolName": "service__ValuGuru__show_chatbots",
+    "serviceTitle": "Valu Guru",
+    "serviceDescription": "Valu Social's Valu Guru app (`valuguru`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Opens the Valu Guru app on the Chatbot Library — the browse list of published chatbots, not one chatbot's detail page (that is open-chatbot). Pass `tags` to land with the tag filter already applied, so the grid shows only the chatbots carrying those tags. Several tags NARROW the result (a chatbot must carry all of them). Matching is case-insensitive, and a tag no published chatbot in this network uses is dropped rather than leaving an empty grid.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "ui:open"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [],
+      "optional": [
+        {
+          "name": "tags",
+          "type": "string[]",
+          "description": "Discovery tags to pre-select in the library's tag filter (e.g. [\"Shabbat\"]). Omit to open the library unfiltered."
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "valuguru",
+    "mode": "window"
+  },
+  {
     "key": "ValuGuru.start-session",
     "service": "ValuGuru",
     "action": "start-session",
@@ -11801,10 +12003,6 @@ export const UNTYPED_APPLICATION_INTENTS = [
   {
     "name": "merchant.open-moderation",
     "why": "no scope in BridgeScopes.js: Valu Social refuses it once permissions are enforced"
-  },
-  {
-    "name": "valuguru.show-chatbots",
-    "why": "no scope in BridgeScopes.js: Valu Social refuses it once permissions are enforced"
   }
 ];
 
@@ -11824,6 +12022,7 @@ export const APPLICATION_ONLY_INTENTS = [
   "AiGuru.get-loaded-applications",
   "AiGuru.has-application",
   "AiGuru.is-application-loaded",
+  "AiGuru.list-chatbots",
   "AiGuru.open",
   "AiGuru.query-knowledge-base",
   "Application.close_all",
@@ -11910,6 +12109,7 @@ export const APPLICATION_INTENT_REASON = {
   "AiGuru.get-loaded-applications": "no-rpc",
   "AiGuru.has-application": "no-rpc",
   "AiGuru.is-application-loaded": "no-rpc",
+  "AiGuru.list-chatbots": "valu-guru",
   "AiGuru.open": "no-rpc",
   "AiGuru.query-knowledge-base": "valu-guru",
   "Application.close_all": "no-rpc",

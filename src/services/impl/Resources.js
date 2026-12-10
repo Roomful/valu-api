@@ -1,5 +1,5 @@
 // ===========================================================================
-// Resources — 5 functions: 4 `local`, 1 `roomful`.
+// Resources — 6 functions: 4 `local`, 2 `roomful`.
 //
 // The four URL builders take no network at all: a resource's public links are
 // an origin plus its id, which is why the plan classes them local and why the
@@ -14,10 +14,45 @@
 // Recorded in docs/parity.md as the one place where this phase's behaviour is
 // knowingly the server's and not the app's.
 // ===========================================================================
-import { ok, rpc, str, limit } from './support.js';
+import { ok, rpc, str, limit, invalid } from './support.js';
 import { RESOURCE_PREVIEW, RESOURCE_LINK } from '../../Config.js';
 
 const id = (value) => encodeURIComponent(String(value).trim());
+
+const INVALID = Symbol('invalid expires');
+/** The server's "never expires": no time, or Go's zero time. */
+const NEVER = /^0001-01-01T00:00:00/;
+
+/**
+ * `expires` as the server reads it (ISO 8601), undefined for "never", INVALID
+ * for anything that is no date-time. A Date or Unix milliseconds are accepted
+ * too: the server refuses milliseconds as a number.
+ */
+export function shareExpiry(value) {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value !== 'string' && typeof value !== 'number' && !(value instanceof Date)) return INVALID;
+  const date = value instanceof Date ? value : new Date(typeof value === 'string' ? value.trim() : value);
+  return Number.isNaN(date.getTime()) ? INVALID : date.toISOString();
+}
+
+/** The server's timestamp as ISO 8601, null for "never". */
+function timeOf(value) {
+  if (value === undefined || value === null || value === '' || value === 0 || NEVER.test(String(value))) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toISOString();
+}
+
+/** The token the server made, and the URL to hand out. */
+export function shareLinkFrom(token, apiGate) {
+  return {
+    url: `${apiGate}/api/v0/resource/${encodeURIComponent(token.resourceId)}?shareToken=${encodeURIComponent(token.shareToken ?? '')}`,
+    shareToken: token.shareToken ?? '',
+    resourceId: token.resourceId,
+    createdBy: token.createdBy || null,
+    created: timeOf(token.created),
+    expires: timeOf(token.expires),
+  };
+}
 
 export function register(registry) {
   registry
@@ -33,6 +68,23 @@ export function register(registry) {
     .define('Resources.get-thumbnail-url', (params, ctx) => {
       const size = Math.trunc(Number(params.thumbnailSize) || 256);
       return ok({ url: `${ctx.config.apiGate}/api/v0/resource/thumbnail/${size}/${id(params.resourceId)}` });
+    })
+
+    // A share link: a URL that opens the resource for anyone, signed in or
+    // not, whatever its belonging. The resource's own addresses stop working
+    // outside the app once the file is private (the gate answers 704); this is
+    // the deliberate way to make one public. Only someone who can edit the
+    // resource gets a token. Same answer as the app's ResourceService
+    // (valusocial-web src/Services/Resources/shareLink.js).
+    .define('Resources.create-share-link', (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      const expires = shareExpiry(params.expires);
+      if (expires === INVALID) {
+        return invalid(`expires must be an ISO 8601 date-time, a Date or a Unix time in milliseconds, got ${JSON.stringify(params.expires)}`);
+      }
+      return rpc(ctx, 'resource:createShareToken', expires ? { resourceId, expires } : { resourceId },
+        (data) => shareLinkFrom({ ...data.token, resourceId: data.token?.resourceId || resourceId }, ctx.config.apiGate));
     })
 
     // The one that does go to the socket: the shared bot-avatar directory,

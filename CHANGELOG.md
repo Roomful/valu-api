@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.9.0 — 2026-12-10
+
+Merkos 302's discovery app asked for these on Valu Boards (Reported issues:
+API request A6, B1 and the two chatbot-tags requests).
+
+### Added
+
+- **`valu.CMS.resourceGet({resourceId} | {resourceIds})`: read files by id.**
+  One id, or up to 50, read with the platform's own `resource:get` as the
+  signed-in user, so its permission check applies. Answers
+  `{resources, missing}`: the resource objects `CMS.resourceSearch` answers, in
+  the order asked (a repeated id is read once), and the ids that do not exist or
+  that the user may not see. A read that times out or a socket that is gone fails
+  the whole call instead of calling a file missing. Scope `cms:read`, like the
+  search.
+- **`filesOnly` on `valu.CMS.resourceSearch`.** `filesOnly: true` leaves the
+  folder records out of the page (the platform's `filterBy: 'noDirectory'`).
+- **`valu.ValuGuru.listChatbots({tags?})`: the network's chatbot library, by
+  tag.** The published chatbots of the current network's Valu Guru library that
+  carry every given tag (case-insensitive), each with `chatbotId` (what
+  `valu.ValuGuru.openChatbot` takes), `name`, `description`, `icon`, `category`,
+  its full `tags` list, `author`, `ratingAvg` and `ratingCount`, so an app can
+  build its own tag filter from one answer. A tag nobody uses answers an empty
+  list. Served by Valu Social (embedded); new scope `valuguru:read`, basic tier:
+  the library is what every member of the network can already browse.
+- **`valu.ValuGuru.showChatbots({tags?})`.** Valu Social's `show-chatbots`
+  intent (the library, filtered by tag) had no scope, so it was left untyped and
+  would be refused once permissions are enforced. It is `ui:open` now, like the
+  other Valu Guru screens, and a typed function.
+
+- **`valu.Resources.createShareLink({resourceId, expires?})`: a link that opens
+  a file for anyone.** The platform now refuses a private file's own address to
+  anyone who is not signed in and allowed to see it. A share link is the
+  deliberate way to make one file public: it answers
+  `{url, shareToken, resourceId, createdBy, created, expires}`, and `url`
+  (`/api/v0/resource/{id}?shareToken=…`) opens the file for anyone, signed in or
+  not, whatever its belonging. Only someone who can edit the resource gets one.
+  `expires` is an ISO 8601 date-time; without it the link never expires, and
+  `expires` in the answer is null. Scope `resources:write`, consent tier: the
+  user is asked before an app can make their files public.
+
 ## 2.8.0 — 2026-12-03
 
 ### Added

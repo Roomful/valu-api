@@ -324,7 +324,7 @@ instead (`valu.Chats.openChannel({ userId })`, `valu.Apps.open(appId)`,
 `valu.Apps.send(appId, action, params)`; [service-api.md](service-api.md)),
 which keep working when Valu Social closes this bridge to apps.
 
-82 intents in the manifest snapshot can ONLY be run this way, so
+83 intents in the manifest snapshot can ONLY be run this way, so
 [socket-functions.md](socket-functions.md) has no function for any of them.
 They fall into three groups, and the difference matters when you are deciding
 whether to wait for an SDK function or wire the intent now.
@@ -382,7 +382,7 @@ Nothing but the application process can answer these: they open a dock or one of
 | `RoomZones.zone-occupancy` | `{roomId}` | Who holds the room's claimable zones right now: {status: "ok", occupancy} keyed by zone id, each {claim, conflicts, stale}. `claim` is null when the zone is free, else {userId, claimedAt, source, doorPolicy, displayName, status}. `stale` means the occupant no longer has access to the room, so the zone is effectively free. `conflicts` are losing claims a moderator should clear. This reads the server every time — there is no push for prop invitations. |
 | `Users.get-icon` | `{userId, size?}` | Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it. |
 
-### The Valu Guru server answers them, on its own socket — 33
+### The Valu Guru server answers them, on its own socket — 34
 
 These do not ride the Roomful socket at all. Commerce is a catalogue of `valuguru.*` ops on the Valu Guru server's `data_request` channel (valusocial-web src/Services/Commerce/CommerceDataService.js); the knowledge-base query is a typed `rag_search` message on the same channel; the two history reads are the Valu Guru chat's own in-memory message lists. A second server, a second envelope and a second auth — and none of it is this package's. The Valu Social application holds that connection and serves these intents over the bridge.
 
@@ -390,6 +390,7 @@ These do not ride the Roomful socket at all. Commerce is a catalogue of `valugur
 |---|---|---|
 | `AiGuru.get-agent-history` | `{agentId}` | Returns the in-memory message history for a background agent. |
 | `AiGuru.get-chat-history` | `{chatId?}` | Returns the in-memory message history for a chat session. Omit chatId to get the currently active session. |
+| `AiGuru.list-chatbots` | `{tags?}` | Lists the published chatbots of the current network's Valu Guru chatbot library, optionally only those carrying every given tag. Returns {chatbots[]}: each with chatbotId (what open-chatbot takes), name, description, icon, category, its full list of tags, author, ratingAvg and ratingCount. A tag no chatbot carries answers an empty list. |
 | `AiGuru.query-knowledge-base` | `{query, toolName?, args?}` | Queries the RAG knowledge base directly over the Valu Guru server's socket connection, bypassing chat entirely. Returns the raw tool result text. |
 | `Commerce.add-to-cart` | `{productId, qty?}` | Put a product in the user's cart, credited to your app. The server re-checks that it can be bought here before accepting it, so a refusal comes back with a code to show. |
 | `Commerce.check-entitlements` | `{productIds}` | Which of these products the current user owns. This is how an app unlocks a ticket, a seat or an in-app good it sold through the shared cart. |

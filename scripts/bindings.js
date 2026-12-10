@@ -189,6 +189,9 @@ export const APPLICATION_ONLY_GROUPS = [
       // AiGuruService/AgentsService in-memory session and agent message lists.
       'AiGuru.get-chat-history',
       'AiGuru.get-agent-history',
+      // The network's chatbot library, over the Valu Guru server's REST
+      // (GET /api/chatbot-library/:networkId), filtered by tag in Valu Social (2026-12-10).
+      'AiGuru.list-chatbots',
     ],
   },
   {
@@ -374,6 +377,7 @@ export const INTENT_FUNCTION_KEYS = [
   'Developer.list-application-apis',
   'Developer.list-my-application-apis',
   'Users.get-icon',
+  'AiGuru.list-chatbots',
 ];
 
 /**
@@ -388,6 +392,9 @@ export const INTENT_FUNCTION_NAMES = {
   'AiGuru.has-application': { service: 'Apps', method: 'has', positional: ['applicationId'] },
   'AiGuru.get-loaded-applications': { service: 'Apps', method: 'loaded' },
   'AiGuru.get-application-header': { service: 'Apps', method: 'getHeader', positional: ['applicationId'] },
+  // The chatbot library sits beside the Valu Guru app's own functions (`valu.ValuGuru.openChatbot`,
+  // `showChatbots`), where an app looks for it (2026-12-10).
+  'AiGuru.list-chatbots': { service: 'ValuGuru', method: 'listChatbots', app: 'valuguru' },
 };
 
 /**
