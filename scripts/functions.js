@@ -93,7 +93,7 @@ export const RETURNS = {
   'CMS.resource-upload': { type: '{resolved: object[], failed: object[], placed?: string}', description: 'Resources created, and where they were placed (prop or post) when a scope was given.' },
   'CMS.resource-search': { type: '{resources: object[], hasMore: boolean, cursor: string}', description: 'A page of resources in the addressed scope.' },
   'CMS.resource-get': { type: '{resources: object[], missing: string[]}', description: 'The resources read, in the order asked, and the ids that do not exist or that the user may not see.' },
-  'CMS.file-search': { type: '{results: {file: object, copies: object[], moreCopies: number}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}', description: 'A page of the files the user may see in the network, best match first, each with the copies of it the user may see.' },
+  'CMS.file-search': { type: '{results: {file: object, copies: object[], moreCopies: number, score: number | null, matchedBy: (\'name\' | \'tag\' | \'content\')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}', description: 'A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched.' },
   'CMS.resource-delete': { type: 'void', description: 'The resource was deleted, or detached from the prop/post that held it.' },
 
   // --- Commerce ------------------------------------------------------------

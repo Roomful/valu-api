@@ -4841,7 +4841,7 @@ export const INTENT_DESCRIPTORS = [
     "serviceTitle": "CMS Service",
     "serviceDescription": "Content management service for uploading, searching, and deleting resources scoped to rooms, props, communities, channels, and directories.",
     "source": "src/Services/CMS/CMSService.js",
-    "description": "Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found. Returns {results: [{file, copies, moreCopies}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page with the same query, types and network; notice is \"only_indexed\" when nothing was found.",
+    "description": "Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page with the same query, types and network; notice is \"only_indexed\" when nothing was found.",
     "availability": [
       "developer"
     ],
@@ -4855,8 +4855,8 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "{results: {file: object, copies: object[], moreCopies: number}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}",
-      "description": "A page of the files the user may see in the network, best match first, each with the copies of it the user may see."
+      "type": "{results: {file: object, copies: object[], moreCopies: number, score: number | null, matchedBy: ('name' | 'tag' | 'content')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}",
+      "description": "A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched."
     },
     "params": {
       "required": [

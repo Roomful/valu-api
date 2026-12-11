@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.11.0 — 2026-12-11
+
+Merkos 302 asked on Valu Boards (Reported issues: API request A8) for a score
+and a short extract with each search result.
+
+### Added
+
+- **`valu.CMS.fileSearch` says why each file matched.** Every result now
+  carries, beside `file`, `copies` and `moreCopies`:
+  - `score`: relevance from 0 to 1, as the search's reranker judged it; `null`
+    when the file was not scored. Results stay in the best order, so there is no
+    need to sort them.
+  - `matchedBy`: what found the file, any of `'name'`, `'tag'` and `'content'`.
+  - `exactName`: `true` when the query's words name the file or match its tags.
+    A file named exactly but with no description can score low, so read the two
+    together.
+  - `excerpt`: about 200 characters of the content that matched, plain text,
+    centred on the query's word; only when `matchedBy` includes `'content'`.
+
+  The search server sends these already; this release types them and describes
+  them. The description also says every uploaded file is processed, private
+  rooms included, and that a private room's files are found only by people who
+  may enter it.
+
 ## 2.10.0 — 2026-12-10
 
 Merkos 302 asked on Valu Boards (Reported issues: API request A21) for a clear
