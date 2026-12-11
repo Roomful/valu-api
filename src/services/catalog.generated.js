@@ -4268,7 +4268,7 @@ export const INTENT_DESCRIPTORS = [
     "serviceTitle": "Calls",
     "serviceDescription": "Valu Social's Calls app (`videochat`): the intents it declares, as functions.",
     "source": "src/Configs/Application_Manifests.js",
-    "description": "Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.",
+    "description": "Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.",
     "availability": [
       "developer"
     ],
@@ -8776,370 +8776,6 @@ export const INTENT_DESCRIPTORS = [
     "mode": "window"
   },
   {
-    "key": "Metaverse.open-room",
-    "service": "Metaverse",
-    "action": "open-room",
-    "fn": "open_room",
-    "method": "openRoom",
-    "toolName": "service__Metaverse__open_room",
-    "serviceTitle": "Metaverse",
-    "serviceDescription": "Valu Social's Metaverse app (`metaverse`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.",
-    "availability": [
-      "ai",
-      "developer"
-    ],
-    "permissions": [],
-    "scopes": [
-      "ui:open"
-    ],
-    "mutates": false,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [
-        {
-          "name": "networkId",
-          "type": "string",
-          "description": "The network the room belongs to. Use the networkId from context."
-        },
-        {
-          "name": "roomId",
-          "type": "string",
-          "description": "The ID of the room to open."
-        }
-      ],
-      "optional": [
-        {
-          "name": "route",
-          "type": "string",
-          "description": "Open the app at this route of its own (valu-routing.md)."
-        },
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "route",
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "metaverse",
-    "mode": "window"
-  },
-  {
-    "key": "Metaverse.preview-prop",
-    "service": "Metaverse",
-    "action": "preview-prop",
-    "fn": "preview_prop",
-    "method": "previewProp",
-    "toolName": "service__Metaverse__preview_prop",
-    "serviceTitle": "Metaverse",
-    "serviceDescription": "Valu Social's Metaverse app (`metaverse`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.",
-    "availability": [
-      "ai",
-      "developer"
-    ],
-    "permissions": [],
-    "scopes": [
-      "ui:open"
-    ],
-    "mutates": false,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [
-        {
-          "name": "networkId",
-          "type": "string",
-          "description": "The network the room belongs to. Use the networkId from context."
-        },
-        {
-          "name": "roomId",
-          "type": "string",
-          "description": "The ID of the room containing the prop."
-        },
-        {
-          "name": "propId",
-          "type": "string",
-          "description": "The ID of the prop to navigate to."
-        }
-      ],
-      "optional": [
-        {
-          "name": "route",
-          "type": "string",
-          "description": "Open the app at this route of its own (valu-routing.md)."
-        },
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "route",
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "metaverse",
-    "mode": "window"
-  },
-  {
-    "key": "Metaverse.set-route",
-    "service": "Metaverse",
-    "action": "set-route",
-    "fn": "set_route",
-    "method": "setRoute",
-    "toolName": "service__Metaverse__set_route",
-    "serviceTitle": "Metaverse",
-    "serviceDescription": "Valu Social's Metaverse app (`metaverse`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "initiate the opening of the Metaverse 3d application with spsific route",
-    "availability": [
-      "ai",
-      "developer"
-    ],
-    "permissions": [],
-    "scopes": [
-      "ui:open"
-    ],
-    "mutates": true,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [
-        {
-          "name": "route",
-          "type": "string",
-          "description": "The route to set. Defines the current view or action in the application. If not provided, the default application state will open."
-        }
-      ],
-      "optional": [
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "metaverse",
-    "mode": "embedded-only"
-  },
-  {
-    "key": "Metaverse2D.enter-room",
-    "service": "Metaverse2D",
-    "action": "enter-room",
-    "fn": "enter_room",
-    "method": "enterRoom",
-    "toolName": "service__Metaverse2D__enter_room",
-    "serviceTitle": "Metaverse 2D",
-    "serviceDescription": "Valu Social's Metaverse 2D app (`hubs`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).",
-    "availability": [
-      "developer"
-    ],
-    "permissions": [],
-    "scopes": [
-      "hubs:write"
-    ],
-    "mutates": false,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [
-        {
-          "name": "roomId",
-          "type": "string",
-          "description": "The room to enter. Metaverse 2D checks that the user may join it."
-        }
-      ],
-      "optional": [
-        {
-          "name": "hubId",
-          "type": "string",
-          "description": "A hub of that room to switch to once its public hub is joined, when it is still there and has room (the user card's location)."
-        },
-        {
-          "name": "route",
-          "type": "string",
-          "description": "Open the app at this route of its own (valu-routing.md)."
-        },
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "route",
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "hubs",
-    "mode": "embedded-served"
-  },
-  {
-    "key": "Metaverse2D.find-people",
-    "service": "Metaverse2D",
-    "action": "find-people",
-    "fn": "find_people",
-    "method": "findPeople",
-    "toolName": "service__Metaverse2D__find_people",
-    "serviceTitle": "Metaverse 2D",
-    "serviceDescription": "Valu Social's Metaverse 2D app (`hubs`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.",
-    "availability": [
-      "ai"
-    ],
-    "permissions": [],
-    "scopes": [
-      "hubs:read"
-    ],
-    "mutates": false,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [],
-      "optional": [
-        {
-          "name": "roomIds",
-          "type": "string[]",
-          "description": "The rooms to look into."
-        },
-        {
-          "name": "route",
-          "type": "string",
-          "description": "Open the app at this route of its own (valu-routing.md)."
-        },
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "route",
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "hubs",
-    "mode": "embedded-served"
-  },
-  {
-    "key": "Metaverse2D.open",
-    "service": "Metaverse2D",
-    "action": "open",
-    "fn": "open",
-    "method": "open",
-    "toolName": "service__Metaverse2D__open",
-    "serviceTitle": "Metaverse 2D",
-    "serviceDescription": "Valu Social's Metaverse 2D app (`hubs`): the intents it declares, as functions.",
-    "source": "src/Configs/Application_Manifests.js",
-    "description": "Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.",
-    "availability": [
-      "ai",
-      "developer"
-    ],
-    "permissions": [],
-    "scopes": [
-      "ui:open"
-    ],
-    "mutates": false,
-    "cache": {
-      "mode": "none"
-    },
-    "channel": "intent",
-    "returns": {
-      "type": "unknown",
-      "description": ""
-    },
-    "params": {
-      "required": [],
-      "optional": [
-        {
-          "name": "roomId",
-          "type": "string",
-          "description": "Room to preselect in the room picker."
-        },
-        {
-          "name": "route",
-          "type": "string",
-          "description": "Open the app at this route of its own (valu-routing.md)."
-        },
-        {
-          "name": "pushToHistory",
-          "type": "boolean",
-          "description": "Whether opening the app is a new entry in the browser history."
-        }
-      ]
-    },
-    "sdkParams": [
-      "route",
-      "pushToHistory"
-    ],
-    "declaredBy": "manifest",
-    "implementedBy": null,
-    "target": "application",
-    "to": "hubs",
-    "mode": "window"
-  },
-  {
     "key": "MyCart.add-to-cart",
     "service": "MyCart",
     "action": "add-to-cart",
@@ -11687,6 +11323,370 @@ export const INTENT_DESCRIPTORS = [
     "target": "application",
     "to": "puzzles",
     "mode": "embedded-served"
+  },
+  {
+    "key": "Valuverse.open-room",
+    "service": "Valuverse",
+    "action": "open-room",
+    "fn": "open_room",
+    "method": "openRoom",
+    "toolName": "service__Valuverse__open_room",
+    "serviceTitle": "Valuverse",
+    "serviceDescription": "Valu Social's Valuverse app (`metaverse`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "ui:open"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [
+        {
+          "name": "networkId",
+          "type": "string",
+          "description": "The network the room belongs to. Use the networkId from context."
+        },
+        {
+          "name": "roomId",
+          "type": "string",
+          "description": "The ID of the room to open."
+        }
+      ],
+      "optional": [
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "metaverse",
+    "mode": "window"
+  },
+  {
+    "key": "Valuverse.preview-prop",
+    "service": "Valuverse",
+    "action": "preview-prop",
+    "fn": "preview_prop",
+    "method": "previewProp",
+    "toolName": "service__Valuverse__preview_prop",
+    "serviceTitle": "Valuverse",
+    "serviceDescription": "Valu Social's Valuverse app (`metaverse`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "ui:open"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [
+        {
+          "name": "networkId",
+          "type": "string",
+          "description": "The network the room belongs to. Use the networkId from context."
+        },
+        {
+          "name": "roomId",
+          "type": "string",
+          "description": "The ID of the room containing the prop."
+        },
+        {
+          "name": "propId",
+          "type": "string",
+          "description": "The ID of the prop to navigate to."
+        }
+      ],
+      "optional": [
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "metaverse",
+    "mode": "window"
+  },
+  {
+    "key": "Valuverse.set-route",
+    "service": "Valuverse",
+    "action": "set-route",
+    "fn": "set_route",
+    "method": "setRoute",
+    "toolName": "service__Valuverse__set_route",
+    "serviceTitle": "Valuverse",
+    "serviceDescription": "Valu Social's Valuverse app (`metaverse`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "initiate the opening of the Valuverse 3d application with spsific route",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "ui:open"
+    ],
+    "mutates": true,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [
+        {
+          "name": "route",
+          "type": "string",
+          "description": "The route to set. Defines the current view or action in the application. If not provided, the default application state will open."
+        }
+      ],
+      "optional": [
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "metaverse",
+    "mode": "embedded-only"
+  },
+  {
+    "key": "Valuverse2D.enter-room",
+    "service": "Valuverse2D",
+    "action": "enter-room",
+    "fn": "enter_room",
+    "method": "enterRoom",
+    "toolName": "service__Valuverse2D__enter_room",
+    "serviceTitle": "Valuverse 2D",
+    "serviceDescription": "Valu Social's Valuverse 2D app (`hubs`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "hubs:write"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [
+        {
+          "name": "roomId",
+          "type": "string",
+          "description": "The room to enter. Valuverse 2D checks that the user may join it."
+        }
+      ],
+      "optional": [
+        {
+          "name": "hubId",
+          "type": "string",
+          "description": "A hub of that room to switch to once its public hub is joined, when it is still there and has room (the user card's location)."
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "hubs",
+    "mode": "embedded-served"
+  },
+  {
+    "key": "Valuverse2D.find-people",
+    "service": "Valuverse2D",
+    "action": "find-people",
+    "fn": "find_people",
+    "method": "findPeople",
+    "toolName": "service__Valuverse2D__find_people",
+    "serviceTitle": "Valuverse 2D",
+    "serviceDescription": "Valu Social's Valuverse 2D app (`hubs`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.",
+    "availability": [
+      "ai"
+    ],
+    "permissions": [],
+    "scopes": [
+      "hubs:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [],
+      "optional": [
+        {
+          "name": "roomIds",
+          "type": "string[]",
+          "description": "The rooms to look into."
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "hubs",
+    "mode": "embedded-served"
+  },
+  {
+    "key": "Valuverse2D.open",
+    "service": "Valuverse2D",
+    "action": "open",
+    "fn": "open",
+    "method": "open",
+    "toolName": "service__Valuverse2D__open",
+    "serviceTitle": "Valuverse 2D",
+    "serviceDescription": "Valu Social's Valuverse 2D app (`hubs`): the intents it declares, as functions.",
+    "source": "src/Configs/Application_Manifests.js",
+    "description": "Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "ui:open"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "intent",
+    "returns": {
+      "type": "unknown",
+      "description": ""
+    },
+    "params": {
+      "required": [],
+      "optional": [
+        {
+          "name": "roomId",
+          "type": "string",
+          "description": "Room to preselect in the room picker."
+        },
+        {
+          "name": "route",
+          "type": "string",
+          "description": "Open the app at this route of its own (valu-routing.md)."
+        },
+        {
+          "name": "pushToHistory",
+          "type": "boolean",
+          "description": "Whether opening the app is a new entry in the browser history."
+        }
+      ]
+    },
+    "sdkParams": [
+      "route",
+      "pushToHistory"
+    ],
+    "declaredBy": "manifest",
+    "implementedBy": null,
+    "target": "application",
+    "to": "hubs",
+    "mode": "window"
   }
 ];
 
@@ -11950,27 +11950,27 @@ export const UNTYPED_APPLICATION_INTENTS = [
   },
   {
     "name": "hubs.agent-enter-room",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "hubs.agent-people",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "hubs.agent-walk-to",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "hubs.agent-say",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "hubs.agent-status",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "hubs.agent-leave",
-    "why": "the Valu Guru agent's own body in Metaverse 2D"
+    "why": "the Valu Guru agent's own body in Valuverse 2D"
   },
   {
     "name": "iframe_llm_debug.open-session",

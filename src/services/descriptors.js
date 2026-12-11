@@ -19,6 +19,7 @@ import {
   SERVICE_DESCRIPTORS, INTENT_DESCRIPTORS, SERVER_ONLY_TOOLS, APPLICATION_ONLY_INTENTS,
   APPLICATION_INTENT_REASON,
 } from './catalog.generated.js';
+import { LEGACY_NAMESPACES } from './legacyNamespaces.js';
 
 /**
  * @typedef {object} DescriptorParam
@@ -65,6 +66,21 @@ for (const descriptor of [...SERVICE_DESCRIPTORS, ...INTENT_DESCRIPTORS]) {
   byAlias.set(`${descriptor.service}.${descriptor.fn}`.toLowerCase(), descriptor);
   byAlias.set(`${descriptor.service}.${descriptor.method}`.toLowerCase(), descriptor);
   byAlias.set(descriptor.toolName.toLowerCase(), descriptor);
+}
+
+// A renamed namespace's old name still finds its functions, in all four forms
+// (`Metaverse2D.open`, `service__Metaverse2D__open` …): deprecated, but an app
+// written against it keeps working (src/services/legacyNamespaces.js).
+for (const [legacy, current] of Object.entries(LEGACY_NAMESPACES)) {
+  for (const descriptor of INTENT_DESCRIPTORS) {
+    if (descriptor.service !== current) continue;
+    for (const name of [
+      `${legacy}.${descriptor.action}`, `${legacy}.${descriptor.fn}`, `${legacy}.${descriptor.method}`,
+      `service__${legacy}__${descriptor.fn}`,
+    ]) {
+      if (!byAlias.has(name.toLowerCase())) byAlias.set(name.toLowerCase(), descriptor);
+    }
+  }
 }
 
 Object.freeze(SERVICE_DESCRIPTORS);

@@ -494,7 +494,7 @@ dynamic one. `valu.Apps.isLoaded(appId)`, `valu.Apps.list()` and
 `valu.Apps.has(appId)` say which apps there are and which are open. And the
 app's own route: `valu.route.push(path)`, `valu.route.replace(path)`,
 `valu.onRoute(handler)`. Left out: Valu Social's own intents (sign-out, LLM
-Debug, the staging Content Studio, Metaverse 2D's `agent-*`) and any intent
+Debug, the staging Content Studio, Valuverse 2D's `agent-*`) and any intent
 with no scope; [service-api.md](service-api.md) lists them.
 
 Underneath they are still the intents they always were. Inside Valu Social each
@@ -525,7 +525,7 @@ The application intents that open a window are `window` (`Chats.openChannel`,
 `/-i/<app id>/<action>` route. Reviewed 2026-11-06 and set `embedded-only`
 because a fresh tab gives them nothing to act on: `Chats.getUiState`,
 `closeChannel`, `options`, `UserCard.show`, `Calls.openSourcePicker`,
-`Metaverse.setRoute`, and `CMS.pickResource` (a picker). `valu.route.push` /
+`Valuverse.setRoute`, and `CMS.pickResource` (a picker). `valu.route.push` /
 `replace` are skipped there too: at its own address the app owns its address.
 
 A socket client (`createValuServices({ socket })`) cannot send an intent at all

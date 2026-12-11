@@ -916,12 +916,12 @@
     },
     {
       "id": "hubs",
-      "title": "Metaverse 2D",
+      "title": "Valuverse 2D",
       "iframe": false,
       "intents": [
         {
           "action": "open",
-          "description": "Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.",
+          "description": "Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.",
           "availability": [
             "ai",
             "developer"
@@ -940,7 +940,7 @@
         },
         {
           "action": "enter-room",
-          "description": "Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).",
+          "description": "Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).",
           "availability": [
             "developer"
           ],
@@ -950,7 +950,7 @@
               {
                 "name": "roomId",
                 "type": "string",
-                "description": "The room to enter. Metaverse 2D checks that the user may join it."
+                "description": "The room to enter. Valuverse 2D checks that the user may join it."
               }
             ],
             "optional": [
@@ -964,7 +964,7 @@
         },
         {
           "action": "agent-enter-room",
-          "description": "Brings your agent into a room's hub as its own character: you enter that room in Metaverse 2D (its public hub, or your group's hub in group mode) and the agent appears a metre beside you. Needs the same join rights as you. Use find-people first to choose a room.",
+          "description": "Brings your agent into a room's hub as its own character: you enter that room in Valuverse 2D (its public hub, or your group's hub in group mode) and the agent appears a metre beside you. Needs the same join rights as you. Use find-people first to choose a room.",
           "availability": [
             "ai"
           ],
@@ -1044,7 +1044,7 @@
         },
         {
           "action": "agent-status",
-          "description": "The agent's state in Metaverse 2D: whether it is in a hub, its room and hub, its position, and whether it is still walking.",
+          "description": "The agent's state in Valuverse 2D: whether it is in a hub, its room and hub, its position, and whether it is still walking.",
           "availability": [
             "ai"
           ],
@@ -1372,12 +1372,12 @@
     },
     {
       "id": "metaverse",
-      "title": "Metaverse",
+      "title": "Valuverse",
       "iframe": false,
       "intents": [
         {
           "action": "set-route",
-          "description": "initiate the opening of the Metaverse 3d application with spsific route",
+          "description": "initiate the opening of the Valuverse 3d application with spsific route",
           "availability": [
             "ai",
             "developer"
@@ -1396,7 +1396,7 @@
         },
         {
           "action": "open-room",
-          "description": "Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.",
+          "description": "Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.",
           "availability": [
             "ai",
             "developer"
@@ -1420,7 +1420,7 @@
         },
         {
           "action": "preview-prop",
-          "description": "Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.",
+          "description": "Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.",
           "availability": [
             "ai",
             "developer"
@@ -2359,7 +2359,7 @@
         },
         {
           "action": "leave-meeting",
-          "description": "Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.",
+          "description": "Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.",
           "availability": [
             "developer"
           ],

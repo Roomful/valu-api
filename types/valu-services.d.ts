@@ -2317,12 +2317,12 @@ export interface CallsConnectToMeetingParams {
 }
 
 /**
- * Calls.leave-meeting — Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.
+ * Calls.leave-meeting — Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.
  */
 export type CallsLeaveMeetingResult = any;
 
 /**
- * Calls.leave-meeting — Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.
+ * Calls.leave-meeting — Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.
  */
 export interface CallsLeaveMeetingParams {
   /**
@@ -4009,156 +4009,6 @@ export interface MerchantConsoleOpenSectionParams {
 }
 
 /**
- * Metaverse.open-room — Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
- */
-export type MetaverseOpenRoomResult = any;
-
-/**
- * Metaverse.open-room — Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
- */
-export interface MetaverseOpenRoomParams {
-  /**
-   * The network the room belongs to. Use the networkId from context.
-   */
-  networkId: string;
-  /**
-   * The ID of the room to open.
-   */
-  roomId: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * Metaverse.preview-prop — Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
- */
-export type MetaversePreviewPropResult = any;
-
-/**
- * Metaverse.preview-prop — Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
- */
-export interface MetaversePreviewPropParams {
-  /**
-   * The network the room belongs to. Use the networkId from context.
-   */
-  networkId: string;
-  /**
-   * The ID of the room containing the prop.
-   */
-  roomId: string;
-  /**
-   * The ID of the prop to navigate to.
-   */
-  propId: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * Metaverse.set-route — initiate the opening of the Metaverse 3d application with spsific route
- */
-export type MetaverseSetRouteResult = any;
-
-/**
- * Metaverse.set-route — initiate the opening of the Metaverse 3d application with spsific route
- */
-export interface MetaverseSetRouteParams {
-  /**
-   * The route to set. Defines the current view or action in the application. If not provided, the default application state will open.
-   */
-  route: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * Metaverse2D.enter-room — Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
- */
-export type Metaverse2DEnterRoomResult = any;
-
-/**
- * Metaverse2D.enter-room — Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
- */
-export interface Metaverse2DEnterRoomParams {
-  /**
-   * The room to enter. Metaverse 2D checks that the user may join it.
-   */
-  roomId: string;
-  /**
-   * A hub of that room to switch to once its public hub is joined, when it is still there and has room (the user card's location).
-   */
-  hubId?: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * Metaverse2D.find-people — Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
- */
-export type Metaverse2DFindPeopleResult = any;
-
-/**
- * Metaverse2D.find-people — Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
- */
-export interface Metaverse2DFindPeopleParams {
-  /**
-   * The rooms to look into.
-   */
-  roomIds?: string[];
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
- * Metaverse2D.open — Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
- */
-export type Metaverse2DOpenResult = any;
-
-/**
- * Metaverse2D.open — Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
- */
-export interface Metaverse2DOpenParams {
-  /**
-   * Room to preselect in the room picker.
-   */
-  roomId?: string;
-  /**
-   * Open the app at this route of its own (valu-routing.md).
-   */
-  route?: string;
-  /**
-   * Whether opening the app is a new entry in the browser history.
-   */
-  pushToHistory?: boolean;
-}
-
-/**
  * MyCart.add-to-cart — Add a product to the cart and open it. The item is credited to the app that asks — the platform knows which one, so there is no app to name — or to My Cart itself when the asker is not an app. The server re-checks that the product can be bought in this network before accepting it.
  */
 export type MyCartAddToCartResult = any;
@@ -4862,6 +4712,156 @@ export interface ValuPuzzlesStartPuzzleParams {
    * Display name of the user who issued the challenge. Shown on the challenge banner alongside the target score.
    */
   challengerName?: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse.open-room — Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
+ */
+export type ValuverseOpenRoomResult = any;
+
+/**
+ * Valuverse.open-room — Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
+ */
+export interface ValuverseOpenRoomParams {
+  /**
+   * The network the room belongs to. Use the networkId from context.
+   */
+  networkId: string;
+  /**
+   * The ID of the room to open.
+   */
+  roomId: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse.preview-prop — Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
+ */
+export type ValuversePreviewPropResult = any;
+
+/**
+ * Valuverse.preview-prop — Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
+ */
+export interface ValuversePreviewPropParams {
+  /**
+   * The network the room belongs to. Use the networkId from context.
+   */
+  networkId: string;
+  /**
+   * The ID of the room containing the prop.
+   */
+  roomId: string;
+  /**
+   * The ID of the prop to navigate to.
+   */
+  propId: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse.set-route — initiate the opening of the Valuverse 3d application with spsific route
+ */
+export type ValuverseSetRouteResult = any;
+
+/**
+ * Valuverse.set-route — initiate the opening of the Valuverse 3d application with spsific route
+ */
+export interface ValuverseSetRouteParams {
+  /**
+   * The route to set. Defines the current view or action in the application. If not provided, the default application state will open.
+   */
+  route: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse2D.enter-room — Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
+ */
+export type Valuverse2DEnterRoomResult = any;
+
+/**
+ * Valuverse2D.enter-room — Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
+ */
+export interface Valuverse2DEnterRoomParams {
+  /**
+   * The room to enter. Valuverse 2D checks that the user may join it.
+   */
+  roomId: string;
+  /**
+   * A hub of that room to switch to once its public hub is joined, when it is still there and has room (the user card's location).
+   */
+  hubId?: string;
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse2D.find-people — Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
+ */
+export type Valuverse2DFindPeopleResult = any;
+
+/**
+ * Valuverse2D.find-people — Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
+ */
+export interface Valuverse2DFindPeopleParams {
+  /**
+   * The rooms to look into.
+   */
+  roomIds?: string[];
+  /**
+   * Open the app at this route of its own (valu-routing.md).
+   */
+  route?: string;
+  /**
+   * Whether opening the app is a new entry in the browser history.
+   */
+  pushToHistory?: boolean;
+}
+
+/**
+ * Valuverse2D.open — Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
+ */
+export type Valuverse2DOpenResult = any;
+
+/**
+ * Valuverse2D.open — Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
+ */
+export interface Valuverse2DOpenParams {
+  /**
+   * Room to preselect in the room picker.
+   */
+  roomId?: string;
   /**
    * Open the app at this route of its own (valu-routing.md).
    */
@@ -5655,7 +5655,7 @@ export interface ValuServices {
      */
     connectToMeeting(params?: CallsConnectToMeetingParams): Promise<ValuAck<CallsConnectToMeetingResult>>;
     /**
-     * Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.
+     * Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.
      * @channel intent
      * @scope videochat:write
      * @mode embedded-served
@@ -6299,64 +6299,6 @@ export interface ValuServices {
     openSection(params: MerchantConsoleOpenSectionParams): Promise<ValuAck<MerchantConsoleOpenSectionResult>>;
   };
   /**
-   * Valu Social's Metaverse app (`metaverse`): the intents it declares, as functions.
-   */
-  Metaverse: {
-    /**
-     * Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `metaverse` `open-room`
-     */
-    openRoom(params: MetaverseOpenRoomParams): Promise<ValuAck<MetaverseOpenRoomResult>>;
-    /**
-     * Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `metaverse` `preview-prop`
-     */
-    previewProp(params: MetaversePreviewPropParams): Promise<ValuAck<MetaversePreviewPropResult>>;
-    /**
-     * initiate the opening of the Metaverse 3d application with spsific route
-     * @channel intent
-     * @scope ui:open
-     * @mode embedded-only
-     * @intent application `metaverse` `set-route`
-     */
-    setRoute(params: MetaverseSetRouteParams): Promise<ValuAck<MetaverseSetRouteResult>>;
-  };
-  /**
-   * Valu Social's Metaverse 2D app (`hubs`): the intents it declares, as functions.
-   */
-  Metaverse2D: {
-    /**
-     * Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
-     * @channel intent
-     * @scope hubs:write
-     * @mode embedded-served
-     * @intent application `hubs` `enter-room`
-     */
-    enterRoom(params: Metaverse2DEnterRoomParams): Promise<ValuAck<Metaverse2DEnterRoomResult>>;
-    /**
-     * Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
-     * @channel intent
-     * @scope hubs:read
-     * @mode embedded-served
-     * @intent application `hubs` `find-people`
-     */
-    findPeople(params?: Metaverse2DFindPeopleParams): Promise<ValuAck<Metaverse2DFindPeopleResult>>;
-    /**
-     * Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
-     * @channel intent
-     * @scope ui:open
-     * @mode window
-     * @intent application `hubs` `open`
-     */
-    open(params?: Metaverse2DOpenParams): Promise<ValuAck<Metaverse2DOpenResult>>;
-  };
-  /**
    * Valu Social's My Cart app (`cart`): the intents it declares, as functions.
    */
   MyCart: {
@@ -6604,6 +6546,72 @@ export interface ValuServices {
      */
     startPuzzle(params: ValuPuzzlesStartPuzzleParams): Promise<ValuAck<ValuPuzzlesStartPuzzleResult>>;
   };
+  /**
+   * Valu Social's Valuverse app (`metaverse`): the intents it declares, as functions.
+   */
+  Valuverse: {
+    /**
+     * Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `metaverse` `open-room`
+     */
+    openRoom(params: ValuverseOpenRoomParams): Promise<ValuAck<ValuverseOpenRoomResult>>;
+    /**
+     * Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `metaverse` `preview-prop`
+     */
+    previewProp(params: ValuversePreviewPropParams): Promise<ValuAck<ValuversePreviewPropResult>>;
+    /**
+     * initiate the opening of the Valuverse 3d application with spsific route
+     * @channel intent
+     * @scope ui:open
+     * @mode embedded-only
+     * @intent application `metaverse` `set-route`
+     */
+    setRoute(params: ValuverseSetRouteParams): Promise<ValuAck<ValuverseSetRouteResult>>;
+  };
+  /**
+   * Valu Social's Valuverse 2D app (`hubs`): the intents it declares, as functions.
+   */
+  Valuverse2D: {
+    /**
+     * Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
+     * @channel intent
+     * @scope hubs:write
+     * @mode embedded-served
+     * @intent application `hubs` `enter-room`
+     */
+    enterRoom(params: Valuverse2DEnterRoomParams): Promise<ValuAck<Valuverse2DEnterRoomResult>>;
+    /**
+     * Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
+     * @channel intent
+     * @scope hubs:read
+     * @mode embedded-served
+     * @intent application `hubs` `find-people`
+     */
+    findPeople(params?: Valuverse2DFindPeopleParams): Promise<ValuAck<Valuverse2DFindPeopleResult>>;
+    /**
+     * Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
+     * @channel intent
+     * @scope ui:open
+     * @mode window
+     * @intent application `hubs` `open`
+     */
+    open(params?: Valuverse2DOpenParams): Promise<ValuAck<Valuverse2DOpenResult>>;
+  };
+  /**
+   * @deprecated Renamed to `Valuverse`: use `valu.Valuverse`. `valu.Metaverse` is the same functions and still works, for apps written before the rename.
+   */
+  Metaverse: ValuServices['Valuverse'];
+  /**
+   * @deprecated Renamed to `Valuverse2D`: use `valu.Valuverse2D`. `valu.Metaverse2D` is the same functions and still works, for apps written before the rename.
+   */
+  Metaverse2D: ValuServices['Valuverse2D'];
 }
 
 export type ServiceName = keyof ValuServices;

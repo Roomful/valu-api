@@ -439,7 +439,7 @@ export const INTENT_MODE_OVERRIDES = {
   'UserCard.show': 'embedded-only',
   'Calls.open-source-picker': 'embedded-only',
   // the 3D view's route, which a fresh tab has no 3D view to apply to.
-  'Metaverse.set-route': 'embedded-only',
+  'Valuverse.set-route': 'embedded-only',
 };
 
 /**
@@ -452,7 +452,7 @@ export const EXCLUDED_APP_INTENTS = [
   { app: 'auth', actions: /^logout$/, why: 'signs the user out of Valu Social' },
   { app: 'iframe_llm_debug', actions: /./, why: "LLM Debug: Valu's own debugging screens" },
   { app: 'staging-content-studio', actions: /./, why: 'the staging copy of Content Studio' },
-  { app: 'hubs', actions: /^agent-/, why: "the Valu Guru agent's own body in Metaverse 2D" },
+  { app: 'hubs', actions: /^agent-/, why: "the Valu Guru agent's own body in Valuverse 2D" },
 ];
 
 /**

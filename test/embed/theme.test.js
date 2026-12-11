@@ -28,6 +28,14 @@ async function framed(t, theme = {scheme: 'dark', toggle: true}) {
   return {valu, frame, parent, send, clock, query};
 }
 
+test('a renamed app keeps its old namespace on the app: the same functions, not listed', async t => {
+  const {valu} = await framed(t);
+  assert.equal(typeof valu.Valuverse2D.open, 'function');
+  assert.equal(valu.Metaverse2D, valu.Valuverse2D);
+  assert.equal(valu.Metaverse, valu.Valuverse);
+  assert.ok(!Object.keys(valu).includes('Metaverse2D'));
+});
+
 test('initial host scheme and live pushes win over system changes; spoofed and invalid pushes do not', async t => {
   const {valu, frame, parent, send, query} = await framed(t);
   assert.equal(valu.theme.scheme, 'dark');

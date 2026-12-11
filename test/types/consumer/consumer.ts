@@ -50,6 +50,12 @@ export async function run(): Promise<void> {
   const notANumber: number = valu;
   void notANumber;
 
+  // A renamed app: the new namespace, and the old one as the same (deprecated) functions.
+  await valu.Valuverse2D.open({ roomId: 'r1' });
+  await valu.Metaverse2D.open({ roomId: 'r1' });
+  const sameNamespace: typeof valu.Valuverse2D = valu.Metaverse2D;
+  void sameNamespace;
+
   // The connection state narrows.
   const state: ValuAppConnectionState = valu.connection.state;
   if (valu.connection.state === 'signed_out') {

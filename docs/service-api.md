@@ -550,7 +550,7 @@ Valu Social's Calls app (`videochat`): the intents it declares, as functions.
 **Writes**
 
 - `valu.Calls.leaveMeeting({ roomId, propId, route?, pushToHistory? })` → `?`
-  Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Metaverse 2D video chat zones.
+  Leaves the current call only when it is the given prop's call (roomId + propId); otherwise does nothing. Returns {left: boolean}. Used by Valuverse 2D video chat zones.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `videochat` app's `leave-meeting`</sub>
 
 ## Chats
@@ -830,41 +830,6 @@ Valu Social's Merchant Console app (`merchant`): the intents it declares, as fun
   Open the Merchant Console on one of its tabs. The tab becomes part of the address, so the place it opens on can be linked to and comes back on a reload. Home is the setup checklist until the store can sell, then the overview. Promotions, Analytics and Store need a store; Moderation is for network admins. Bundles opens Products filtered to bundles; the old names overview and api-access still work (Home, Store).
   <sub>intent · opens a Valu Social tab at the app's own address · the `merchant` app's `open-section`</sub>
 
-## Metaverse
-
-Valu Social's Metaverse app (`metaverse`): the intents it declares, as functions.
-
-**Reads**
-
-- `valu.Metaverse.openRoom({ networkId, roomId, route?, pushToHistory? })` → `?`
-  Open a specific room in the ValuVerse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `metaverse` app's `open-room`</sub>
-- `valu.Metaverse.previewProp({ networkId, roomId, propId, route?, pushToHistory? })` → `?`
-  Navigate the camera to a specific prop in a room, opening the Metaverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `metaverse` app's `preview-prop`</sub>
-
-**Writes**
-
-- `valu.Metaverse.setRoute({ route, pushToHistory? })` → `?`
-  initiate the opening of the Metaverse 3d application with spsific route
-  <sub>intent · inside Valu Social only; skipped at the app's own address · the `metaverse` app's `set-route`</sub>
-
-## Metaverse2D
-
-Valu Social's Metaverse 2D app (`hubs`): the intents it declares, as functions.
-
-**Reads**
-
-- `valu.Metaverse2D.enterRoom({ roomId, hubId?, route?, pushToHistory? })` → `?`
-  Opens the Metaverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
-  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `hubs` app's `enter-room`</sub>
-- `valu.Metaverse2D.findPeople({ roomIds?, route?, pushToHistory? }?)` → `?`
-  Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
-  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `hubs` app's `find-people`</sub>
-- `valu.Metaverse2D.open({ roomId?, route?, pushToHistory? }?)` → `?`
-  Opens the Metaverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
-  <sub>intent · opens a Valu Social tab at the app's own address · the `hubs` app's `open`</sub>
-
 ## MyCart
 
 Valu Social's My Cart app (`cart`): the intents it declares, as functions.
@@ -1008,6 +973,45 @@ Valu Social's Valu Puzzles app (`puzzles`): the intents it declares, as function
   Open Valu Puzzles and launch a specific puzzle, optionally with a score-to-beat challenge from another user.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `puzzles` app's `start-puzzle`</sub>
 
+## Valuverse
+
+Valu Social's Valuverse app (`metaverse`): the intents it declares, as functions.
+
+Formerly `valu.Metaverse`: that name still works as the same functions, and is deprecated. Use `valu.Valuverse`.
+
+**Reads**
+
+- `valu.Valuverse.openRoom({ networkId, roomId, route?, pushToHistory? })` → `?`
+  Open a specific room in the Valuverse 3D environment. Both networkId and roomId are required. Use the networkId provided in context.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `metaverse` app's `open-room`</sub>
+- `valu.Valuverse.previewProp({ networkId, roomId, propId, route?, pushToHistory? })` → `?`
+  Navigate the camera to a specific prop in a room, opening the Valuverse view. networkId, roomId, and propId are all required. Only call this when the user explicitly asks to show, open, navigate to, or view a prop. Do not call this automatically when listing or describing props.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `metaverse` app's `preview-prop`</sub>
+
+**Writes**
+
+- `valu.Valuverse.setRoute({ route, pushToHistory? })` → `?`
+  initiate the opening of the Valuverse 3d application with spsific route
+  <sub>intent · inside Valu Social only; skipped at the app's own address · the `metaverse` app's `set-route`</sub>
+
+## Valuverse2D
+
+Valu Social's Valuverse 2D app (`hubs`): the intents it declares, as functions.
+
+Formerly `valu.Metaverse2D`: that name still works as the same functions, and is deprecated. Use `valu.Valuverse2D`.
+
+**Reads**
+
+- `valu.Valuverse2D.enterRoom({ roomId, hubId?, route?, pushToHistory? })` → `?`
+  Opens the Valuverse 2D app on a room and joins that room's public hub, as picking the room there does (Rooms → Room Info → Go in 2D, the user card → Go in 2D).
+  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `hubs` app's `enter-room`</sub>
+- `valu.Valuverse2D.findPeople({ roomIds?, route?, pushToHistory? }?)` → `?`
+  Counts the people in each hub of some rooms in this network (default: the room on the map and its linked rooms, at most 9). Needs you to be in a hub. Use it to choose where the agent goes.
+  <sub>intent · inside Valu Social only; `not_available` at the app's own address · the `hubs` app's `find-people`</sub>
+- `valu.Valuverse2D.open({ roomId?, route?, pushToHistory? }?)` → `?`
+  Opens the Valuverse 2D app (the 2D room maps and their hubs), optionally preselecting a room. Joining a hub stays a user action.
+  <sub>intent · opens a Valu Social tab at the app's own address · the `hubs` app's `open`</sub>
+
 ## Application intents with no function
 
 15 intents Valu Social's apps declare are not functions here: Valu Social's
@@ -1015,12 +1019,12 @@ own (decision 1 of the typed-app-intents design), and any with no scope, which
 Valu Social refuses once permissions are enforced.
 
 - `auth.logout` — signs the user out of Valu Social
-- `hubs.agent-enter-room` — the Valu Guru agent's own body in Metaverse 2D
-- `hubs.agent-people` — the Valu Guru agent's own body in Metaverse 2D
-- `hubs.agent-walk-to` — the Valu Guru agent's own body in Metaverse 2D
-- `hubs.agent-say` — the Valu Guru agent's own body in Metaverse 2D
-- `hubs.agent-status` — the Valu Guru agent's own body in Metaverse 2D
-- `hubs.agent-leave` — the Valu Guru agent's own body in Metaverse 2D
+- `hubs.agent-enter-room` — the Valu Guru agent's own body in Valuverse 2D
+- `hubs.agent-people` — the Valu Guru agent's own body in Valuverse 2D
+- `hubs.agent-walk-to` — the Valu Guru agent's own body in Valuverse 2D
+- `hubs.agent-say` — the Valu Guru agent's own body in Valuverse 2D
+- `hubs.agent-status` — the Valu Guru agent's own body in Valuverse 2D
+- `hubs.agent-leave` — the Valu Guru agent's own body in Valuverse 2D
 - `iframe_llm_debug.open-session` — LLM Debug: Valu's own debugging screens
 - `iframe_llm_debug.open-agent` — LLM Debug: Valu's own debugging screens
 - `iframe_llm_debug.open-run` — LLM Debug: Valu's own debugging screens

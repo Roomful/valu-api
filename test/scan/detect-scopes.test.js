@@ -27,6 +27,14 @@ test('the data namespace, and a destructured service', () => {
   assert.equal(only(scan('const { Events } = valu;\nEvents.listEvents();')).scope, 'events:read');
 });
 
+test('a renamed app\'s old namespace needs the same scope as its new one', () => {
+  assert.deepEqual(only(scan('await valu.Metaverse2D.open({ roomId });')), {
+    scope: 'ui:open', call: 'Valuverse2D.open', kind: 'function', file: 'src/app.ts', line: 1,
+  });
+  assert.equal(only(scan('await valu.data.Metaverse.openRoom({ networkId, roomId });')).scope, 'ui:open');
+  assert.equal(only(scan("await valu.call('Metaverse2D.open', { roomId });")).scope, 'ui:open');
+});
+
 test('a method name two services share resolves by its service', () => {
   assert.equal(only(scan('e.CMS.resourceSearch(a)')).scope, 'cms:read');
   assert.equal(only(scan('e.ApplicationStorage.resourceUpload(a)')).scope, 'applicationstorage:write');

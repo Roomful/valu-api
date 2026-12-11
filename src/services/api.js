@@ -32,6 +32,7 @@ import { ServiceClient } from './ServiceClient.js';
 import { SERVICE_FUNCTIONS, INTENT_FUNCTIONS, catalogSummary, listServices } from './descriptors.js';
 import { toolDefinitions } from './toolDefs.js';
 import { APPS, appsFunctions } from './apps.js';
+import { defineLegacyNamespaces } from './legacyNamespaces.js';
 import { unwrapAck } from '../socket/ValuSocket.js';
 import { SocketTransport } from '../transport/SocketTransport.js';
 import { openValuSocket } from '../socket/open.js';
@@ -92,7 +93,8 @@ function buildTree(run, apps) {
   for (const [service, descriptors] of groupByService()) {
     tree[service] = buildNamespace(descriptors, run, service === APPS ? apps : {});
   }
-  return Object.freeze(tree);
+  // A renamed namespace keeps its old name too, deprecated: `valu.Metaverse2D` is `valu.Valuverse2D`.
+  return Object.freeze(defineLegacyNamespaces(tree));
 }
 
 /**
@@ -122,7 +124,10 @@ export class ValuServiceApi {
     this.#connection = connection ?? null;
     // `client.run`: the descriptor is in hand, and `valu.Apps.open/send` make theirs when called.
     const run = (d, params, opts) => client.run(d, params, opts);
-    Object.assign(this, buildTree(run, appsFunctions(run)));
+    const tree = buildTree(run, appsFunctions(run));
+    Object.assign(this, tree);
+    // The old names are not enumerable, so Object.assign leaves them behind.
+    defineLegacyNamespaces(this, tree);
   }
 
   get client() { return this.#client; }

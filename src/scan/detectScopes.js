@@ -41,6 +41,7 @@ import { scopeOfIntent } from '../host/Permissions.js';
 import { scopeOfApiCommand, scopeOfAppIntent, scopeOfServiceIntent } from '../host/BridgeScopes.js';
 import { SCOPE_PATTERN } from './permissionsFile.js';
 import { APPS, appIntentDescriptor } from '../services/apps.js';
+import { LEGACY_NAMESPACES } from '../services/legacyNamespaces.js';
 
 /** At most this many findings are kept for one call name, and this many in all. */
 export const FINDINGS_PER_CALL = 3;
@@ -54,6 +55,11 @@ const BY_MEMBER = new Map();
 for (const descriptor of [...SERVICE_DESCRIPTORS, ...INTENT_DESCRIPTORS]) {
   if (!BY_MEMBER.has(descriptor.service)) BY_MEMBER.set(descriptor.service, new Map());
   BY_MEMBER.get(descriptor.service).set(descriptor.method, descriptor);
+}
+// A renamed namespace's old name is the same functions (`valu.Metaverse2D.open`
+// is `valu.Valuverse2D.open`), so an app still using it needs the same scopes.
+for (const [legacy, current] of Object.entries(LEGACY_NAMESPACES)) {
+  if (BY_MEMBER.has(current) && !BY_MEMBER.has(legacy)) BY_MEMBER.set(legacy, BY_MEMBER.get(current));
 }
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

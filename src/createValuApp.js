@@ -57,6 +57,7 @@ import { HostTransport } from './transport/HostTransport.js';
 import { PostMessageTransport } from './transport/PostMessageTransport.js';
 import { EMBEDDED_READY_TIMEOUT_MS, EmbeddedTransport } from './transport/EmbeddedTransport.js';
 import { createValuServices } from './services/api.js';
+import { defineLegacyNamespaces } from './services/legacyNamespaces.js';
 import { ERROR_CODES } from './Errors.js';
 import { CONNECTION_STATE, HOST_ERRORS, MSG } from './host/protocol.js';
 import { DEFAULT_SIGN_IN_ORIGINS, isHostPath, isOrigin } from './host/origins.js';
@@ -313,6 +314,8 @@ class ValuApp {
       if (name in this) throw new Error(`the service "${name}" has the name of a member of the app`);
       this[name] = namespace;
     }
+    // A renamed namespace keeps its old name too, deprecated (src/services/legacyNamespaces.js).
+    defineLegacyNamespaces(this, this.#services);
   }
 
   /** `'dedicated'` or `'embedded'`. */

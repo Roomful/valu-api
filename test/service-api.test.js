@@ -16,6 +16,7 @@ import { SocketTransport } from '../src/transport/SocketTransport.js';
 import { PostMessageTransport } from '../src/transport/PostMessageTransport.js';
 import { NodeSocketAdapter } from '../src/socket/NodeSocketAdapter.js';
 import { SERVICE_FUNCTIONS, INTENT_FUNCTIONS, APPLICATION_ONLY_INTENTS, findDescriptor } from '../src/services/descriptors.js';
+import { currentNamespace } from '../src/services/legacyNamespaces.js';
 import { ValuServiceError, ERROR_CODES } from '../src/Errors.js';
 import { FakeRoomfulConnection, Responder, FakeWindow } from './helpers/fakes.js';
 
@@ -116,7 +117,7 @@ test('every application intent an app may send is a function, on its app\'s name
   assert.equal(valu.Chats.openChannel.descriptor.mode, 'window');
   assert.equal(valu.Chats.getUiState.descriptor.mode, 'embedded-only');
   assert.equal(valu.MyCart.openCart.descriptor.to, 'cart');
-  assert.equal(valu.Metaverse2D.open.descriptor.to, 'hubs');
+  assert.equal(valu.Valuverse2D.open.descriptor.to, 'hubs');
   assert.equal(valu.ContentStudio.openCreate.descriptor.scopes[0], 'apps:intent');
   assert.equal(valu.ContentStudio.openCreate.descriptor.mode, 'embedded-served');
   // Folded onto the service of the same name, beside its functions.
@@ -127,11 +128,30 @@ test('every application intent an app may send is a function, on its app\'s name
   // Valu Social's own are not functions; neither is an intent with no scope.
   assert.equal(valu.Auth, undefined);
   assert.equal(valu.LlmDebug, undefined);
-  assert.equal(valu.Metaverse2D.agentSay, undefined);
+  assert.equal(valu.Valuverse2D.agentSay, undefined);
   assert.equal(valu.MerchantConsole.openModeration, undefined);
   // Every one takes route and pushToHistory too.
   const optional = valu.Calendar.openCalendar.descriptor.params.optional.map((p) => p.name);
   assert.ok(optional.includes('route') && optional.includes('pushToHistory'));
+});
+
+test('a renamed app keeps its old namespace: the same functions, deprecated and not listed', () => {
+  const { valu } = headless();
+  assert.equal(valu.Valuverse.openRoom.descriptor.to, 'metaverse');
+  assert.equal(valu.Metaverse, valu.Valuverse);
+  assert.equal(valu.Metaverse2D, valu.Valuverse2D);
+  assert.equal(valu.data.Metaverse2D, valu.data.Valuverse2D);
+  assert.ok(!Object.keys(valu).includes('Metaverse2D'), 'the old name is not enumerable');
+  assert.ok(Object.keys(valu).includes('Valuverse2D'));
+  // By name too, in every form a caller writes.
+  for (const name of ['Metaverse2D.open', 'metaverse2d.open', 'service__Metaverse2D__open', 'Metaverse.preview-prop', 'Metaverse.previewProp']) {
+    assert.ok(findDescriptor(name), name);
+  }
+  assert.equal(findDescriptor('Metaverse2D.enter-room'), findDescriptor('Valuverse2D.enter-room'));
+  assert.equal(currentNamespace('Metaverse2D'), 'Valuverse2D');
+  assert.equal(currentNamespace('Chats'), 'Chats');
+  // The 3D app's set-route is still embedded-only under its new name.
+  assert.equal(valu.Valuverse.setRoute.descriptor.mode, 'embedded-only');
 });
 
 test('valu.Apps: the three reads take an app id in order, and open/send take theirs', async () => {

@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.12.0 — 2026-12-11
+
+Valu Social renamed its 3D app "Metaverse" to "Valuverse" and its 2D app
+"Metaverse 2D" to "Valuverse 2D" (valusocial-web, 2026-12-11). The app ids
+(`metaverse`, `hubs`) are unchanged, so nothing changes on the wire.
+
+### Changed
+
+- **`valu.Valuverse` and `valu.Valuverse2D`** are the namespaces of those apps'
+  intents now: `valu.Valuverse.openRoom`, `previewProp`, `setRoute`;
+  `valu.Valuverse2D.open`, `enterRoom`, `findPeople`. The docs, the bridge
+  replacement table and `docs/migrating.md` name them.
+
+### Deprecated
+
+- **`valu.Metaverse` and `valu.Metaverse2D`** still work, as the very same
+  functions (also on `valu.data`, by name such as `valu.call('Metaverse2D.open')`
+  and `service__Metaverse2D__open`, and in the privacy scanner, which gives them
+  the same scopes). The typings mark them `@deprecated`, so an editor strikes
+  them through and points to the new names. They are not enumerable, so
+  `Object.keys(valu)` lists each namespace once. Move to the new names; the old
+  ones go in the next major version.
+
 ## 2.11.0 — 2026-12-11
 
 Merkos 302 asked on Valu Boards (Reported issues: API request A8) for a score

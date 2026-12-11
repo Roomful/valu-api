@@ -20,6 +20,7 @@ import {
 // serves (Permissions) and the rest of the older bridge (BridgeScopes).
 import { scopeOfIntent } from '../src/host/Permissions.js';
 import { scopeOfAppIntent, scopeOfServiceIntent, API_ALIASES } from '../src/host/BridgeScopes.js';
+import { LEGACY_NAMESPACES } from '../src/services/legacyNamespaces.js';
 import { ROUTE_COMMANDS } from '../src/transport/EmbeddedTransport.js';
 import {
   APP_STATE_CHANNEL, RETURNS, SERVER_ONLY_RECONCILIATION, KNOWN_DELTAS,
@@ -251,7 +252,7 @@ for (const intent of applicationOnlyIntents) {
 
 // --- the typed APPLICATION intents (2026-11-03 design, §5.1) -----------------
 // One function per intent a Valu Social app declares, on a namespace named by
-// the app's title in PascalCase (`Chats`, `MyCart`, `Metaverse2D`), or on the
+// the app's title in PascalCase (`Chats`, `MyCart`, `Valuverse2D`), or on the
 // valu-api service of the same name (`Rooms`, `Groups`, `Profile`). Its scope
 // is the one the bridge computes for the same intent (`scopeOfAppIntent`, with
 // the app's real iframe flag), so the function is checked exactly as the
@@ -501,6 +502,16 @@ for (const [service, fns] of serviceByService) {
   }
   if (service === APPS_NAMESPACE) dts += APPS_HAND_WRITTEN_DTS;
   dts += `  };\n`;
+}
+// A renamed namespace keeps its old name, as the same functions: deprecated, so
+// an editor strikes it through and points to the new one
+// (src/services/legacyNamespaces.js).
+for (const [legacy, current] of Object.entries(LEGACY_NAMESPACES)) {
+  if (!serviceByService.has(current)) throw new Error(`legacyNamespaces.js renames ${legacy} to ${current}, which is no namespace: fix the list`);
+  if (serviceByService.has(legacy)) throw new Error(`legacyNamespaces.js keeps ${legacy} as an old name, but it is a namespace of its own again`);
+  dts += `${jsdoc('  ', [
+    `@deprecated Renamed to \`${current}\`: use \`valu.${current}\`. \`valu.${legacy}\` is the same functions and still works, for apps written before the rename.`,
+  ])}\n  ${legacy}: ValuServices['${current}'];\n`;
 }
 dts += `}\n\nexport type ServiceName = keyof ValuServices;\n`;
 
@@ -1185,6 +1196,9 @@ for (const [service, fns] of serviceByService) {
   const reads = fns.filter((d) => !d.mutates);
   const writes = fns.filter((d) => d.mutates);
   apiMd += `## ${service}\n\n${fns[0].serviceDescription}\n\n`;
+  for (const [legacy, current] of Object.entries(LEGACY_NAMESPACES)) {
+    if (current === service) apiMd += `Formerly \`valu.${legacy}\`: that name still works as the same functions, and is deprecated. Use \`valu.${service}\`.\n\n`;
+  }
   const line = (d) => {
     const marks = [d.channel === 'intent' ? MODE_NOTE[d.mode] : CHANNEL_NOTE[d.channel]];
     if (d.target === 'application') marks.push(`the \`${d.to}\` app's \`${d.action}\``);
