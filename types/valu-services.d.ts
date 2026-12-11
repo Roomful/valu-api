@@ -341,26 +341,54 @@ export interface CMSResourceUploadParams {
 }
 
 /**
- * CMS.file-search — A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched.
+ * CMS.file-search — A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched. Listing a place without a query adds the total and the counts asked for; a folder adds how many of its files are processed.
  */
-export type CMSFileSearchResult = {results: {file: Record<string, any>, copies: Record<string, any>[], moreCopies: number, score: number | null, matchedBy: ('name' | 'tag' | 'content')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: Record<string, any>, notice?: string};
+export type CMSFileSearchResult = {results: {file: Record<string, any>, copies: Record<string, any>[], moreCopies: number, score: number | null, matchedBy: ('name' | 'tag' | 'content')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: Record<string, any>, notice?: string, total?: number, facets?: {tags?: {value: string, count: number}[], categories?: {value: string, count: number}[]}, coverage?: {inCms: number, indexed: number, checkedAt: string | null, checking?: boolean}};
 
 /**
- * CMS.file-search — Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page with the same query, types and network; notice is "only_indexed" when nothing was found.
+ * CMS.file-search — Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page of the same request; notice is "only_indexed" when nothing was found. Without a query it lists the files of the place named by folderId, roomId or communityId (sorted by title unless told otherwise, score null and matchedBy empty) and adds total, the files after filters and access, and facets, the counts asked for. Tags, categories and contentTypes keep files carrying any of their values, compared whole and ignoring case; with a query they narrow and sort reorders the ranked list, which holds at most 300 files and has no total or facets. With a folder the answer adds coverage {inCms, indexed, checkedAt, checking?}: the files the CMS has in it and below it and how many of them are processed; checking is true while it is being counted.
  */
 export interface CMSFileSearchParams {
-  /**
-   * What to look for: words of a file name, a tag, or what the file is about.
-   */
-  query: string;
   /**
    * The current network: a search never leaves it, and another network is refused.
    */
   networkId: string;
   /**
+   * What to look for: words of a file name, a tag, or what the file is about. Without it, folderId, roomId or communityId is required and that place is listed.
+   */
+  query?: string;
+  /**
    * Kinds of file to keep: image, video, audio, document, spreadsheet, presentation, link, other. Every kind when omitted.
    */
   types?: string[];
+  /**
+   * Only files with any of these tags, compared whole and ignoring case. At most 100.
+   */
+  tags?: string[];
+  /**
+   * Only files in any of these categories, compared whole and ignoring case. At most 100.
+   */
+  categories?: string[];
+  /**
+   * Only files of any of these exact content types, such as application/pdf. At most 100.
+   */
+  contentTypes?: string[];
+  /**
+   * Order: relevance (the default with a query; needs one), title (the default without), created, updated or fileDate (the file's own date).
+   */
+  sort?: string;
+  /**
+   * asc or desc. Ascending for title and newest first for dates when omitted.
+   */
+  order?: string;
+  /**
+   * Values to count the listed files by: tags, categories. Only without a query.
+   */
+  facets?: string[];
+  /**
+   * Most values answered per facet, most frequent first. Defaults to 100, at most 5000.
+   */
+  facetLimit?: number;
   /**
    * Files per page (copies not counted). Defaults to 30, at most 100.
    */
@@ -4961,7 +4989,7 @@ export interface ValuServices {
      */
     resourceUpload(params: CMSResourceUploadParams): Promise<ValuAck<CMSResourceUploadResult>>;
     /**
-     * Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page with the same query, types and network; notice is "only_indexed" when nothing was found.
+     * Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page of the same request; notice is "only_indexed" when nothing was found. Without a query it lists the files of the place named by folderId, roomId or communityId (sorted by title unless told otherwise, score null and matchedBy empty) and adds total, the files after filters and access, and facets, the counts asked for. Tags, categories and contentTypes keep files carrying any of their values, compared whole and ignoring case; with a query they narrow and sort reorders the ranked list, which holds at most 300 files and has no total or facets. With a folder the answer adds coverage {inCms, indexed, checkedAt, checking?}: the files the CMS has in it and below it and how many of them are processed; checking is true while it is being counted.
      * @channel intent
      * @scope cms:search
      * @mode embedded-served

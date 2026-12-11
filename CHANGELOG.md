@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.13.0 — 2026-12-11
+
+### Added
+
+- **`valu.CMS.fileSearch` lists a place without a query.** Leave out `query`
+  and name a `folderId`, `roomId` or `communityId`: the answer is the files of
+  that place the user may see, sorted by title unless told otherwise, with
+  `score: null` and empty `matchedBy`. It adds:
+  - `total`: the files of the place after filters and access;
+  - `facets`: when `facets: ['tags', 'categories']` is asked, how many files
+    carry each value, most frequent first, at most `facetLimit` (100 by
+    default, 5000 at most) per facet.
+
+  Only files processed for AI search are listed. A folder's answer says how
+  many that is.
+- **Filters and an order.** `tags`, `categories` and `contentTypes` keep the
+  files carrying any of their values, compared whole and ignoring case; every
+  list given must match. `sort` is `relevance` (the default with a query; it
+  needs one), `title` (the default without), `created`, `updated` or
+  `fileDate`; `order` is `asc` or `desc`, ascending for a title and newest
+  first for a date when omitted. With a query they narrow and reorder the
+  ranked list, which holds at most 300 files and has no `total` or `facets`.
+- **`coverage` for a folder.** `{inCms, indexed, checkedAt, checking?}`: the
+  files the CMS has in the folder and below it, how many of them are processed,
+  and when that was counted. The first answer for a folder may say
+  `checking: true` with zeros while it is being counted.
+
+`query` moved from required to optional parameters. A call without `query` and
+without a place is refused as before.
+
 ## 2.12.0 — 2026-12-11
 
 Valu Social renamed its 3D app "Metaverse" to "Valuverse" and its 2D app

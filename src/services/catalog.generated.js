@@ -4841,7 +4841,7 @@ export const INTENT_DESCRIPTORS = [
     "serviceTitle": "CMS Service",
     "serviceDescription": "Content management service for uploading, searching, and deleting resources scoped to rooms, props, communities, channels, and directories.",
     "source": "src/Services/CMS/CMSService.js",
-    "description": "Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page with the same query, types and network; notice is \"only_indexed\" when nothing was found.",
+    "description": "Searches every file the current user may see in the current network — their library, rooms, communities and channels — by name, tags and content, through the Valu Guru RAG. A search never leaves the current network. Only files processed for AI search can be found; every uploaded file is processed, private rooms included, and a private room's files are found only by those who may enter it. Returns {results: [{file, copies, moreCopies, score, matchedBy, exactName, excerpt?}], nextCursor, truncated, locations, notice?}: each result is one file (a CMS resource) with the copies of it the user may see, best match first; score is its relevance from 0 to 1, or null when it was not scored (the order still stands); matchedBy lists what found it (name, tag, content) and exactName is true when the query's words name it; excerpt is a short part of its content that matched, only when its content was matched; locations names the place of each result by its belonging; nextCursor (null on the last page) fetches the next page of the same request; notice is \"only_indexed\" when nothing was found. Without a query it lists the files of the place named by folderId, roomId or communityId (sorted by title unless told otherwise, score null and matchedBy empty) and adds total, the files after filters and access, and facets, the counts asked for. Tags, categories and contentTypes keep files carrying any of their values, compared whole and ignoring case; with a query they narrow and sort reorders the ranked list, which holds at most 300 files and has no total or facets. With a folder the answer adds coverage {inCms, indexed, checkedAt, checking?}: the files the CMS has in it and below it and how many of them are processed; checking is true while it is being counted.",
     "availability": [
       "developer"
     ],
@@ -4855,16 +4855,11 @@ export const INTENT_DESCRIPTORS = [
     },
     "channel": "intent",
     "returns": {
-      "type": "{results: {file: object, copies: object[], moreCopies: number, score: number | null, matchedBy: ('name' | 'tag' | 'content')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string}",
-      "description": "A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched."
+      "type": "{results: {file: object, copies: object[], moreCopies: number, score: number | null, matchedBy: ('name' | 'tag' | 'content')[], exactName: boolean, excerpt?: string}[], nextCursor: string | null, truncated: boolean, locations: object, notice?: string, total?: number, facets?: {tags?: {value: string, count: number}[], categories?: {value: string, count: number}[]}, coverage?: {inCms: number, indexed: number, checkedAt: string | null, checking?: boolean}}",
+      "description": "A page of the files the user may see in the network, best match first, each with the copies of it the user may see and why it matched: a score from 0 to 1 (null when not scored), what found it, whether the query names it, and an excerpt when its content matched. Listing a place without a query adds the total and the counts asked for; a folder adds how many of its files are processed."
     },
     "params": {
       "required": [
-        {
-          "name": "query",
-          "type": "string",
-          "description": "What to look for: words of a file name, a tag, or what the file is about."
-        },
         {
           "name": "networkId",
           "type": "string",
@@ -4873,9 +4868,49 @@ export const INTENT_DESCRIPTORS = [
       ],
       "optional": [
         {
+          "name": "query",
+          "type": "string",
+          "description": "What to look for: words of a file name, a tag, or what the file is about. Without it, folderId, roomId or communityId is required and that place is listed."
+        },
+        {
           "name": "types",
           "type": "string[]",
           "description": "Kinds of file to keep: image, video, audio, document, spreadsheet, presentation, link, other. Every kind when omitted."
+        },
+        {
+          "name": "tags",
+          "type": "string[]",
+          "description": "Only files with any of these tags, compared whole and ignoring case. At most 100."
+        },
+        {
+          "name": "categories",
+          "type": "string[]",
+          "description": "Only files in any of these categories, compared whole and ignoring case. At most 100."
+        },
+        {
+          "name": "contentTypes",
+          "type": "string[]",
+          "description": "Only files of any of these exact content types, such as application/pdf. At most 100."
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "description": "Order: relevance (the default with a query; needs one), title (the default without), created, updated or fileDate (the file's own date)."
+        },
+        {
+          "name": "order",
+          "type": "string",
+          "description": "asc or desc. Ascending for title and newest first for dates when omitted."
+        },
+        {
+          "name": "facets",
+          "type": "string[]",
+          "description": "Values to count the listed files by: tags, categories. Only without a query."
+        },
+        {
+          "name": "facetLimit",
+          "type": "number",
+          "description": "Most values answered per facet, most frequent first. Defaults to 100, at most 5000."
         },
         {
           "name": "pageSize",
