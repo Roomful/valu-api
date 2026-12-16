@@ -3697,7 +3697,7 @@ export const INTENT_DESCRIPTORS = [
     "availability": [],
     "permissions": [],
     "scopes": [
-      "aiguru:read"
+      "ui:open"
     ],
     "mutates": false,
     "cache": {
@@ -3778,7 +3778,7 @@ export const INTENT_DESCRIPTORS = [
     "availability": [],
     "permissions": [],
     "scopes": [
-      "aiguru:read"
+      "ui:open"
     ],
     "mutates": false,
     "cache": {

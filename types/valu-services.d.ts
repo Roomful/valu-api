@@ -5493,7 +5493,7 @@ export interface ValuServices {
     /**
      * Returns an application's title and its icon already drawn with the platform font ({kind: 'glyph', mask, width, height} or {kind: 'image', light, dark}, or null), so a page on another origin can show the platform's own name and icon in its header. Null when the application is unknown.
      * @channel intent
-     * @scope aiguru:read
+     * @scope ui:open
      * @mode embedded-served
      * @intent service `AiGuru` `get-application-header`
      */
@@ -5509,7 +5509,7 @@ export interface ValuServices {
     /**
      * Returns the ids of the applications open in the dock right now, the caller included. One call answers what an app used to ask isApplicationLoaded once per registered application.
      * @channel intent
-     * @scope aiguru:read
+     * @scope ui:open
      * @mode embedded-served
      * @intent service `AiGuru` `get-loaded-applications`
      */

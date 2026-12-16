@@ -15,7 +15,7 @@ import {
 } from '../../src/host/Permissions.js';
 import { BRIDGE_SCOPES } from '../../src/host/BridgeScopes.js';
 import {
-  SERVICE_DESCRIPTORS, APPLICATION_ONLY_INTENTS, APPLICATION_INTENT_REASON,
+  SERVICE_DESCRIPTORS, INTENT_DESCRIPTORS, APPLICATION_ONLY_INTENTS, APPLICATION_INTENT_REASON,
 } from '../../src/services/catalog.generated.js';
 import { findDescriptor } from '../../src/services/descriptors.js';
 import { HOST_ERRORS } from '../../src/host/protocol.js';
@@ -82,6 +82,13 @@ test('every one of the 28 descriptor scopes has a tier', () => {
     assert.equal(descriptor.scopes.length, 1, `${descriptor.key} has one scope`);
     assert.notEqual(tierOf(descriptor.scopes[0]), null, `${descriptor.key}: ${descriptor.scopes[0]}`);
   }
+});
+
+// valu.Apps.getHeader and valu.Apps.loaded shipped (2.2.0 to 2.13.0) with `aiguru:read`, which has no tier:
+// `enforce` refuses such a call even to an app that declares it, and `report` does not count it.
+test('every typed intent has one scope, and it has a tier', () => {
+  for (const descriptor of INTENT_DESCRIPTORS) assert.equal(descriptor.scopes.length, 1, `${descriptor.key} has one scope`);
+  assert.deepEqual(INTENT_DESCRIPTORS.filter((d) => tierOf(d.scopes[0]) === null).map((d) => `${d.key} ${d.scopes[0]}`), []);
 });
 
 test('every descriptor on the local channel is basic or local, never asked about', () => {
