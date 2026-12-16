@@ -92,8 +92,8 @@ test('the typed intents are on the tree, as intents; the untyped application-ser
 test('the last API pointers apps used the older bridge for are typed (2026-11-17)', () => {
   const { valu } = headless();
   const cases = [
-    [valu.Apps.loaded, 'AiGuru', 'get-loaded-applications', 'aiguru:read'],
-    [valu.Apps.getHeader, 'AiGuru', 'get-application-header', 'aiguru:read'],
+    [valu.Apps.loaded, 'AiGuru', 'get-loaded-applications', 'ui:open'],
+    [valu.Apps.getHeader, 'AiGuru', 'get-application-header', 'ui:open'],
     [valu.Users.getIcon, 'Users', 'get-icon', 'users:read'],
   ];
   for (const [fn, to, action, scope] of cases) {

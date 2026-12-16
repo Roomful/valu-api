@@ -48,10 +48,13 @@ const SERVICE_INTENT_SCOPE = byScope({
     'Application.close_all', 'Application.expand-application', 'Application.close-application',
     'Commerce.open-cart', 'Commerce.open-order', 'Commerce.open-products', 'Commerce.open-purchases',
     'Commerce.open-purchase-in-media', 'Commerce.preview-purchase',
-    // Which apps there are, and which are open: what the `app.getApplications` / `app.hasApplication` /
-    // `app.isApplicationLoaded` API pointer commands answer (`ui:open` there too), typed as `valu.Apps.*`.
+    // Which apps there are, which are open, and an app's title and icon: what the `app.getApplications` /
+    // `app.hasApplication` / `app.isApplicationLoaded` / `app.getLoadedApplications` / `app.getApplicationHeader`
+    // API pointer commands answer (`ui:open` there too), typed as `valu.Apps.*`.
     'AiGuru.get-applications', 'AiGuru.has-application', 'AiGuru.is-application-loaded',
+    'AiGuru.get-loaded-applications', 'AiGuru.get-application-header',
   ],
+  'users:read': ['Users.get-icon'], // as the `users.getIcon` API pointer command
   'cms:read': ['CMS.pick-resource'], // the user picks; only the choice comes back
   // A silent search of every file the user may see in the network, others' included: a consent of its own,
   // not one an app asking to let the user pick a file gets along the way (2026-11-27).
@@ -140,6 +143,19 @@ const API_COMMAND_SCOPE = byScope({
 });
 
 /**
+ * The scope the bridge's own table gives a service intent, the catalogue not
+ * asked. For the generator, which WRITES the catalogue: answered from it, a
+ * scope no table gives any more would be copied from one release to the next.
+ * @param {string} service e.g. `AiGuru`
+ * @param {string} action e.g. `get-application-header`
+ * @returns {string|null}
+ */
+export function bridgeScopeOfServiceIntent(service, action) {
+  const key = `${service}.${action}`;
+  return has(SERVICE_INTENT_SCOPE, key) ? SERVICE_INTENT_SCOPE[key] : null;
+}
+
+/**
  * The scope of a service intent: a catalogue function's, the host's own
  * intents', or the bridge's own table. `null`: not served.
  *
@@ -156,8 +172,7 @@ export function scopeOfServiceIntent(service, action) {
   const found = findDescriptor(`${service}.${action}`);
   const descriptor = found?.target === 'application' ? undefined : found;
   if (descriptor) return scopeOfDescriptor(descriptor);
-  const key = `${service}.${action}`;
-  return scopeOfIntent(service, action) ?? (has(SERVICE_INTENT_SCOPE, key) ? SERVICE_INTENT_SCOPE[key] : null);
+  return scopeOfIntent(service, action) ?? bridgeScopeOfServiceIntent(service, action);
 }
 
 /**

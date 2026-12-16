@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.13.1 — 2026-12-16
+
+### Fixed
+
+- **`valu.Apps.getHeader()` and `valu.Apps.loaded()` need `ui:open`.** They
+  named a scope of their own, `aiguru:read`, which no table defines. Once Valu
+  Social enforces `valu-permissions.json`, such a call is refused
+  (`unknown_function`) even to an app that declares it, and the report mode
+  before that does not count it. They now need what the other `valu.Apps`
+  reads need, and what the older bridge asks for the same two answers.
+
+  An app that lists `ui:open` has nothing to change. `aiguru:read` in a
+  `valu-permissions.json` does nothing and can be removed.
+- The generator no longer takes a typed intent's scope from the catalogue it
+  is about to write, which is how a scope without a tier survived from 2.2.0.
+  An intent missing from the scope tables fails the build.
+
 ## 2.13.0 — 2026-12-11
 
 ### Added

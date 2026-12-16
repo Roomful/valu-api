@@ -19,7 +19,7 @@ import {
 // The scope tables the typed intents take their scopes from: what the host
 // serves (Permissions) and the rest of the older bridge (BridgeScopes).
 import { scopeOfIntent } from '../src/host/Permissions.js';
-import { scopeOfAppIntent, scopeOfServiceIntent, API_ALIASES } from '../src/host/BridgeScopes.js';
+import { scopeOfAppIntent, bridgeScopeOfServiceIntent, API_ALIASES } from '../src/host/BridgeScopes.js';
 import { LEGACY_NAMESPACES } from '../src/services/legacyNamespaces.js';
 import { ROUTE_COMMANDS } from '../src/transport/EmbeddedTransport.js';
 import {
@@ -227,7 +227,7 @@ for (const intent of applicationOnlyIntents) {
   if (!intentServices.has(intent.service) && !intentKeys.has(intent.key)) continue;
   const service = snapshot.services.find((s) => s.id === intent.service);
   const served = scopeOfIntent(intent.service, intent.action);
-  const scope = served ?? scopeOfServiceIntent(intent.service, intent.action);
+  const scope = served ?? bridgeScopeOfServiceIntent(intent.service, intent.action);
   if (!scope) throw new Error(`${intent.key} is a typed intent with no scope: add it to BridgeScopes.js`);
   const mode = INTENT_MODE_OVERRIDES[intent.key] ?? (served ? 'both' : scope === 'ui:open' ? 'window' : 'embedded-served');
   const named = INTENT_FUNCTION_NAMES[intent.key];
