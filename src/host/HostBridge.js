@@ -146,6 +146,7 @@ import {
   CONNECTION_STATE, HOST_ERRORS, MSG, POPUP_MSG, PROTOCOL_VERSION, assertNoHostLeak, blockedOutbound, parseAppMessage,
   toParent,
 } from './protocol.js';
+import { VERSION } from '../version.js';
 
 /**
  * @typedef {object} HostConfig
@@ -1548,6 +1549,8 @@ export class HostBridge {
       params: {},
       host: {
         protocol: PROTOCOL_VERSION,
+        // This page's valu-api: an app newer than it can tell why a call is refused (src/hostVersion.js).
+        version: VERSION,
         mode: 'dedicated',
         signedIn: this.#session.signedIn,
         ...this.#session.identity(),

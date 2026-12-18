@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.14.0 — 2026-12-18
+
+### Added
+
+- **The site names its valu-api version, and `valu.hostVersion` reads it.**
+  The host page's `api:ready` carries `host.version`, and a frame server's
+  `readyInfo` carries `version`. `valu.hostVersion` is that version: `null`
+  before `api:ready`, and from a site that names none.
+
+### Changed
+
+- **A refusal from a site older than this package says why.** The Valu sites
+  deploy on their own schedules, so an app can be newer than the site it runs
+  on. When such a site refuses a service function with `unknown_function`,
+  `not_available`, or its own param check (`400` with a message that starts
+  with the function's key), the
+  error also carries `hostVersion`, `clientVersion` and a `description` naming
+  both versions, and the console says it once per function. `code` and
+  `message` are the site's, unchanged. Nothing is added when a version is
+  unknown or the site is not older, nor for intents, app-state and local
+  functions, which a site of any version refuses so by design.
+
 ## 2.13.1 — 2026-12-16
 
 ### Fixed

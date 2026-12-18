@@ -179,6 +179,7 @@ class ConsentRetryTransport extends Transport {
   get connected() { return this.#inner.connected; }
   get servesServiceFunctions() { return true; }
   get servesIntents() { return this.#inner.servesIntents; }
+  get hostVersion() { return this.#inner.hostVersion; }
   get applicationId() { return this.#inner.applicationId; }
   subscribe(event, handler) { return this.#inner.subscribe(event, handler); }
   close() { return this.#inner.close(); }
@@ -330,6 +331,12 @@ class ValuApp {
 
   /** `{id, name}` of the network the host runs in, or `null`. */
   get network() { return this.#authState().network; }
+
+  /**
+   * The valu-api version of the site that answers this app (embedded: Valu Social's; dedicated: the
+   * host page's), as its `api:ready` named it; `null` before it, or from a site that names none.
+   */
+  get hostVersion() { return (this.#embedded ?? this.#transport).hostVersion ?? null; }
 
   /** The service functions with the envelope unwrapped: `valu.data.Users.current()` resolves the payload and throws. */
   get data() { return this.#services.data; }

@@ -871,3 +871,53 @@ test('an untrusted parent is never sent an intent over api:call, whatever its ap
   assert.equal(h.calls().length, 0);
   assert.equal(bridge.length, 1, 'the older bridge, as before: it is what such a parent always got');
 });
+
+// ---------------------------------------------------------------------------
+// The site's valu-api version
+// ---------------------------------------------------------------------------
+
+test('valu.hostVersion is Valu Social\'s valu-api version from a trusted api:ready, and follows a later one', async (t) => {
+  const h = await setup(t, { parentOrigin: 'https://chabaduniverse.com' });
+  assert.equal(h.valu.hostVersion, null, 'nothing is known before api:ready');
+  h.ready({ ...VALU_API, version: '2.10.0' });
+  await h.valu.ready;
+  assert.equal(h.valu.hostVersion, '2.10.0');
+  h.ready({ ...VALU_API, version: '2.14.0' });
+  assert.equal(h.valu.hostVersion, '2.14.0');
+});
+
+test('an untrusted parent\'s version is not taken, and one that is not plain is null', async (t) => {
+  const untrusted = await setup(t, { parentOrigin: 'https://evil.example' });
+  untrusted.ready({ ...VALU_API, version: '2.10.0' });
+  await settle();
+  assert.equal(untrusted.valu.hostVersion, null);
+
+  const odd = await setup(t);
+  odd.ready({ ...VALU_API, version: 'v2.10.0' });
+  await settle();
+  assert.equal(odd.valu.hostVersion, null);
+});
+
+test('a refusal from an older Valu Social says why; the console says it once per function', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const h = await setup(t, { answer: () => ({ error: { status: true, code: 404, message: 'unknown_function' } }) });
+  h.ready({ ...VALU_API, version: '1.0.0' });
+  const ack = await h.valu.Users.current();
+  assert.equal(ack.error.code, 404);
+  assert.equal(ack.error.message, 'unknown_function');
+  assert.equal(ack.error.hostVersion, '1.0.0');
+  assert.equal(ack.error.clientVersion, VERSION);
+  assert.match(ack.error.description, /^This site runs valu-api 1\.0\.0 and the app /);
+  await assert.rejects(h.valu.data.Users.current(), (error) => error.code === 404 && /This site runs valu-api 1\.0\.0/.test(error.description));
+  assert.equal(warn.mock.callCount(), 1);
+  assert.match(String(warn.mock.calls[0].arguments[0]), /This site runs valu-api 1\.0\.0/);
+});
+
+test('a refusal from a Valu Social on the same version is left as it was', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const refused = { error: { status: true, code: 404, message: 'unknown_function' } };
+  const h = await setup(t, { answer: () => refused });
+  h.ready({ ...VALU_API, version: VERSION });
+  assert.deepEqual(await h.valu.Users.current(), refused);
+  assert.equal(warn.mock.callCount(), 0);
+});

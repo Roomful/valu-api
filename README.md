@@ -50,6 +50,7 @@ signInButton.onclick = () => valu.auth.signIn().catch((error) => showError(error
 ```
 
 - `valu.Users.current()` resolves the envelope `{data} | {error}` and never rejects; `valu.data.Users.current()` resolves the payload and throws `ValuServiceError`. Every service function comes in both forms.
+- The Valu sites deploy on their own schedules, so a site can be older than your app and refuse a newer service function (`unknown_function`, `not_available`, or a `400` from its param check). The error's `description` then says so, and the envelope's `error` carries `hostVersion` and `clientVersion` (for `valu.data.*`, the thrown error's `ack.error`); `valu.hostVersion` is the site's version.
 - `valu.mode` is `'embedded'` or `'dedicated'`. Hide controls that only make sense inside Valu Social (expand, close, the dock pickers) when it is `'dedicated'`.
 - Every function, with its params and what it returns: [docs/service-api.md](docs/service-api.md). The options, sign-in, consent, errors and connection states: [docs/connecting.md](docs/connecting.md).
 

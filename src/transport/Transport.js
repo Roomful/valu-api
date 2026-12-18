@@ -73,6 +73,14 @@ export class Transport {
   get servesIntents() { return false; }
 
   /**
+   * The valu-api version of the site that answers this transport's calls, as
+   * its `api:ready` named it (src/hostVersion.js), or null: a transport to the
+   * platform itself, a site that names none, or before the handshake.
+   * @returns {string | null}
+   */
+  get hostVersion() { return null; }
+
+  /**
    * Run one declared service function. ONE attempt: retry is the client's job
    * (src/CallPolicy.js), so both transports retry identically.
    * @param {import('../services/descriptors.js').ServiceDescriptor} descriptor

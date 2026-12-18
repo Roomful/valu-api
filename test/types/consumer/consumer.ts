@@ -38,6 +38,8 @@ void noSuchCode;
 
 export async function run(): Promise<void> {
   const valu: ValuApp = await createValuApp();
+  const hostVersion: string | null = valu.hostVersion;
+  void hostVersion;
 
   // `ValuApp` is the typed tree, not `any` (the services import resolves).
   // @ts-expect-error not a member of the app

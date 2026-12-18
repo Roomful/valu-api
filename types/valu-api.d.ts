@@ -226,7 +226,16 @@ declare module '@arkeytyp/valu-api' {
              * `consent_required` (403); `not_available` (501); `busy` (429); `timeout` (408).
              */
             message?: string;
+            /** Free text. From a site older than this package, a sentence saying the gap may be why (see `hostVersion`). */
             description?: string;
+            /**
+             * On a service function's refusal from a site older than this package
+             * (`unknown_function`, `not_available`, or its own param check): the site's valu-api
+             * version and this package's. `code` and `message` are the site's, unchanged. Never on
+             * an intent, an app-state or a local function, which any site refuses so by design.
+             */
+            hostVersion?: string;
+            clientVersion?: string;
             /**
              * The scope a refusal is about. Present on a `403` `consent_required`
              * answer of the host (dedicated mode): the scope the user has not given
@@ -305,6 +314,8 @@ declare module '@arkeytyp/valu-api' {
          * and `HostTransport` can; `PostMessageTransport` cannot, and
          * `ServiceClient` refuses a transport that does not. */
         get servesServiceFunctions(): boolean;
+        /** The valu-api version of the site that answers this transport, as its `api:ready` named it; `null` when unknown. */
+        get hostVersion(): string | null;
         get name(): string;
         open(): Promise<void>;
         request(name: string, message: object, requestId?: number): Promise<any>;
@@ -1048,6 +1059,8 @@ declare module '@arkeytyp/valu-api' {
         };
         /** The network the host runs in (embedded: Valu Social's), or `null`. A shared object: do not mutate it. */
         readonly network: ValuNetwork | null;
+        /** The valu-api version of the site that answers this app (embedded: Valu Social's; dedicated: the host page's); `null` before `api:ready` or from a site that names none. */
+        readonly hostVersion: string | null;
         readonly connection: ValuConnection;
         /** The same functions, returning the payload and throwing `ValuServiceError`. */
         readonly data: ValuServicesData;
@@ -1133,6 +1146,8 @@ declare module '@arkeytyp/valu-api' {
         calls: boolean;
         /** Valu Social answers typed intents over `api:call` (`intent: {target, id}`); absent from an older one. */
         intents?: true;
+        /** Valu Social's valu-api version; absent from an older one. */
+        version?: string;
         user: ValuUser | null;
         network: ValuNetwork | null;
     }

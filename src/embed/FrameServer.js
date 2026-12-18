@@ -94,6 +94,7 @@ import {
 import {
   EMBEDDED_PROTOCOL_VERSION, HOST_ERRORS, MSG, assertNoHostLeak, blockedOutbound, identityOf,
 } from '../host/protocol.js';
+import { VERSION } from '../version.js';
 
 /** The default log: warnings and errors to the console. Valu Social passes its own. */
 const consoleLog = (level, message) => {
@@ -294,6 +295,8 @@ export function createFrameServer({
       return {
         protocol: EMBEDDED_PROTOCOL_VERSION,
         calls: hasServices,
+        // Valu Social's valu-api: an app newer than it can tell why a call is refused (src/hostVersion.js).
+        version: VERSION,
         ...(runIntent ? { intents: true } : {}),
         user: identityOf(user),
         network: identityOf(network),

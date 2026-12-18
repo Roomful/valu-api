@@ -1614,3 +1614,38 @@ test('valu.route at the app\'s own address is skipped with one warning; valu.onR
   assert.equal(warn.mock.callCount(), 1);
   assert.equal(typeof h.valu.onRoute(() => {}), 'function');
 });
+
+test('valu.hostVersion in dedicated mode is the host page\'s valu-api version, and its refusal says why', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const h = await setup(t, { ready: { ...READY, host: { ...READY.host, version: '1.0.0' } } });
+  assert.equal(h.valu.hostVersion, '1.0.0');
+  h.host.call = () => ({ error: { status: true, code: 501, message: 'not_available' } });
+  const ack = await h.valu.Users.current();
+  assert.equal(ack.error.message, 'not_available');
+  assert.equal(ack.error.hostVersion, '1.0.0');
+  assert.equal(warn.mock.callCount(), 1);
+});
+
+test('valu.hostVersion is null for a host page that names none', async (t) => {
+  const h = await setup(t);
+  assert.equal(h.valu.hostVersion, null);
+});
+
+test('refusals the current version gives by design are not blamed on an older host page', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const h = await setup(t, { ready: { ...READY, host: { ...READY.host, version: '1.0.0' } } });
+  h.host.call = () => ({ error: { status: true, code: 501, message: 'not_available' } });
+  h.host.intent = () => ({ success: false, code: 'not_available', error: 'runs only inside Valu Social' });
+
+  // An application intent HostTransport refuses itself; an app-state function the host never serves;
+  // a service intent the host serves only inside Valu Social; an app's intent by id.
+  const answers = [
+    await h.valu.Chats.sendMessage({ text: 'hi' }),
+    await h.valu.Developer.listApplications(),
+    await h.valu.call('AiGuru.get-applications', {}),
+    await h.valu.Apps.send('textchat', 'open-channel', {}),
+  ];
+  assert.ok(answers.filter((ack) => ack.error).length >= 3, JSON.stringify(answers));
+  for (const ack of answers) assert.equal(ack.error?.hostVersion, undefined, JSON.stringify(ack));
+  assert.equal(warn.mock.callCount(), 0);
+});
