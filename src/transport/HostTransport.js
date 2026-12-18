@@ -45,6 +45,7 @@ import { intentAck, openedIntentAck, popupBlockedAck, skippedIntentAck } from '.
 // Registers the service functions: the `local` ones run on this page.
 import '../services/impl/index.js';
 import { VERSION } from '../version.js';
+import { plainVersion } from '../hostVersion.js';
 
 /** Replies that settle a pending request, by `requestId`. */
 const REPLY_NAMES = new Set([
@@ -104,6 +105,7 @@ function readyOf(message) {
     message,
     applicationId: typeof message.applicationId === 'string' ? message.applicationId : null,
     connection: CONNECTION_STATES.has(host.connection) ? host.connection : implied,
+    hostVersion: plainVersion(host.version),
     host: {
       signedIn: host.signedIn,
       user: host.user ?? null,
@@ -168,6 +170,8 @@ export class HostTransport extends Transport {
   #pending = new Map();
   #hostState = null;
   #applicationId = null;
+  /** The host page's valu-api version, from `api:ready`; null before it or when it names none. */
+  #hostVersion = null;
   #connectionState = CONNECTION_STATE.CONNECTING;
   #pingTimer = null;
   #pongTimer = null;
@@ -257,6 +261,9 @@ export class HostTransport extends Transport {
 
   /** The app's address, from `api:ready`. */
   get applicationId() { return this.#applicationId; }
+
+  /** The host page's valu-api version, from `api:ready` (`host.version`), or null. */
+  get hostVersion() { return this.#hostVersion; }
 
   /**
    * What the host last said of the user and itself: `{signedIn, user, network,
@@ -515,6 +522,7 @@ export class HostTransport extends Transport {
 
   #adopt(ready) {
     this.#hostState = ready.host;
+    this.#hostVersion = ready.hostVersion;
     this.#applicationId = ready.applicationId;
     this.#connectionState = ready.connection;
   }

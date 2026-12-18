@@ -15,12 +15,16 @@ import { forDescriptor, runWithPolicy } from '../CallPolicy.js';
 import { ERROR_CODES, errorAck } from '../Errors.js';
 import { unwrapAck } from '../socket/ValuSocket.js';
 import { Transport } from '../transport/Transport.js';
+import { explainRefusal } from '../hostVersion.js';
+import { VERSION } from '../version.js';
 
 export class ServiceClient {
   #transport;
   #cache;
   #auth;
   #hooks;
+  /** Functions whose refusal from an older site the console was already told of. */
+  #warned = new Set();
   #subscribers = new Map();
   #transportSubscriptions = [];
 
@@ -29,7 +33,7 @@ export class ServiceClient {
    * @param {import('../transport/Transport.js').Transport} options.transport
    * @param {ServiceCache|null} [options.cache] Pass null to disable caching.
    * @param {import('../auth/AuthProvider.js').AuthProvider} [options.auth]
-   * @param {{sleep?: Function, random?: Function}} [options.hooks] Retry timing,
+   * @param {{sleep?: Function, random?: Function, warn?: (text: string) => void}} [options.hooks] Retry timing,
    *   injected by the conformance suite.
    */
   constructor({ transport, cache, auth, hooks = {} } = {}) {
@@ -125,7 +129,14 @@ export class ServiceClient {
     );
 
     this.#writeCache(descriptor, params, ack);
-    return ack;
+    // A refusal from a site older than this package says why (src/hostVersion.js).
+    const explained = explainRefusal(ack, descriptor, this.#transport.hostVersion ?? null, VERSION);
+    if (!explained) return ack;
+    if (!this.#warned.has(descriptor.key)) {
+      this.#warned.add(descriptor.key);
+      (this.#hooks.warn ?? console.warn)(explained.error.description);
+    }
+    return explained;
   }
 
   /**

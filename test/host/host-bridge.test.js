@@ -18,6 +18,7 @@ import { AppResolver } from '../../src/host/AppResolver.js';
 import { HostAuth } from '../../src/host/HostAuth.js';
 import { SessionStore } from '../../src/host/SessionStore.js';
 import { MSG, HOST_ERRORS, PROTOCOL_VERSION } from '../../src/host/protocol.js';
+import { VERSION } from '../../src/version.js';
 import { FakeWindowPair, FakeStorage, fakeResolveFetch, fakeAuthFetch } from '../helpers/hostFakes.js';
 import {
   APP_ORIGIN, HOST_ORIGIN, OTHER_ORIGIN, LOCAL_ORIGIN, APP, INFO, SESSION,
@@ -49,7 +50,7 @@ test('hello from the parent binds the origin and answers api:ready with the app 
     applicationId: 'ws_1/demo',
     action: 'start',
     params: {},
-    host: { protocol: 1, mode: 'dedicated', signedIn: false, user: null, network: null, connection: 'signed_out' },
+    host: { protocol: 1, version: VERSION, mode: 'dedicated', signedIn: false, user: null, network: null, connection: 'signed_out' },
   });
   assert.deepEqual(bridge.state, {
     bound: { origin: APP_ORIGIN, app: APP }, signedIn: false, user: null, network: null, connection: 'signed_out', lastError: null,
@@ -469,6 +470,7 @@ test('a restored session connects the master and api:ready says signedIn with th
   assert.equal(posts().length, 1);
   assert.deepEqual(posts()[0].data.message.host, {
     protocol: 1,
+    version: VERSION,
     mode: 'dedicated',
     signedIn: true,
     user: { id: 'u1', name: 'Ada Lovelace' },
@@ -525,7 +527,7 @@ test('a stored session whose master cannot be reached stays signed in, is told u
   assert.equal(maker.connections[0].closed, 0, 'the connection is kept, to be tried again');
   assert.equal(posts()[0].data.name, MSG.READY);
   assert.deepEqual(posts()[0].data.message.host, {
-    protocol: 1, mode: 'dedicated', signedIn: true, user: STORED_USER, network: null, connection: 'reconnecting',
+    protocol: 1, version: VERSION, mode: 'dedicated', signedIn: true, user: STORED_USER, network: null, connection: 'reconnecting',
   }, 'signed in, as storage knows the user');
   assert.deepEqual(pushed(posts()), [
     ['auth', { signedIn: true, user: STORED_USER, network: null, reason: 'unavailable' }],
@@ -558,7 +560,7 @@ test('api:ready waits at most readyWaitMs (5 s) for a slow master, then says con
   await settle();
   assert.equal(posts().length, 1);
   assert.deepEqual(posts()[0].data.message.host, {
-    protocol: 1, mode: 'dedicated', signedIn: true, user: STORED_USER, network: { id: 'net-1', name: null }, connection: 'connecting',
+    protocol: 1, version: VERSION, mode: 'dedicated', signedIn: true, user: STORED_USER, network: { id: 'net-1', name: null }, connection: 'connecting',
   });
 
   opening.resolve('ok');
@@ -1393,4 +1395,11 @@ test('a hello with no protocol, or one that is not a number, is served as protoc
   noField.send({ name: MSG.HELLO, message: {} });
   await settle();
   assert.equal(noField.last().data.name, MSG.READY, 'a hello with an empty message is a hello');
+});
+
+test('api:ready names the host\'s valu-api version, so an app can tell a site older than itself', async () => {
+  const { hello, posts } = setup();
+  hello();
+  await settle();
+  assert.equal(posts().at(-1).data.message.host.version, VERSION);
 });

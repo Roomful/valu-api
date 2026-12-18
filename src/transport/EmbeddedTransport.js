@@ -54,6 +54,7 @@ import { unsafeToRepeat } from './HostTransport.js';
 import { nextId } from '../Utils.js';
 import { ERROR_CODES, errorAck } from '../Errors.js';
 import { DEFAULT_TIMEOUT_MS } from '../CallPolicy.js';
+import { plainVersion } from '../hostVersion.js';
 import { EMBEDDED_PROTOCOL_VERSION, HOST_ERRORS, MSG, identityOf } from '../host/protocol.js';
 import { DEFAULT_SIGN_IN_ORIGINS } from '../host/origins.js';
 import { intentAck } from '../services/intents.js';
@@ -66,7 +67,7 @@ export const EMBEDDED_READY_TIMEOUT_MS = 10_000;
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /** What a parent that says nothing of valu-api (or is not trusted to) leaves: no calls, no intents, no user. */
-const NOTHING = Object.freeze({ calls: false, intents: false, user: null, network: null });
+const NOTHING = Object.freeze({ calls: false, intents: false, user: null, network: null, version: null });
 
 /**
  * What `api:ready` says of valu-api: whether `api:call` answers functions
@@ -83,6 +84,7 @@ function valuApiOf(message) {
     intents: info.intents === true && spoken,
     user: identityOf(info.user),
     network: identityOf(info.network),
+    version: plainVersion(info.version),
   };
 }
 
@@ -181,6 +183,9 @@ export class EmbeddedTransport extends Transport {
 
   /** Valu Social's network, `{id, name}`, or `null`. */
   get network() { return this.#info.network; }
+
+  /** Valu Social's valu-api version (`valuApi.version`), from a trusted parent only; otherwise null. */
+  get hostVersion() { return this.#info.version; }
 
   get applicationId() { return this.#bridge.applicationId; }
 

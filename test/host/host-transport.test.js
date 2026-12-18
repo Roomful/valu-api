@@ -1297,3 +1297,20 @@ test('an embedded-only intent is skipped, with one warning per page, and never p
   assert.deepEqual(warnings, [['warn', "Application.expand-application works only inside Valu Social; nothing to do at the app's own address."]]);
   assert.equal(h.sent(MSG.SERVICE_INTENT).length, 0);
 });
+
+test('hostVersion is the valu-api version the host page names in api:ready', async (t) => {
+  const h = setup(t, { answers: { ready: { ...READY, host: { ...READY.host, version: '2.10.0' } } } });
+  assert.equal(h.transport.hostVersion, null, 'nothing is known before api:ready');
+  await h.transport.open();
+  assert.equal(h.transport.hostVersion, '2.10.0');
+  assert.equal('version' in h.transport.hostState, false, 'hostState keeps its shape');
+});
+
+test('hostVersion is null for a host page that names none, or a version that is not plain', async (t) => {
+  for (const version of [undefined, 'test', 'v2.10.0', 2]) {
+    const h = setup(t, { answers: { ready: { ...READY, host: { ...READY.host, version } } } });
+    await h.transport.open();
+    assert.equal(h.transport.hostVersion, null, String(version));
+    await h.transport.close();
+  }
+});

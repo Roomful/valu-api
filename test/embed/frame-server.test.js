@@ -16,6 +16,7 @@ import { ServiceClient } from '../../src/services/ServiceClient.js';
 import * as Permissions from '../../src/host/Permissions.js';
 import { CALL_REPLIES, answerCall } from '../../src/host/HostDispatch.js';
 import { EMBEDDED_PROTOCOL_VERSION } from '../../src/host/protocol.js';
+import { VERSION } from '../../src/version.js';
 import { findDescriptor } from '../../src/services/descriptors.js';
 import { validationAck } from '../../src/services/validate.js';
 import { FakeAppState, FakeWebSocketService, Responder } from '../helpers/fakes.js';
@@ -107,8 +108,14 @@ test('readyInfo is the api:ready key: protocol 1, calls, and the user and networ
   const { readyInfo } = createFrameServer({ services: recordingServices() });
   assert.deepEqual(
     readyInfo({ user: { id: 'u1', name: 'Ada Lovelace', email: 'ada@example.test' }, network: { id: 'n1', name: 'Roomful', token: 'x' } }),
-    { protocol: 1, calls: true, user: { id: 'u1', name: 'Ada Lovelace' }, network: { id: 'n1', name: 'Roomful' } },
+    { protocol: 1, calls: true, version: VERSION, user: { id: 'u1', name: 'Ada Lovelace' }, network: { id: 'n1', name: 'Roomful' } },
   );
+});
+
+test('readyInfo names this valu-api version, with services and without', () => {
+  assert.equal(createFrameServer({ services: recordingServices() }).readyInfo().version, VERSION);
+  assert.equal(createFrameServer({ intents: async () => ({}) }).readyInfo().version, VERSION);
+  assert.match(VERSION, /^\d+\.\d+\.\d+/);
 });
 
 test('readyInfo says the embedded protocol\'s own version, not the host\'s', () => {
@@ -120,10 +127,10 @@ test('readyInfo says the embedded protocol\'s own version, not the host\'s', () 
 test('readyInfo: a missing name is null, and a user or network without an id is null', () => {
   const { readyInfo } = createFrameServer({ services: recordingServices() });
   assert.deepEqual(readyInfo({ user: { id: 'u1' }, network: { id: 'n1', name: '' } }), {
-    protocol: 1, calls: true, user: { id: 'u1', name: null }, network: { id: 'n1', name: null },
+    protocol: 1, calls: true, version: VERSION, user: { id: 'u1', name: null }, network: { id: 'n1', name: null },
   });
   for (const identity of [undefined, null, {}, { user: null, network: null }, { user: { id: '' }, network: { id: 5 } }, { user: 'u1', network: ['n1'] }]) {
-    assert.deepEqual(readyInfo(identity), { protocol: 1, calls: true, user: null, network: null }, JSON.stringify(identity));
+    assert.deepEqual(readyInfo(identity), { protocol: 1, calls: true, version: VERSION, user: null, network: null }, JSON.stringify(identity));
   }
   const first = readyInfo({ user: { id: 'u1' } });
   assert.notEqual(readyInfo({ user: { id: 'u1' } }), first, 'a new object each time');
