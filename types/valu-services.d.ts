@@ -1095,12 +1095,12 @@ export interface ResourcesGenerateBestViewUrlParams {
 }
 
 /**
- * Resources.generate-direct-public-url — The API URL that serves the raw bytes.
+ * Resources.generate-direct-public-url — The API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it.
  */
 export type ResourcesGenerateDirectPublicUrlResult = {url: string};
 
 /**
- * Resources.generate-direct-public-url — Generates a direct public API URL for downloading a resource.
+ * Resources.generate-direct-public-url — Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
  */
 export interface ResourcesGenerateDirectPublicUrlParams {
   /**
@@ -1118,6 +1118,21 @@ export type ResourcesGeneratePublicUrlResult = {url: string};
  * Resources.generate-public-url — Generates a public preview URL for a resource.
  */
 export interface ResourcesGeneratePublicUrlParams {
+  /**
+   * The unique identifier of the resource.
+   */
+  resourceId: string;
+}
+
+/**
+ * Resources.get-resource-url — The file's own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it.
+ */
+export type ResourcesGetResourceUrlResult = {url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
+
+/**
+ * Resources.get-resource-url — Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+ */
+export interface ResourcesGetResourceUrlParams {
   /**
    * The unique identifier of the resource.
    */
@@ -5225,7 +5240,7 @@ export interface ValuServices {
      */
     generateBestViewUrl(params: ResourcesGenerateBestViewUrlParams): Promise<ValuAck<ResourcesGenerateBestViewUrlResult>>;
     /**
-     * Generates a direct public API URL for downloading a resource.
+     * Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
      * @channel local
      * @scope resources:read
      */
@@ -5236,6 +5251,12 @@ export interface ValuServices {
      * @scope resources:read
      */
     generatePublicUrl(params: ResourcesGeneratePublicUrlParams): Promise<ValuAck<ResourcesGeneratePublicUrlResult>>;
+    /**
+     * Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+     * @channel roomful
+     * @scope resources:read
+     */
+    getResourceUrl(params: ResourcesGetResourceUrlParams): Promise<ValuAck<ResourcesGetResourceUrlResult>>;
     /**
      * Returns a thumbnail URL for a resource at the specified size.
      * @channel roomful

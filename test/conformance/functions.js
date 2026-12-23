@@ -673,6 +673,36 @@ export const CASES = [
     },
   },
   {
+    key: 'Resources.get-resource-url',
+    name: 'asks the server, and answers its URL with the decryption metadata',
+    params: { resourceId: ' res-1 ' },
+    rpc: { 'resource:getResourceUrl': ok({ url: 'https://storage.valu.test/res-1?Signature=s', encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res-1' });
+      assert.deepEqual(ack.data, { url: 'https://storage.valu.test/res-1?Signature=s', encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' });
+    },
+  },
+  {
+    key: 'Resources.get-resource-url',
+    name: 'a file in a room the user may not see fails the call with the server\'s 803',
+    params: { resourceId: 'private-1' },
+    rpc: { 'resource:getResourceUrl': { error: { status: true, code: 803, message: 'Room is private' } } },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.ROOM_IS_PRIVATE);
+      assert.equal(ack.error.message, 'Room is private');
+    },
+  },
+  {
+    key: 'Resources.get-resource-url',
+    name: 'no resourceId is refused before the socket',
+    params: { resourceId: '  ' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
     key: 'Resources.list-bot-avatars',
     params: { limit: 5 },
     rpc: { 'resource:searchBelonging': ok({ resources: [{ id: 'av-1', title: 'Robot', tags: ['friendly'] }] }) },

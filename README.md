@@ -359,7 +359,7 @@ For `createValuApp` in both modes (sign-in, consent, Commerce), see [examples/de
 
 ## The service SDK
 
-Alongside the application bridge, the package carries **68 service functions** —
+Alongside the application bridge, the package carries **69 service functions** —
 users, rooms, communities, chat, resources, events — as functions you call.
 Every one of them runs over the **Roomful platform socket**, the one connection
 this package holds, so the same 65 work from a Valu Social build, from a Node
@@ -391,7 +391,7 @@ A name resolves by any form the platform already writes — `Users.get`,
 
 ### Getting the socket
 
-Two ways, and the same 68 functions after either
+Two ways, and the same 69 functions after either
 ([docs/connecting.md](docs/connecting.md)):
 
 ```javascript

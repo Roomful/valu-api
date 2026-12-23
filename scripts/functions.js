@@ -7,9 +7,10 @@
 // is WHICH connection answers, and this package now has exactly one:
 //
 //   roomful     `ValuSocket.emit(ns, payload)` — the Roomful platform socket.
-//               58 functions: Users, Rooms, Community, Events, Groups,
+//               59 functions: Users, Rooms, Community, Events, Groups,
 //               Networks, TextChat, Cbac, Profile, CMS, ApplicationStorage,
-//               Resources.get-thumbnail-url, Resources.list-bot-avatars,
+//               Resources.get-resource-url, Resources.get-thumbnail-url,
+//               Resources.list-bot-avatars,
 //               VerusWallet.transfer.
 //   app-state   served from state only the process running the application
 //               holds — no RPC exists. 3 functions: the two Developer Portal
@@ -158,7 +159,8 @@ export const RETURNS = {
   'Resources.get-thumbnail-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The downscaled image\'s URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet.' },
   'Resources.generate-public-url': { type: '{url: string}', description: 'The web-app preview page URL.' },
   'Resources.generate-best-view-url': { type: '{url: string}', description: 'The web-app "best view" URL.' },
-  'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes.' },
+  'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it.' },
+  'Resources.get-resource-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The file\'s own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it.' },
   'Resources.create-share-link': { type: '{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}', description: 'A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.' },
   'Resources.list-bot-avatars': { type: '{avatars: object[]}', description: 'Network-allowed bot avatars ({id, name, tags}).' },
 

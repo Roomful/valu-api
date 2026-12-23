@@ -110,7 +110,7 @@ export const API_POINTER_MODULES = [
       { fn: 'invalidateResource', arg: 'resourceId', does: "Drop the app's cached copy.", sdk: null, via: null },
       { fn: 'getResourcePath', arg: '{resourceId}', does: 'The storage path of a resource.', sdk: null, via: null },
       { fn: 'getThumbnailUrl', arg: '{resourceId, thumbnailSize?}', does: 'A thumbnail URL, with the decryption metadata an encrypted resource needs.', sdk: 'Resources.get-thumbnail-url', via: 'same', note: 'Same RPC (`resource:getThumbnailUrl`), decryption metadata included. A file with no thumbnail fails with 14001.' },
-      { fn: 'getResourceUrl', arg: '{resourceId}', does: 'The public URL of a resource.', sdk: 'Resources.generate-public-url', via: 'close', note: "The declared function builds the URL from `config.webBase`; this one goes through the app's own resource service." },
+      { fn: 'getResourceUrl', arg: '{resourceId}', does: "The file's own URL, for the signed-in user.", sdk: 'Resources.get-resource-url', via: 'same', note: 'Same RPC (`resource:getResourceUrl`), decryption metadata included. A file the user may not open fails with 803, 704 or 801.' },
       { fn: 'listBotAvatars', arg: '{limit?}', does: "The network's allowed bot avatars.", sdk: 'Resources.list-bot-avatars', via: 'same' },
     ],
   },

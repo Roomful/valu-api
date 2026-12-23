@@ -15,19 +15,19 @@ import { ServiceRegistry } from '../src/services/registry.js';
 
 test('the catalogue matches the parity target', () => {
   assert.deepEqual(catalogSummary(), {
-    total: 68,       // everything in the catalogue — all of it runnable here
-    roomful: 58,     // the Roomful platform socket, and the only one
+    total: 69,       // everything in the catalogue — all of it runnable here
+    roomful: 59,     // the Roomful platform socket, and the only one
     'app-state': 3,  // no RPC exists; the runtime supplies the state
     local: 7,        // answered by the SDK itself
-    socket: 58,      // there is one socket; this is it
+    socket: 59,      // there is one socket; this is it
     implemented: 32, // already server tools, exact name match
-    // WHO declared them. 67 is a fact about valusocial-web and must not move
+    // WHO declared them. 68 is a fact about valusocial-web and must not move
     // when this package adds a function; 1 is scripts/extensions.js.
-    declared: 67,
+    declared: 68,
     sdkDeclared: 1,
-    serviceFunctions: 68,
+    serviceFunctions: 69,
     applicationOnly: 83,
-    remaining: 36,
+    remaining: 37,
     serverOnly: 7,
   });
 });
@@ -37,7 +37,7 @@ test('every descriptor in the catalogue is a function this package can run', () 
   // runs this itself, given the connection its channel names. There is no
   // second kind of entry any more.
   assert.equal(SERVICE_FUNCTIONS.length, SERVICE_DESCRIPTORS.length);
-  assert.equal(SERVICE_FUNCTIONS.length, 68);
+  assert.equal(SERVICE_FUNCTIONS.length, 69);
   assert.equal(isServiceFunction('Users.current'), true);
   assert.equal(isServiceFunction('Users.teleport'), false);
 });
@@ -116,7 +116,7 @@ test('every manifest intent is either a function here or explicitly excluded', a
       assert.ok(findDescriptor(key) || excluded.has(key), `${key} is neither implemented nor excluded`);
     }
   }
-  assert.equal(declared, 150, "the app's manifest declares 150 intents");
+  assert.equal(declared, 151, "the app's manifest declares 151 intents");
 });
 
 test('an SDK-declared function is a service function with its provenance on it', () => {
@@ -129,7 +129,7 @@ test('an SDK-declared function is a service function with its provenance on it',
     assert.ok(d.description.length > 0, d.key);
   }
   // And the manifest's own count is untouched by it.
-  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 67);
+  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 68);
 });
 
 test('every service in the catalogue has at least one function', () => {
@@ -264,11 +264,11 @@ test('every declared function is implemented', async () => {
   const { serviceRegistry } = await import('../src/services/impl/index.js');
   const implemented = new Set(serviceRegistry.implemented());
 
-  assert.equal(SERVICE_DESCRIPTORS.length, 68, '58 socket + 3 app-state + 7 local');
+  assert.equal(SERVICE_DESCRIPTORS.length, 69, '59 socket + 3 app-state + 7 local');
 
   const missing = SERVICE_DESCRIPTORS.map((d) => d.key).filter((key) => !implemented.has(key));
   assert.deepEqual(missing, [], 'a declared function with no handler answers 501');
-  assert.equal(implemented.size, 68);
+  assert.equal(implemented.size, 69);
 });
 
 test('the channel says WHAT answers, and every function has one', () => {
@@ -277,8 +277,8 @@ test('the channel says WHAT answers, and every function has one', () => {
     assert.ok(d.channel in counts, `${d.key} has channel "${d.channel}"`);
     counts[d.channel]++;
   }
-  assert.deepEqual(counts, { roomful: 58, 'app-state': 3, local: 7 });
-  assert.equal(counts.roomful, 58, 'the socket functions');
+  assert.deepEqual(counts, { roomful: 59, 'app-state': 3, local: 7 });
+  assert.equal(counts.roomful, 59, 'the socket functions');
   assert.equal(findDescriptor('Users.get').channel, 'roomful');
 });
 
@@ -344,4 +344,10 @@ test('a param this package adds carries its provenance', async () => {
   // cannot express "the next three weeks", which is what a server agent is
   // asked for.
   assert.deepEqual(findDescriptor('Events.list-events').sdkParams, ['endDate']);
+});
+
+test('a file\'s own URL is asked for on every call: a cached one would outlive the user\'s access', () => {
+  const d = findDescriptor('Resources.get-resource-url');
+  assert.equal(d.channel, 'roomful');
+  assert.equal(d.cache.mode, 'none');
 });

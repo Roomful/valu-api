@@ -1,5 +1,5 @@
 // ===========================================================================
-// Resources — 6 functions: 3 `local`, 3 `roomful`.
+// Resources — 7 functions: 3 `local`, 4 `roomful`.
 //
 // The three URL builders take no network at all: a resource's public links are
 // an origin plus its id, which is why the plan classes them local and why the
@@ -68,6 +68,15 @@ export function register(registry) {
       if (!resourceId) return invalid('resourceId is required');
       const thumbnailSize = Math.trunc(Number(params.thumbnailSize) || 256);
       return rpc(ctx, 'resource:getThumbnailUrl', { resourceId, thumbnailSize });
+    })
+
+    // The file itself, for the signed-in user. The gate's address above opens
+    // only a public file; this asks the server, which checks access and signs a
+    // URL. Its refusal (803, 704, 801) fails the call.
+    .define('Resources.get-resource-url', (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      return rpc(ctx, 'resource:getResourceUrl', { resourceId });
     })
 
     // A share link: a URL that opens the resource for anyone, signed in or

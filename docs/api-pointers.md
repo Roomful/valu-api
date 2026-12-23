@@ -51,8 +51,8 @@ moment the app adds, renames or drops one.
 |---|---|
 | modules | 11 |
 | functions | 69 |
-| … a declared SDK function does the same work | 19 |
-| … a declared function is close but not equivalent | 6 |
+| … a declared SDK function does the same work | 20 |
+| … a declared function is close but not equivalent | 5 |
 | … **no declared intent: the pointer is the only way** | 44 |
 
 So two thirds of this surface is not reachable through the service SDK at all,
@@ -172,11 +172,11 @@ Resources: the record, its URLs, its thumbnails.
 | `invalidateResource` | `resourceId` | Drop the app's cached copy. | — none |
 | `getResourcePath` | `{resourceId}` | The storage path of a resource. | — none |
 | `getThumbnailUrl` | `{resourceId, thumbnailSize?}` | A thumbnail URL, with the decryption metadata an encrypted resource needs. | ✅ same `Resources.get-thumbnail-url` |
-| `getResourceUrl` | `{resourceId}` | The public URL of a resource. | ⚠️ close `Resources.generate-public-url` |
+| `getResourceUrl` | `{resourceId}` | The file's own URL, for the signed-in user. | ✅ same `Resources.get-resource-url` |
 | `listBotAvatars` | `{limit?}` | The network's allowed bot avatars. | ✅ same `Resources.list-bot-avatars` |
 
 - `getThumbnailUrl` — Same RPC (`resource:getThumbnailUrl`), decryption metadata included. A file with no thumbnail fails with 14001.
-- `getResourceUrl` — The declared function builds the URL from `config.webBase`; this one goes through the app's own resource service.
+- `getResourceUrl` — Same RPC (`resource:getResourceUrl`), decryption metadata included. A file the user may not open fails with 803, 704 or 801.
 
 ### network
 

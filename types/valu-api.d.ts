@@ -269,8 +269,12 @@ declare module '@arkeytyp/valu-api' {
         TIMEOUT: 408;
         UNSUPPORTED: 501;
         DISCONNECTED: 503;
+        /** The platform's own code: the user may not see this. */
+        NO_PERMISSIONS: 704;
         /** The platform's own code: the resource does not exist, or the caller may not see it. */
         RESOURCE_NOT_FOUND: 801;
+        /** The platform's own code: the resource is in a room the user may not see. */
+        ROOM_IS_PRIVATE: 803;
         /** The platform's own code: the file has no thumbnail (`Resources.get-thumbnail-url`). Show a file-type icon instead. */
         THUMBNAIL_NOT_FOUND: 14001;
     };

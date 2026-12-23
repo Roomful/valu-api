@@ -18,9 +18,14 @@ export const ERROR_CODES = {
   UNSUPPORTED: 501,
   /** No usable connection — never opened, or lost and not recovered. */
   DISCONNECTED: 503,
+  /** The platform's own code, passed through: the user may not see this. */
+  NO_PERMISSIONS: 704,
   /** The platform's own code, passed through: the resource does not exist, or
    * the caller may not see it. */
   RESOURCE_NOT_FOUND: 801,
+  /** The platform's own code, passed through: the resource is in a room the
+   * user may not see. */
+  ROOM_IS_PRIVATE: 803,
   /** The platform's own code, passed through by `Resources.get-thumbnail-url`:
    * the file has no thumbnail. The server makes none for some types (.doc,
    * video). Show a file-type icon instead. */

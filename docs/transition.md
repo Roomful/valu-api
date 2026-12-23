@@ -146,7 +146,7 @@ decision. `SDK_TOOLS` is the one list to edit.
 | Groups | `discover-groups`, `join-group` |
 | Http | `get`, `ping`, `post` |
 | Profile | `get-user-badges`, `get-user-credentials` |
-| Resources | `get-thumbnail-url`, `list-bot-avatars` |
+| Resources | `get-resource-url`, `get-thumbnail-url`, `list-bot-avatars` |
 | Rooms | `create-room-from-template`, `get-room`, `get-room-prop-groups`, `list-room-templates`, `paste-resources-into-prop`, `paste-resources-into-prop-group`, `rename-prop-group` |
 | TextChat | `get-channel-history`, `send-message` |
 | Users | `list-connection-requests` (declared by this package) |

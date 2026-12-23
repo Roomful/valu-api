@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **68** of them, on **38** services, and the same
-68 are available from a Valu Social build, from a Node script, from a
+are **69** of them, on **38** services, and the same
+69 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -272,11 +272,14 @@ Low-level resource service for generating URLs (thumbnails, public links, direct
   Generates an optimized view URL for a resource.
   <sub>answered by the SDK</sub>
 - `valu.Resources.generateDirectPublicUrl({ resourceId })` → `{url: string}`
-  Generates a direct public API URL for downloading a resource.
+  Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
   <sub>answered by the SDK</sub>
 - `valu.Resources.generatePublicUrl({ resourceId })` → `{url: string}`
   Generates a public preview URL for a resource.
   <sub>answered by the SDK</sub>
+- `valu.Resources.getResourceUrl({ resourceId })` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
+  Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+  <sub>Roomful socket</sub>
 - `valu.Resources.getThumbnailUrl({ resourceId, thumbnailSize? })` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
   Returns a thumbnail URL for a resource at the specified size.
   <sub>Roomful socket</sub>

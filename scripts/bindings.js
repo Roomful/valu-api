@@ -274,6 +274,8 @@ export const CACHE_OVERRIDES = {
   // Keyed by resourceId alone, a 256 answer would come back for a 512 call; and a
   // thumbnail that is not made yet (14001) must not stay missing for 30 seconds.
   'Resources.get-thumbnail-url': { mode: 'none' },
+  // The check is the point of the call: a cached URL would outlive the user's access.
+  'Resources.get-resource-url': { mode: 'none' },
 };
 
 /** Param names that identify the entity a read is keyed by, in priority order. */

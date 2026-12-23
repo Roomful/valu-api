@@ -1915,7 +1915,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Generates a direct public API URL for downloading a resource.",
+    "description": "Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.",
     "availability": [
       "ai",
       "developer"
@@ -1931,7 +1931,7 @@ export const SERVICE_DESCRIPTORS = [
     "channel": "local",
     "returns": {
       "type": "{url: string}",
-      "description": "The API URL that serves the raw bytes."
+      "description": "The API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it."
     },
     "params": {
       "required": [
@@ -1988,6 +1988,47 @@ export const SERVICE_DESCRIPTORS = [
     "sdkParams": [],
     "declaredBy": "manifest",
     "implementedBy": "service__Resources__generate_public_url"
+  },
+  {
+    "key": "Resources.get-resource-url",
+    "service": "Resources",
+    "action": "get-resource-url",
+    "fn": "get_resource_url",
+    "method": "getResourceUrl",
+    "toolName": "service__Resources__get_resource_url",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}",
+      "description": "The file's own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource."
+        }
+      ],
+      "optional": []
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
   },
   {
     "key": "Resources.get-thumbnail-url",

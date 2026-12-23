@@ -8,10 +8,10 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **68** |
-| — of them declared by the application's manifest | 67 |
+| functions in the catalogue | **69** |
+| — of them declared by the application's manifest | 68 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **68** |
+| implemented in this package | **69** |
 | declared intents excluded (only the application can serve them) | **83** |
 | server tools with no declared intent | **7** |
 
@@ -23,7 +23,7 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 58 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 59 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
 | `local` | 7 | computed by the SDK |
 
@@ -67,6 +67,7 @@ and the one a caller has to satisfy before the call can work.
 | Resources | `generate-best-view-url` | `local` | read | `none` | `service__Resources__generate_best_view_url` | implemented |
 | Resources | `generate-direct-public-url` | `local` | read | `none` | `service__Resources__generate_direct_public_url` | implemented |
 | Resources | `generate-public-url` | `local` | read | `none` | `service__Resources__generate_public_url` | implemented |
+| Resources | `get-resource-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `get-thumbnail-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `list-bot-avatars` | `roomful` | read | `read-through` | — | implemented |
 | Rooms | `create-room-from-template` | `roomful` | write | `none` | — | implemented |

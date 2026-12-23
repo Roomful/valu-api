@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.15.0 — 2026-12-23
+
+### Added
+
+- **`valu.Resources.getResourceUrl({ resourceId })`: the file itself, for the
+  signed-in user.** The way to open or download a file that may be private.
+  It calls `resource:getResourceUrl`, so the server checks access on every call
+  (the answer is not cached) and signs a URL. When the user may not open the
+  file the call fails with the platform's own code: **803** (its room is
+  private), **704** (no permission) or **801** (no such file). An encrypted file
+  also gets its decryption metadata. Anyone holding the URL can open the file
+  until it expires: ask when the user opens the file, and store the id, never
+  the URL. Scope `resources:read`.
+- `ERROR_CODES.ROOM_IS_PRIVATE` (803) and `ERROR_CODES.NO_PERMISSIONS` (704),
+  the platform's own codes, passed through unchanged.
+
+### Changed
+
+- **`valu.Resources.generateDirectPublicUrl` is described as what it is: the
+  address of a PUBLIC file.** It is built in the page and nothing is asked, so a
+  private file does not open at it. Its behaviour has not changed.
+- The migration table maps the older bridge's `resources.getResourceUrl` to the
+  new function; it named `generatePublicUrl` ("similar, not the same").
+
 ## 2.14.0 — 2026-12-18
 
 ### Added
