@@ -31,7 +31,7 @@ afterEach(async () => {
   await Promise.all(bridges.splice(0).map((bridge) => bridge.stop()));
 });
 
-const SIGN_IN_ORIGINS = ['https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io'];
+const SIGN_IN_ORIGINS = ['https://valu.app', 'https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io'];
 const NETWORK = 'net-1';
 
 /**
@@ -228,7 +228,7 @@ test('createHost defaults: the production hosts, master and the four Valu sign-i
   assert.equal(env.WebSocketImpl.last.url, 'wss://valuguru.texpo.io/?token=ott-1&client=host');
 });
 
-test('createHost defaults: a token from each of the four Valu origins is redeemed, one from any other is not', async () => {
+test('createHost defaults: a token from each of the five Valu origins is redeemed, one from any other is not', async () => {
   for (const origin of SIGN_IN_ORIGINS) {
     const env = page();
     env.hello();

@@ -27,6 +27,7 @@
  * page that reads it does not load the host.
  */
 export const DEFAULT_SIGN_IN_ORIGINS = Object.freeze([
+  'https://valu.app',
   'https://live.valuverse.io',
   'https://valu-social.com',
   'https://chabaduniverse.com',

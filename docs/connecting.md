@@ -275,7 +275,7 @@ to run nested).
 | option | default | |
 |---|---|---|
 | `hostOrigin` | `https://valuguru.texpo.io` | Where the host is served: a bare origin. The iframe's origin, and the only origin it is heard from. |
-| `signInOrigin` | `https://live.valuverse.io` | The Valu brand users sign in through. A Chabad-network app passes `https://chabaduniverse.com`. The host accepts a sign-in only from its four known brand origins. It belongs with `hostOrigin`: see [The two origins](#the-two-origins-belong-together). |
+| `signInOrigin` | `https://live.valuverse.io` | The Valu brand users sign in through. A Chabad-network app passes `https://chabaduniverse.com`. The host accepts a sign-in only from its five known brand origins. A link to a file's page (`Resources.generatePublicUrl`, `generateBestViewUrl`) is built on it too. It belongs with `hostOrigin`: see [The two origins](#the-two-origins-belong-together). |
 | `app` | none | The app's address `<workspace>/<slug>`, sent in `host:hello` (dedicated only). A dev host serves a localhost page under it; a production host ignores it. |
 | `hostOrigins` | none | Embedded only: the origins the embedding application's `api:ready` may come from, an array such as `['https://live.valuverse.io']`, and the only ones trusted with its `valuApi` (the service calls and the user). The sender must be `window.parent` regardless; the origin of the first `api:ready` is then the only one replies go to and messages are taken from. Omitted, any origin binds the bridge, and only the Valu origins the host trusts for sign-in are trusted with `valuApi` ([whom an embedded app trusts](#whom-an-embedded-app-trusts)). A local Valu Social needs it: `['http://localhost:3005']`. Dedicated mode ignores it. |
 | `mode` | from the page | `'dedicated'` or `'embedded'`. |
@@ -593,7 +593,7 @@ root or from `@arkeytyp/valu-api/src/scan/index.js` (no side effects at import).
 The sign-in page hands the one-time token to the host iframe of its **own build**
 (its `host.origin`) and to no other origin, and the host takes a token only from
 the sign-in origins it was built with. So `hostOrigin` and `signInOrigin` are a
-pair: the default host with one of the published brands (`https://live.valuverse.io`,
+pair: the default host with one of the published brands (`https://valu.app`, `https://live.valuverse.io`,
 `https://texpo.io`, `https://valu-social.com`, `https://chabaduniverse.com`), or a
 local host (`http://localhost:3001`) with the local sign-in page
 (`http://localhost:3006`) that host build lists in `HOST_SIGN_IN_ORIGINS`. A
@@ -692,8 +692,8 @@ name any user. So `valuApi`, the calls and the identity together, is taken only
 from a parent whose origin is trusted:
 
 - by default, the Valu origins the host trusts for sign-in (`DEFAULT_SIGN_IN_ORIGINS`):
-  `https://live.valuverse.io`, `https://valu-social.com`, `https://chabaduniverse.com`,
-  `https://texpo.io`;
+  `https://valu.app`, `https://live.valuverse.io`, `https://valu-social.com`,
+  `https://chabaduniverse.com`, `https://texpo.io`;
 - when the app passes `hostOrigins`, that list and nothing else (it also decides
   which parent the bridge binds to at all).
 

@@ -1080,7 +1080,7 @@ export interface ResourcesCreateShareLinkParams {
 }
 
 /**
- * Resources.generate-best-view-url — The web-app "best view" URL.
+ * Resources.generate-best-view-url — The file's "best view" page (the post it belongs to, or its preview), on the same Valu site as `generate-public-url`.
  */
 export type ResourcesGenerateBestViewUrlResult = {url: string};
 
@@ -1110,7 +1110,7 @@ export interface ResourcesGenerateDirectPublicUrlParams {
 }
 
 /**
- * Resources.generate-public-url — The web-app preview page URL.
+ * Resources.generate-public-url — The file's page on the Valu site the app is open in (at the app's own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened.
  */
 export type ResourcesGeneratePublicUrlResult = {url: string};
 

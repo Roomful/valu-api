@@ -960,6 +960,12 @@ test('local functions run in the page and never reach the host', async (t) => {
   assert.equal(h.sent(MSG.CALL).length, 0);
 });
 
+test('at the app\'s own address, a file\'s page link is on the Valu site the app signs in on', async (t) => {
+  const h = await setup(t, { signInOrigin: 'https://chabaduniverse.com' });
+  assert.deepEqual(await h.valu.Resources.generatePublicUrl({ resourceId: 'res-1' }), { data: { url: 'https://chabaduniverse.com/preview/res-1' } });
+  assert.deepEqual(await h.valu.Resources.generateBestViewUrl({ resourceId: 'res-1' }), { data: { url: 'https://chabaduniverse.com/resource/res-1' } });
+});
+
 test('fetchImpl and localTransport reach the local functions', async (t) => {
   const requests = [];
   const withFetch = await setup(t, {

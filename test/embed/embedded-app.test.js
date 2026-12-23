@@ -248,6 +248,40 @@ test('fetchImpl and localTransport reach the local functions in embedded mode to
   assert.deepEqual(answers, ['Time.get-local-time']);
 });
 
+// A file's page is on a Valu site, not on the app's own address: the site the
+// app was opened in, whichever brand that is.
+for (const site of ['https://valu.app', 'https://live.valuverse.io', 'https://chabaduniverse.com', 'https://another-brand.example']) {
+  test(`a file's page link is on the Valu site that opened the app: ${site}`, async (t) => {
+    const h = await setup(t, { parentOrigin: site });
+    h.ready();
+
+    assert.deepEqual(await h.valu.Resources.generatePublicUrl({ resourceId: 'res-1' }), { data: { url: `${site}/preview/res-1` } });
+    assert.deepEqual(await h.valu.Resources.generateBestViewUrl({ resourceId: 'res-1' }), { data: { url: `${site}/resource/res-1` } });
+    assert.deepEqual(h.calls(), [], 'built in the page');
+  });
+}
+
+test('a file\'s page link asked for before api:ready waits for it: the site is not known yet', async (t) => {
+  const h = await setup(t, { parentOrigin: 'https://chabaduniverse.com' });
+  const link = track(h.valu.Resources.generatePublicUrl({ resourceId: 'res-1' }));
+  await settle();
+  assert.equal(link.settled, false);
+
+  h.ready();
+  await settle();
+  assert.deepEqual(link.value, { data: { url: 'https://chabaduniverse.com/preview/res-1' } });
+});
+
+test('with no Valu site around the app, a file\'s page link fails and is never on the app\'s own address', async (t) => {
+  const h = await setup(t);
+  const link = track(h.valu.call('Resources.generate-public-url', { resourceId: 'res-1' }, { retries: 0 }));
+  h.valu.ready.catch(() => {});
+  h.clock.tick(READY_TIMEOUT_MS);
+  await settle();
+  assert.equal(link.value?.error?.code, 503);
+  assert.equal(link.value.error.message, 'host_unreachable');
+});
+
 test('by-name calls and the unwrapped tree go over the bridge too', async (t) => {
   const h = await setup(t, { answer: (message) => ({ data: { asked: `${message.service}.${message.action}` } }) });
   h.ready();
@@ -310,7 +344,7 @@ test('a consent_required answer is retried once from a user gesture (requestCons
 
 test('valuApi is honoured from each origin the host trusts for sign-in: calls and identity', async (t) => {
   assert.deepEqual([...DEFAULT_SIGN_IN_ORIGINS], [
-    'https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io',
+    'https://valu.app', 'https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io',
   ]);
   for (const parentOrigin of DEFAULT_SIGN_IN_ORIGINS) {
     const h = await setup(t, { parentOrigin });

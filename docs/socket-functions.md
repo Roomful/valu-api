@@ -666,11 +666,11 @@ Source: `src/Services/Resources/ResourceService.js`
 **Reads**
 
 - **`Resources.generate-best-view-url`** `{resourceId}` → `{url: string}`
-  Generates an optimized view URL for a resource. Answers the web-app "best view" URL. **also needs `config`.** *(not cached; scope `resources:read`)*
+  Generates an optimized view URL for a resource. Answers the file's "best view" page (the post it belongs to, or its preview), on the same Valu site as `generate-public-url`. **also needs `config`.** *(not cached; scope `resources:read`)*
 - **`Resources.generate-direct-public-url`** `{resourceId}` → `{url: string}`
   Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url. Answers the API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it. **also needs `config`.** *(not cached; scope `resources:read`)*
 - **`Resources.generate-public-url`** `{resourceId}` → `{url: string}`
-  Generates a public preview URL for a resource. Answers the web-app preview page URL. **also needs `config`.** *(not cached; scope `resources:read`)*
+  Generates a public preview URL for a resource. Answers the file's page on the Valu site the app is open in (at the app's own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened. **also needs `config`.** *(not cached; scope `resources:read`)*
 - **`Resources.get-resource-url`** `{resourceId}` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
   Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file. Answers the file's own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it. *(not cached; scope `resources:read`)*
 - **`Resources.get-thumbnail-url`** `{resourceId, thumbnailSize?}` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`

@@ -751,6 +751,8 @@ export async function createValuApp({
       document: doc,
       fetchImpl,
       localTransport,
+      // A link to a file's page: on the Valu site the app signs in on, never on the app's own address.
+      config: { webBase: signInOrigin },
       // A `window` intent at the app's own address: Valu Social in ONE named tab
       // (reused by the next one), on the brand origin the app signs in on. Null
       // when the browser blocked it: call it from a click.

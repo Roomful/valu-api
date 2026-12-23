@@ -157,8 +157,8 @@ export const RETURNS = {
 
   // --- Resources -----------------------------------------------------------
   'Resources.get-thumbnail-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The downscaled image\'s URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet.' },
-  'Resources.generate-public-url': { type: '{url: string}', description: 'The web-app preview page URL.' },
-  'Resources.generate-best-view-url': { type: '{url: string}', description: 'The web-app "best view" URL.' },
+  'Resources.generate-public-url': { type: '{url: string}', description: 'The file\'s page on the Valu site the app is open in (at the app\'s own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened.' },
+  'Resources.generate-best-view-url': { type: '{url: string}', description: 'The file\'s "best view" page (the post it belongs to, or its preview), on the same Valu site as `generate-public-url`.' },
   'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it.' },
   'Resources.get-resource-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The file\'s own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it.' },
   'Resources.create-share-link': { type: '{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}', description: 'A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.' },

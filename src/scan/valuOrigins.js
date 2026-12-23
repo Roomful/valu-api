@@ -25,6 +25,7 @@
 export const VALU_ORIGINS = Object.freeze([
   { origin: 'https://api.valuguru.app', why: 'The valu-api host page an app outside Valu Social talks to.' },
   { origin: 'https://valuguru.texpo.io', why: "valu-api's default host origin, and the Valu Guru server." },
+  { origin: 'https://valu.app', why: 'Valu Social (Valu brand, the default): sign-in and the framing app.' },
   { origin: 'https://texpo.io', why: 'Valu Social (texpo brand): sign-in and the framing app.' },
   { origin: 'https://live.valuverse.io', why: 'Valu Social (Valuverse brand): sign-in and the framing app.' },
   { origin: 'https://valu-social.com', why: 'Valu Social: sign-in and the framing app.' },

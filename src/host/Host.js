@@ -106,7 +106,7 @@ function localStorageOf(win) {
  * @param {string} [options.config.master] The master API host. Default `api.valu-social.com`.
  * @param {string} [options.config.guruUrl] Default `wss://valuguru.texpo.io/`.
  * @param {string} [options.config.resolveBaseUrl] Where `…/api/host/v1/resolve` is asked. Default `https://valuguru.texpo.io`.
- * @param {string[]} [options.config.signInOrigins] Default: the four Valu origins.
+ * @param {string[]} [options.config.signInOrigins] Default: the five Valu origins.
  * @param {boolean} [options.config.dev] A build-time constant. Default `false`.
  *   Every other `HostBridge` config key passes through.
  * @param {(level: 'warn'|'error', message: string) => void} [options.log]

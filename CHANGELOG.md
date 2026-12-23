@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.15.1 — 2026-12-23
+
+### Fixed
+
+- **`valu.Resources.generatePublicUrl` and `generateBestViewUrl` link to the
+  Valu site the app is open in.** They were built on the app's own address,
+  where there is no such page. Inside Valu Social the link is now on the site
+  that frames the app, whichever brand that is (`https://valu.app`,
+  `https://chabaduniverse.com`, …), so a call made before `api:ready` waits for
+  it. At the app's own address it is on `signInOrigin`. These links do not
+  expire: the page checks access each time it is opened. To draw a file, use
+  `getResourceUrl` or `getThumbnailUrl`.
+- **`https://valu.app` is a trusted Valu site.** It was missing from
+  `DEFAULT_SIGN_IN_ORIGINS`, so an app opened there had no signed-in user and
+  every service function answered 501, and the host took no sign-in from it.
+  The privacy audit counts it as Valu too.
+
 ## 2.15.0 — 2026-12-23
 
 ### Added

@@ -1889,7 +1889,7 @@ export const SERVICE_DESCRIPTORS = [
     "channel": "local",
     "returns": {
       "type": "{url: string}",
-      "description": "The web-app \"best view\" URL."
+      "description": "The file's \"best view\" page (the post it belongs to, or its preview), on the same Valu site as `generate-public-url`."
     },
     "params": {
       "required": [
@@ -1973,7 +1973,7 @@ export const SERVICE_DESCRIPTORS = [
     "channel": "local",
     "returns": {
       "type": "{url: string}",
-      "description": "The web-app preview page URL."
+      "description": "The file's page on the Valu site the app is open in (at the app's own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened."
     },
     "params": {
       "required": [

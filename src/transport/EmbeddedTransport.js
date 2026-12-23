@@ -10,6 +10,10 @@
 //
 //   local functions   run here, in the page (Http.*, Time.*, the resource URL
 //                     builders), at once, whatever the parent says
+//   a file's page     (`generatePublicUrl`, `generateBestViewUrl`) also built
+//                     here, on the origin of the site that frames the app: the
+//                     page is Valu Social's, and each brand has its own domain.
+//                     Held for `api:ready`, which is what tells the origin
 //   every other one   one `api:call` over the bridge, `{service, action,
 //                     params, requestId, timeoutMs}` exactly as HostTransport
 //                     posts it; the `api:call-completed` message IS the ack
@@ -93,6 +97,9 @@ export const ROUTE_COMMANDS = Object.freeze({ push: 'pushRoute', replace: 'repla
 /** A route moves the app's own address and nothing else: never a write anyone else sees, never retried. */
 const ROUTE = Object.freeze({ key: 'route', mutates: false });
 
+/** The links to a page of the Valu site, as opposed to the API: they need the site's origin. */
+const SITE_LINKS = new Set(['Resources.generate-public-url', 'Resources.generate-best-view-url']);
+
 /** What an older Valu Social leaves a service function with: the answer embedded mode always gave. */
 const unserved = (descriptor) => errorAck(
   ERROR_CODES.UNSUPPORTED,
@@ -112,6 +119,8 @@ export class EmbeddedTransport extends Transport {
   #bridge;
   #local;
   #ownsLocal;
+  /** Builds the site links, on the origin the bridge is bound to; null when the caller chose the origin. */
+  #siteLinks = null;
   #setTimer;
   #clearTimer;
   /** waiting | ready | unreachable | closed */
@@ -134,7 +143,8 @@ export class EmbeddedTransport extends Transport {
    * @param {Transport} [options.localTransport] Runs the `local` functions. Default: a SocketTransport with
    *   no socket, built from `fetchImpl` and `config`.
    * @param {Function} [options.fetchImpl] `fetch`, for the default `localTransport`.
-   * @param {object} [options.config] The origins the default `localTransport`'s URL builders need.
+   * @param {object} [options.config] The origins the default `localTransport`'s URL builders need. Without
+   *   `webBase`, a link to a file's page is on the origin of the site that frames the app.
    * @param {Function} [options.setTimeout] Timers, for a test that turns the clock itself.
    * @param {Function} [options.clearTimeout]
    */
@@ -159,6 +169,11 @@ export class EmbeddedTransport extends Transport {
     this.#clearTimer = clearTimer;
     this.#ownsLocal = !localTransport;
     this.#local = localTransport ?? new SocketTransport({ socket: null, fetchImpl, config });
+    if (!localTransport && !config?.webBase) {
+      this.#siteLinks = (descriptor, params, options) => new SocketTransport({
+        socket: null, config: { ...config, webBase: this.#bridge.peerOrigin },
+      }).callService(descriptor, params, options);
+    }
     this.#offReady = bridge.subscribe(Transport.READY, (message) => this.#onReady(message));
     this.#readyTimer = this.#setTimer(() => this.#expire(), readyTimeoutMs);
   }
@@ -195,8 +210,11 @@ export class EmbeddedTransport extends Transport {
    * as an intent (see the header). Never rejects.
    */
   callService(descriptor, params, options = {}) {
-    if (descriptor?.channel === 'local') return this.#local.callService(descriptor, params, options);
     const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    if (this.#siteLinks && SITE_LINKS.has(descriptor?.key)) {
+      return this.#queue(descriptor, timeoutMs, (entry) => { this.#siteLinks(descriptor, params, options).then(entry.answer); });
+    }
+    if (descriptor?.channel === 'local') return this.#local.callService(descriptor, params, options);
     const send = descriptor?.channel === 'intent'
       ? (entry) => this.#sendIntent(entry, descriptor, params, timeoutMs)
       : (entry) => this.#send(entry, descriptor, params, timeoutMs);

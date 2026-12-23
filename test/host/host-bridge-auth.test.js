@@ -34,7 +34,7 @@ import { FakeStorage, fakeAuthFetch } from '../helpers/hostFakes.js';
 
 const MASTER = 'api.valu-social.com';
 const SIGN_IN = 'https://live.valuverse.io';
-const SIGN_IN_ORIGINS = ['https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io'];
+const SIGN_IN_ORIGINS = ['https://valu.app', 'https://live.valuverse.io', 'https://valu-social.com', 'https://chabaduniverse.com', 'https://texpo.io'];
 const TOKEN = 'ott-SECRET-TOKEN';
 const POPUP = { popup: true };
 

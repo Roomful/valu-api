@@ -14,6 +14,8 @@ test('Valu hosts are inside, other hosts are not', () => {
     true,
     "the master's previous name is inside while the rename is in flight",
   );
+  assert.equal(isValuUrl('https://valu.app/preview/1'), true);
+  assert.equal(isValuUrl('https://valu.app.evil.example/x'), false);
   assert.equal(isValuUrl('https://evil.example/x'), false);
   assert.equal(isValuUrl('http://api.valuguru.app/x'), false, 'plain http is a different origin');
 });
