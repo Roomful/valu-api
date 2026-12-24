@@ -1,5 +1,5 @@
 // ===========================================================================
-// Resources — 7 functions: 3 `local`, 4 `roomful`.
+// Resources — 9 functions: 3 `local`, 6 `roomful`.
 //
 // The three URL builders take no network at all: a resource's public links are
 // an origin plus its id, which is why the plan classes them local and why the
@@ -12,7 +12,7 @@
 // decryption metadata an encrypted resource needs, and a file with no
 // thumbnail fails the call with 14001 (ERROR_CODES.THUMBNAIL_NOT_FOUND).
 // ===========================================================================
-import { ok, rpc, str, limit, invalid } from './support.js';
+import { ok, rpc, str, list, limit, invalid } from './support.js';
 import { RESOURCE_PREVIEW, RESOURCE_LINK } from '../../Config.js';
 
 const id = (value) => encodeURIComponent(String(value).trim());
@@ -94,6 +94,26 @@ export function register(registry) {
       }
       return rpc(ctx, 'resource:createShareToken', expires ? { resourceId, expires } : { resourceId },
         (data) => shareLinkFrom({ ...data.token, resourceId: data.token?.resourceId || resourceId }, ctx.config.apiGate));
+    })
+
+    // Every token of the file, as the links they open. Only someone who can edit
+    // the resource gets them (704 otherwise).
+    .define('Resources.list-share-links', (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      return rpc(ctx, 'resource:listShareTokens', { resourceId }, (data) => ({
+        links: list(data.tokens).map((token) => shareLinkFrom({ ...token, resourceId: token.resourceId || resourceId }, ctx.config.apiGate)),
+      }));
+    })
+
+    // The server refuses the token from the next request. A storage URL someone
+    // already got through the link lives on until it expires.
+    .define('Resources.revoke-share-link', (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      const shareToken = str(params.shareToken).trim();
+      if (!shareToken) return invalid('shareToken is required');
+      return rpc(ctx, 'resource:revokeShareToken', { resourceId, shareToken }, () => ({}));
     })
 
     // The one that does go to the socket: the shared bot-avatar directory,

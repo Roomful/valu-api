@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.16.0 — 2026-12-24
+
+### Added
+
+- **`valu.Resources.listShareLinks({ resourceId })` and
+  `valu.Resources.revokeShareLink({ resourceId, shareToken })`: see and turn off
+  the links `createShareLink` makes.** The list answers `{links}`, each in the
+  shape `createShareLink` returns, and includes links Valu itself made (Valu
+  Boards makes one for each attached file: revoke only links you know). Revoking
+  ends one link from the next request; the file's other links keep working, and
+  an unknown token fails with **11007**. Someone who opened the link before may
+  still open the file for up to 30 days, at the storage URL it led them to. Only
+  someone who can edit the file may call either (**704**).
+- Both need `resources:write`, the consent `createShareLink` asks for. Listing
+  changes nothing, but each token it returns opens the file for anyone. The
+  consent screen now says "Make, see and turn off links …".
+
 ## 2.15.1 — 2026-12-23
 
 ### Fixed

@@ -7,10 +7,11 @@
 // is WHICH connection answers, and this package now has exactly one:
 //
 //   roomful     `ValuSocket.emit(ns, payload)` — the Roomful platform socket.
-//               59 functions: Users, Rooms, Community, Events, Groups,
+//               61 functions: Users, Rooms, Community, Events, Groups,
 //               Networks, TextChat, Cbac, Profile, CMS, ApplicationStorage,
 //               Resources.get-resource-url, Resources.get-thumbnail-url,
-//               Resources.list-bot-avatars,
+//               Resources.create-share-link, Resources.list-share-links,
+//               Resources.revoke-share-link, Resources.list-bot-avatars,
 //               VerusWallet.transfer.
 //   app-state   served from state only the process running the application
 //               holds — no RPC exists. 3 functions: the two Developer Portal
@@ -162,6 +163,8 @@ export const RETURNS = {
   'Resources.generate-direct-public-url': { type: '{url: string}', description: 'The API URL that serves the raw bytes of a PUBLIC file. Built here, nothing is asked: a private file does not open at it.' },
   'Resources.get-resource-url': { type: '{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}', description: 'The file\'s own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it.' },
   'Resources.create-share-link': { type: '{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}', description: 'A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.' },
+  'Resources.list-share-links': { type: '{links: {url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}[]}', description: 'Every share link of the resource, expired ones included; `shareToken` is what revoke-share-link takes.' },
+  'Resources.revoke-share-link': { type: 'void', description: 'The link was revoked. Fails with 11007 when the resource has no such link.' },
   'Resources.list-bot-avatars': { type: '{avatars: object[]}', description: 'Network-allowed bot avatars ({id, name, tags}).' },
 
   // --- Rooms ---------------------------------------------------------------

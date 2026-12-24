@@ -8,10 +8,10 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **69** |
-| — of them declared by the application's manifest | 68 |
+| functions in the catalogue | **71** |
+| — of them declared by the application's manifest | 70 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **69** |
+| implemented in this package | **71** |
 | declared intents excluded (only the application can serve them) | **83** |
 | server tools with no declared intent | **7** |
 
@@ -23,7 +23,7 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 59 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 61 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
 | `local` | 7 | computed by the SDK |
 
@@ -70,6 +70,8 @@ and the one a caller has to satisfy before the call can work.
 | Resources | `get-resource-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `get-thumbnail-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `list-bot-avatars` | `roomful` | read | `read-through` | — | implemented |
+| Resources | `list-share-links` | `roomful` | read | `none` | — | implemented |
+| Resources | `revoke-share-link` | `roomful` | write | `none` | — | implemented |
 | Rooms | `create-room-from-template` | `roomful` | write | `none` | — | implemented |
 | Rooms | `delete-prop-invitation` | `roomful` | write | `none` | `service__Rooms__delete_prop_invitation` | implemented |
 | Rooms | `get-permissions` | `roomful` | read | `read-through` | `service__Rooms__get_permissions` | implemented |

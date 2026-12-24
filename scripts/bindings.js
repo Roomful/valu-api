@@ -243,7 +243,7 @@ const MUTATING_PREFIXES = [
   'create', 'update', 'edit', 'delete', 'remove', 'set', 'add', 'send',
   'message', 'invite', 'join', 'leave', 'paste', 'rename', 'transfer',
   'accept', 'decline', 'cancel', 'upload', 'post',
-  'resource-upload', 'resource-delete',
+  'resource-upload', 'resource-delete', 'revoke',
 ];
 
 /** Explicit overrides where the prefix rule reads the wrong way. */
@@ -276,6 +276,17 @@ export const CACHE_OVERRIDES = {
   'Resources.get-thumbnail-url': { mode: 'none' },
   // The check is the point of the call: a cached URL would outlive the user's access.
   'Resources.get-resource-url': { mode: 'none' },
+  // A cached list would still show a link that was just revoked.
+  'Resources.list-share-links': { mode: 'none' },
+};
+
+/**
+ * Scopes the read/write rule gets wrong. Listing share links reads, but every
+ * token it answers opens the file for anyone: under `resources:read` (basic) an
+ * app would get them without asking the user, who is asked before it makes one.
+ */
+export const SCOPE_OVERRIDES = {
+  'Resources.list-share-links': 'resources:write',
 };
 
 /** Param names that identify the entity a read is keyed by, in priority order. */

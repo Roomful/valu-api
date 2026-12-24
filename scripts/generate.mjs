@@ -14,7 +14,7 @@ import {
   APPLICATION_ONLY, APPLICATION_ONLY_GROUPS, APPLICATION_ONLY_REASON,
   INTENT_FUNCTION_SERVICES, INTENT_FUNCTION_KEYS, INTENT_FUNCTION_NAMES, INTENT_MODE_OVERRIDES,
   APPS_NAMESPACE, EXCLUDED_APP_INTENTS, APP_INTENT_PARAMS,
-  LOCAL, SERVER_TOOLS, SERVER_ONLY_TOOLS, mutates, defaultCache,
+  LOCAL, SERVER_TOOLS, SERVER_ONLY_TOOLS, SCOPE_OVERRIDES, mutates, defaultCache,
 } from './bindings.js';
 // The scope tables the typed intents take their scopes from: what the host
 // serves (Permissions) and the rest of the older bridge (BridgeScopes).
@@ -108,8 +108,9 @@ function buildDescriptor(service, intent, declaredBy) {
     availability: intent.availability,
     permissions: intent.permissions,
     // No manifest intent declares permissions today, so the scope a caller
-    // needs is derived: one read scope and one write scope per service.
-    scopes: [`${service.id.toLowerCase()}:${isMutation ? 'write' : 'read'}`],
+    // needs is derived: one read scope and one write scope per service, and
+    // SCOPE_OVERRIDES for a read that hands out more than reading.
+    scopes: [SCOPE_OVERRIDES[key] ?? `${service.id.toLowerCase()}:${isMutation ? 'write' : 'read'}`],
     mutates: isMutation,
     cache: defaultCache(key, isMutation, params, channel),
     channel,

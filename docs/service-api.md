@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **69** of them, on **38** services, and the same
-69 are available from a Valu Social build, from a Node script, from a
+are **71** of them, on **38** services, and the same
+71 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -286,11 +286,17 @@ Low-level resource service for generating URLs (thumbnails, public links, direct
 - `valu.Resources.listBotAvatars({ limit? }?)` → `{avatars: object[]}`
   Returns the network-allowed bot avatar collection (id, name, tags) from the shared bot-avatars directory. Avatars carrying the current network's denied tags (same modesty/policy filter as the user avatar picker) are excluded. Use a returned `id` as a 3D avatar resource id (e.g. an agent's avatarResourceId).
   <sub>Roomful socket</sub>
+- `valu.Resources.listShareLinks({ resourceId })` → `{links: {url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}[]}`
+  Lists the share links of a resource, expired ones included: the ones made with create-share-link and the ones Valu itself made (Valu Boards makes one for each file attached to a task). Only someone who can edit the resource may ask. Returns {links}, each {url, shareToken, resourceId, createdBy, created, expires}; `expires` is null for a link that never expires. Every link listed opens the file for anyone who has it, so do not show the list to other people.
+  <sub>Roomful socket</sub>
 
 **Writes**
 
 - `valu.Resources.createShareLink({ resourceId, expires? })` → `{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}`
   Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+  <sub>Roomful socket</sub>
+- `valu.Resources.revokeShareLink({ resourceId, shareToken })` → `void`
+  Ends one share link of a resource: its URL stops opening the file from the next request, and it cannot be brought back. Other links of the resource keep working. Only someone who can edit the resource may revoke one; an unknown or already revoked token fails with 11007. Someone who opened the link before may still open the file for up to 30 days, at the storage URL the link led them to. Revoke only links you know: a link Valu Boards made for an attached file is how the rest of the board opens it.
   <sub>Roomful socket</sub>
 
 ## Rooms

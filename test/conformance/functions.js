@@ -642,6 +642,62 @@ export const CASES = [
     },
   },
   {
+    key: 'Resources.list-share-links',
+    name: 'answers each token of the file as the link it opens',
+    params: { resourceId: ' res/1 ' },
+    rpc: { 'resource:listShareTokens': ok({ tokens: [
+      { shareToken: 'tok/1', resourceId: 'res/1', createdBy: 'u-1', created: '2026-12-08T10:00:00Z', expires: '0001-01-01T00:00:00Z' },
+      { shareToken: 'tok-2', resourceId: 'res/1', createdBy: 'u-2', created: '2026-12-09T10:00:00Z', expires: '2027-01-31T00:00:00Z' },
+    ] }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res/1' });
+      assert.deepEqual(ack.data, { links: [
+        {
+          url: 'https://api.valu.test/api/v0/resource/res%2F1?shareToken=tok%2F1',
+          shareToken: 'tok/1', resourceId: 'res/1', createdBy: 'u-1', created: '2026-12-08T10:00:00.000Z', expires: null,
+        },
+        {
+          url: 'https://api.valu.test/api/v0/resource/res%2F1?shareToken=tok-2',
+          shareToken: 'tok-2', resourceId: 'res/1', createdBy: 'u-2', created: '2026-12-09T10:00:00.000Z', expires: '2027-01-31T00:00:00.000Z',
+        },
+      ] });
+    },
+  },
+  {
+    key: 'Resources.list-share-links',
+    name: 'a file with no links answers an empty list',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:listShareTokens': ok({ tokens: [] }) },
+    expect: ({ ack }) => assert.deepEqual(ack.data, { links: [] }),
+  },
+  {
+    key: 'Resources.revoke-share-link',
+    name: 'asks resource:revokeShareToken for that one token',
+    params: { resourceId: ' res-1 ', shareToken: ' tok/1 ' },
+    rpc: { 'resource:revokeShareToken': ok({}) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res-1', shareToken: 'tok/1' });
+      assert.deepEqual(ack.data, {});
+    },
+  },
+  {
+    key: 'Resources.revoke-share-link',
+    name: 'a blank token is refused before the socket',
+    params: { resourceId: 'res-1', shareToken: ' ' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
+    key: 'Resources.revoke-share-link',
+    name: 'a token the server does not know fails the call with its 11007',
+    params: { resourceId: 'res-1', shareToken: 'gone' },
+    rpc: { 'resource:revokeShareToken': { error: { status: true, code: 11007, message: 'Item not found' } } },
+    expect: ({ ack }) => assert.equal(ack.error.code, 11007),
+  },
+  {
     key: 'Resources.get-thumbnail-url',
     name: 'asks the server, and answers its URL with the decryption metadata',
     params: { resourceId: ' res-1 ', thumbnailSize: 512 },

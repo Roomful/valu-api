@@ -41,7 +41,7 @@ export const SCOPE_WORDING = Object.freeze({
   'cms:read': 'Let you pick a file to give this app, and look through the files of a room, community, channel or folder the app names.',
   'cms:search': 'Search every file you can see in this network at any time, in your library and in rooms, communities and channels, and see their names, details and where they are.',
   'cms:write': 'Add files to your content library and delete files from it.',
-  'resources:write': 'Make links that open your files for anyone, even people who are not signed in.',
+  'resources:write': 'Make, see and turn off links that open your files for anyone, even people who are not signed in.',
   'commerce:read': 'See products, your cart, your orders and your purchases, and be told when they change.',
   'commerce:write': 'Add things to your cart, and change, remove or clear the items in your cart.',
   'networks:write': 'Move you to another network.',

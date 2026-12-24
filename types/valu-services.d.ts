@@ -1174,6 +1174,40 @@ export interface ResourcesListBotAvatarsParams {
 }
 
 /**
+ * Resources.list-share-links — Every share link of the resource, expired ones included; `shareToken` is what revoke-share-link takes.
+ */
+export type ResourcesListShareLinksResult = {links: {url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}[]};
+
+/**
+ * Resources.list-share-links — Lists the share links of a resource, expired ones included: the ones made with create-share-link and the ones Valu itself made (Valu Boards makes one for each file attached to a task). Only someone who can edit the resource may ask. Returns {links}, each {url, shareToken, resourceId, createdBy, created, expires}; `expires` is null for a link that never expires. Every link listed opens the file for anyone who has it, so do not show the list to other people.
+ */
+export interface ResourcesListShareLinksParams {
+  /**
+   * The unique identifier of the resource whose links to list.
+   */
+  resourceId: string;
+}
+
+/**
+ * Resources.revoke-share-link — The link was revoked. Fails with 11007 when the resource has no such link.
+ */
+export type ResourcesRevokeShareLinkResult = void;
+
+/**
+ * Resources.revoke-share-link — Ends one share link of a resource: its URL stops opening the file from the next request, and it cannot be brought back. Other links of the resource keep working. Only someone who can edit the resource may revoke one; an unknown or already revoked token fails with 11007. Someone who opened the link before may still open the file for up to 30 days, at the storage URL the link led them to. Revoke only links you know: a link Valu Boards made for an attached file is how the rest of the board opens it.
+ */
+export interface ResourcesRevokeShareLinkParams {
+  /**
+   * The unique identifier of the shared resource.
+   */
+  resourceId: string;
+  /**
+   * The link's `shareToken`, as create-share-link or list-share-links returned it (not the URL).
+   */
+  shareToken: string;
+}
+
+/**
  * Rooms.create-room-from-template — The new room; paymentRequired says a paid template still has to be settled.
  */
 export type RoomsCreateRoomFromTemplateResult = {roomId: string, name: string, networkId: string, price: number, isFree: boolean, paymentRequired: boolean};
@@ -5269,6 +5303,18 @@ export interface ValuServices {
      * @scope resources:read
      */
     listBotAvatars(params?: ResourcesListBotAvatarsParams): Promise<ValuAck<ResourcesListBotAvatarsResult>>;
+    /**
+     * Lists the share links of a resource, expired ones included: the ones made with create-share-link and the ones Valu itself made (Valu Boards makes one for each file attached to a task). Only someone who can edit the resource may ask. Returns {links}, each {url, shareToken, resourceId, createdBy, created, expires}; `expires` is null for a link that never expires. Every link listed opens the file for anyone who has it, so do not show the list to other people.
+     * @channel roomful
+     * @scope resources:write
+     */
+    listShareLinks(params: ResourcesListShareLinksParams): Promise<ValuAck<ResourcesListShareLinksResult>>;
+    /**
+     * Ends one share link of a resource: its URL stops opening the file from the next request, and it cannot be brought back. Other links of the resource keep working. Only someone who can edit the resource may revoke one; an unknown or already revoked token fails with 11007. Someone who opened the link before may still open the file for up to 30 days, at the storage URL the link led them to. Revoke only links you know: a link Valu Boards made for an attached file is how the rest of the board opens it.
+     * @channel roomful
+     * @scope resources:write
+     */
+    revokeShareLink(params: ResourcesRevokeShareLinkParams): Promise<ValuAck<ResourcesRevokeShareLinkResult>>;
   };
   /**
    * Room management service for searching rooms, browsing room templates, creating rooms from templates, retrieving room details, managing prop content, and checking permissions.
