@@ -415,6 +415,10 @@ const paramType = (param) =>
 const jsdoc = (indent, lines) =>
   `${indent}/**\n${lines.filter(Boolean).map((l) => `${indent} * ${l}`).join('\n')}\n${indent} */`;
 
+/** The `@deprecated` tag of a function whose description opens with "Deprecated: …". */
+const deprecated = (d) => (d.description.match(/^Deprecated: (.*?)\.(?: |$)/)?.[1] ?? '')
+  .replace(/^(.)(.*)$/, (_, first, rest) => `@deprecated ${first.toUpperCase()}${rest}.`);
+
 const byService = new Map();
 for (const d of descriptors) {
   if (!byService.has(d.service)) byService.set(d.service, []);
@@ -494,7 +498,7 @@ for (const [service, fns] of serviceByService) {
     const required = d.params.required.length > 0;
     const paramsName = `${service}${d.method[0].toUpperCase()}${d.method.slice(1)}Params`;
     dts += `${jsdoc('    ', [
-      d.description, `@channel ${d.channel}`, `@scope ${d.scopes.join(' ')}`, d.mode ? `@mode ${d.mode}` : '',
+      d.description, deprecated(d), `@channel ${d.channel}`, `@scope ${d.scopes.join(' ')}`, d.mode ? `@mode ${d.mode}` : '',
       d.target ? `@intent ${d.target} \`${d.to}\` \`${d.action}\`` : '',
     ])}\n`;
     // A function that takes its params in order too (`valu.Apps.isLoaded('textchat')`): one, as a string.
@@ -1193,6 +1197,32 @@ are being retired: Valu Social will close that older bridge to apps.
 
 `;
 
+/** What an app has to know before it asks for any URL of a file. */
+const WHICH_ADDRESS = `| you want to | the file is | call | you get |
+|---|---|---|---|
+| show or link it anywhere | public | \`getPublicUrl({ resourceId })\` | a permanent URL, no token. Fails with 704 when the file is private |
+| open it outside Valu | private | \`createShareLink({ resourceId, expires? })\` | a URL with a \`shareToken\`; \`revokeShareLink\` ends it |
+| show or download it in your app | either | \`getFile({ resourceId })\`, \`getThumbnail({ resourceId })\` | the file as a \`Blob\`, not a URL |
+| send a Valu user to it | either | \`getPageUrl({ resourceId })\` | its page in Valu, which asks for a sign-in |
+
+Not sure whether a file is public? Call \`getPublicUrl\` and handle 704: the server decides, from the
+folder, room or community the file is in.
+
+\`\`\`javascript
+const { data, error } = await valu.Resources.getFile({ resourceId });
+if (error) return showMessage(error.message);      // 704, 801, 803
+const src = URL.createObjectURL(data.file);        // <img src>, or <a href download={data.name}>
+// … and URL.revokeObjectURL(src) once it is no longer shown
+\`\`\`
+
+A page elsewhere can show a public URL (\`<img src>\`), but its script may not be able to read it with
+\`fetch\`: use \`getFile\` for the bytes.
+
+A share link to a video, an audio file or an HTML or SVG page leads the browser on to a storage URL,
+and whoever opened it keeps that for up to 30 days after \`revokeShareLink\`. Links to other files do not.
+
+`;
+
 for (const [service, fns] of serviceByService) {
   const reads = fns.filter((d) => !d.mutates);
   const writes = fns.filter((d) => d.mutates);
@@ -1200,6 +1230,7 @@ for (const [service, fns] of serviceByService) {
   for (const [legacy, current] of Object.entries(LEGACY_NAMESPACES)) {
     if (current === service) apiMd += `Formerly \`valu.${legacy}\`: that name still works as the same functions, and is deprecated. Use \`valu.${service}\`.\n\n`;
   }
+  if (service === 'Resources') apiMd += WHICH_ADDRESS;
   const line = (d) => {
     const marks = [d.channel === 'intent' ? MODE_NOTE[d.mode] : CHANNEL_NOTE[d.channel]];
     if (d.target === 'application') marks.push(`the \`${d.to}\` app's \`${d.action}\``);

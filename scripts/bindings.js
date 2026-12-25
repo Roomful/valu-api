@@ -223,7 +223,10 @@ export const APPLICATION_ONLY_REASON = Object.fromEntries(
 
 /** Answered by the SDK itself — no socket, no server. */
 export const LOCAL = [
+  // Asks the REST API as nobody, so it needs no session and no socket.
+  'Resources.get-public-url',
   // Pure URL builders over a resource id + the network's CDN host.
+  'Resources.get-page-url',
   'Resources.generate-public-url',
   'Resources.generate-best-view-url',
   'Resources.generate-direct-public-url',
@@ -276,6 +279,9 @@ export const CACHE_OVERRIDES = {
   'Resources.get-thumbnail-url': { mode: 'none' },
   // The check is the point of the call: a cached URL would outlive the user's access.
   'Resources.get-resource-url': { mode: 'none' },
+  // The same, and a cached Blob would hold the file in memory.
+  'Resources.get-file': { mode: 'none' },
+  'Resources.get-thumbnail': { mode: 'none' },
   // A cached list would still show a link that was just revoked.
   'Resources.list-share-links': { mode: 'none' },
 };

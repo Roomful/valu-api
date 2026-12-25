@@ -8,10 +8,10 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **71** |
-| — of them declared by the application's manifest | 70 |
+| functions in the catalogue | **75** |
+| — of them declared by the application's manifest | 74 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **71** |
+| implemented in this package | **75** |
 | declared intents excluded (only the application can serve them) | **83** |
 | server tools with no declared intent | **7** |
 
@@ -23,9 +23,9 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 61 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 63 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
-| `local` | 7 | computed by the SDK |
+| `local` | 9 | computed by the SDK |
 
 ## Functions
 
@@ -67,7 +67,11 @@ and the one a caller has to satisfy before the call can work.
 | Resources | `generate-best-view-url` | `local` | read | `none` | `service__Resources__generate_best_view_url` | implemented |
 | Resources | `generate-direct-public-url` | `local` | read | `none` | `service__Resources__generate_direct_public_url` | implemented |
 | Resources | `generate-public-url` | `local` | read | `none` | `service__Resources__generate_public_url` | implemented |
+| Resources | `get-file` | `roomful` | read | `none` | — | implemented |
+| Resources | `get-page-url` | `local` | read | `none` | — | implemented |
+| Resources | `get-public-url` | `local` | read | `none` | — | implemented |
 | Resources | `get-resource-url` | `roomful` | read | `none` | — | implemented |
+| Resources | `get-thumbnail` | `roomful` | read | `none` | — | implemented |
 | Resources | `get-thumbnail-url` | `roomful` | read | `none` | — | implemented |
 | Resources | `list-bot-avatars` | `roomful` | read | `read-through` | — | implemented |
 | Resources | `list-share-links` | `roomful` | read | `none` | — | implemented |
@@ -162,7 +166,7 @@ Nothing but the application process can answer these: they open a dock or one of
 - `RoomZones.list-room-zones` — Every zone of a room: {status: "ok", zones}. Each zone carries id (the prop id), title, its box in room metres (x, z, rotY in degrees, width, depth, height, floorOffset), the two capabilities (call, claim) and its claim policy (settings.audience is "members" or "listed"). A room with no zones returns an empty list.
 - `RoomZones.release-zone` — Releases the signed-in user's own claim on a zone: {status: "ok"}. Starts a one-minute cooldown before the same user may claim that zone again. Releasing a zone somebody else holds is not possible here — a room owner uses assign-zone or the Spaces app.
 - `RoomZones.zone-occupancy` — Who holds the room's claimable zones right now: {status: "ok", occupancy} keyed by zone id, each {claim, conflicts, stale}. `claim` is null when the zone is free, else {userId, claimedAt, source, doorPolicy, displayName, status}. `stale` means the occupant no longer has access to the room, so the zone is effectively free. `conflicts` are losing claims a moderator should clear. This reads the server every time — there is no push for prop invitations.
-- `Users.get-icon` — Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.
+- `Users.get-icon` — Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded.
 
 ### The Valu Guru server answers them, on its own socket — 34
 

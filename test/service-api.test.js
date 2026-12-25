@@ -48,7 +48,7 @@ test('every service function is on the tree, under its service', () => {
   const onTree = ValuServiceApi.services()
     .reduce((n, service) => n + Object.values(valu[service]).filter((m) => m.descriptor?.channel !== 'intent').length, 0);
   assert.equal(onTree, methods, 'the tree is the catalogue, not a subset of it');
-  assert.equal(methods, 71);
+  assert.equal(methods, 75);
 });
 
 test('the typed intents are on the tree, as intents; the untyped application-served ones are not', () => {

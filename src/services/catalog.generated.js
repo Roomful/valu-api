@@ -1826,7 +1826,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.",
+    "description": "Creates a share link: a URL that opens a PRIVATE file for anyone, signed in or not. It is the only way to show a private file outside Valu, and revoke-share-link ends it. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null. A file that is already public needs no token: the answer is its plain URL, with `shareToken` null and nothing to revoke.",
     "availability": [
       "developer"
     ],
@@ -1840,8 +1840,8 @@ export const SERVICE_DESCRIPTORS = [
     },
     "channel": "roomful",
     "returns": {
-      "type": "{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}",
-      "description": "A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it."
+      "type": "{url: string, shareToken: string|null, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}",
+      "description": "A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it; a public file's plain URL, with a null token."
     },
     "params": {
       "required": [
@@ -1915,7 +1915,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.",
+    "description": "Deprecated: use get-public-url, which checks that the file is public. Generates the direct API URL of a PUBLIC file without asking the server: a private file does not open at it.",
     "availability": [
       "ai",
       "developer"
@@ -1957,7 +1957,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Generates a public preview URL for a resource.",
+    "description": "Deprecated: the same as get-page-url, whose name says what it is. Generates the URL of a file's page in Valu, which asks for a sign-in; it does not make the file public.",
     "availability": [
       "ai",
       "developer"
@@ -1990,6 +1990,137 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": "service__Resources__generate_public_url"
   },
   {
+    "key": "Resources.get-file",
+    "service": "Resources",
+    "action": "get-file",
+    "fn": "get_file",
+    "method": "getFile",
+    "toolName": "service__Resources__get_file",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "Reads a file for the signed-in user, private ones included, and returns the file itself, not a URL: {file, name, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file), or save it). Nothing in the answer opens the file for anybody else. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). The whole file is loaded before the call answers, within its 30 seconds, so it is not for long videos. An encrypted file comes encrypted, with its encryption metadata.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{file: Blob, name: string, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}",
+      "description": "The file itself, and the decryption metadata an encrypted one needs. No URL."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource."
+        }
+      ],
+      "optional": []
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
+    "key": "Resources.get-page-url",
+    "service": "Resources",
+    "action": "get-page-url",
+    "fn": "get_page_url",
+    "method": "getPageUrl",
+    "toolName": "service__Resources__get_page_url",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "The URL of a file's page in Valu: it never expires, asks for a sign-in, and checks access each time it is opened. Use it to send a Valu user to a file. It is not the file itself and shows nothing to somebody without access; for that use create-share-link.",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "local",
+    "returns": {
+      "type": "{url: string}",
+      "description": "The file's page on the Valu site the app is open in (at the app's own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource."
+        }
+      ],
+      "optional": []
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
+    "key": "Resources.get-public-url",
+    "service": "Resources",
+    "action": "get-public-url",
+    "fn": "get_public_url",
+    "method": "getPublicUrl",
+    "toolName": "service__Resources__get_public_url",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "The permanent URL of a PUBLIC file, without a token: use it for anything anyone may see (an <img>, a link on an outside page). The server is asked first, and the call FAILS when the file is private (704) or does not exist (801), so a URL that would not open is never handed out. For a private file: create-share-link to open it outside Valu, get-file to show it to the signed-in user. Pass thumbnailSize for a downscaled picture of the file instead.",
+    "availability": [
+      "ai",
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "local",
+    "returns": {
+      "type": "{url: string}",
+      "description": "The permanent URL of a public file (or of its picture, with `thumbnailSize`). Fails with 704 (`ERROR_CODES.NO_PERMISSIONS`) when the file is private, and 801 (`RESOURCE_NOT_FOUND`) when there is none."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource."
+        }
+      ],
+      "optional": [
+        {
+          "name": "thumbnailSize",
+          "type": "number",
+          "description": "For a downscaled picture instead of the file: its edge in pixels (64, 128, 256, 512 or 1024)."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Resources.get-resource-url",
     "service": "Resources",
     "action": "get-resource-url",
@@ -1999,7 +2130,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.",
+    "description": "Deprecated: use get-file to show or download a file for the signed-in user, get-public-url for a public file, or create-share-link to open a private one outside Valu. Returns {url}: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead. Fails when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file).",
     "availability": [
       "developer"
     ],
@@ -2031,6 +2162,53 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": null
   },
   {
+    "key": "Resources.get-thumbnail",
+    "service": "Resources",
+    "action": "get-thumbnail",
+    "fn": "get_thumbnail",
+    "method": "getThumbnail",
+    "toolName": "service__Resources__get_thumbnail",
+    "serviceTitle": "Resource Service",
+    "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
+    "source": "src/Services/Resources/ResourceService.js",
+    "description": "Reads a file's downscaled picture for the signed-in user, private files included, and returns the picture itself, not a URL: {file, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file)). Fails with 14001 when the file has no thumbnail: show a file-type icon instead. For a public file, get-public-url with thumbnailSize gives a plain URL.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "resources:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{file: Blob, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}",
+      "description": "The downscaled picture itself. Fails with 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has none."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "resourceId",
+          "type": "string",
+          "description": "The unique identifier of the resource."
+        }
+      ],
+      "optional": [
+        {
+          "name": "thumbnailSize",
+          "type": "number",
+          "description": "The desired thumbnail size in pixels. Defaults to 256."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Resources.get-thumbnail-url",
     "service": "Resources",
     "action": "get-thumbnail-url",
@@ -2040,7 +2218,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Resource Service",
     "serviceDescription": "Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.",
     "source": "src/Services/Resources/ResourceService.js",
-    "description": "Returns a thumbnail URL for a resource at the specified size.",
+    "description": "Deprecated: use get-thumbnail for a private file, or get-public-url with thumbnailSize for a public one. Returns a thumbnail URL for a resource at the specified size: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead.",
     "availability": [
       "developer"
     ],
@@ -10841,7 +11019,7 @@ export const INTENT_DESCRIPTORS = [
     "serviceTitle": "Users Service",
     "serviceDescription": "User management service for getting current user info, looking up users by ID, searching contacts/followers/following, and managing connection requests.",
     "source": "src/Services/Users/UsersService.js",
-    "description": "Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.",
+    "description": "Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded.",
     "availability": [
       "developer"
     ],
@@ -10856,7 +11034,7 @@ export const INTENT_DESCRIPTORS = [
     "channel": "intent",
     "returns": {
       "type": "{url: string}",
-      "description": "The user's avatar as a signed image URL at the size asked for; empty when they have none. It expires: ask again rather than storing it."
+      "description": "The user's avatar as a permanent, public image URL at the size asked for; empty when they have none."
     },
     "params": {
       "required": [

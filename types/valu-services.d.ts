@@ -1061,12 +1061,12 @@ export interface ProfileShowUserParams {
 }
 
 /**
- * Resources.create-share-link — A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it.
+ * Resources.create-share-link — A URL that opens the resource for anyone until it expires (never, when expires is null), and the token in it; a public file's plain URL, with a null token.
  */
-export type ResourcesCreateShareLinkResult = {url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null};
+export type ResourcesCreateShareLinkResult = {url: string, shareToken: string|null, resourceId: string, createdBy: string|null, created: string|null, expires: string|null};
 
 /**
- * Resources.create-share-link — Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+ * Resources.create-share-link — Creates a share link: a URL that opens a PRIVATE file for anyone, signed in or not. It is the only way to show a private file outside Valu, and revoke-share-link ends it. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null. A file that is already public needs no token: the answer is its plain URL, with `shareToken` null and nothing to revoke.
  */
 export interface ResourcesCreateShareLinkParams {
   /**
@@ -1100,7 +1100,7 @@ export interface ResourcesGenerateBestViewUrlParams {
 export type ResourcesGenerateDirectPublicUrlResult = {url: string};
 
 /**
- * Resources.generate-direct-public-url — Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
+ * Resources.generate-direct-public-url — Deprecated: use get-public-url, which checks that the file is public. Generates the direct API URL of a PUBLIC file without asking the server: a private file does not open at it.
  */
 export interface ResourcesGenerateDirectPublicUrlParams {
   /**
@@ -1115,7 +1115,7 @@ export interface ResourcesGenerateDirectPublicUrlParams {
 export type ResourcesGeneratePublicUrlResult = {url: string};
 
 /**
- * Resources.generate-public-url — Generates a public preview URL for a resource.
+ * Resources.generate-public-url — Deprecated: the same as get-page-url, whose name says what it is. Generates the URL of a file's page in Valu, which asks for a sign-in; it does not make the file public.
  */
 export interface ResourcesGeneratePublicUrlParams {
   /**
@@ -1125,12 +1125,61 @@ export interface ResourcesGeneratePublicUrlParams {
 }
 
 /**
+ * Resources.get-file — The file itself, and the decryption metadata an encrypted one needs. No URL.
+ */
+export type ResourcesGetFileResult = {file: Blob, name: string, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
+
+/**
+ * Resources.get-file — Reads a file for the signed-in user, private ones included, and returns the file itself, not a URL: {file, name, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file), or save it). Nothing in the answer opens the file for anybody else. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). The whole file is loaded before the call answers, within its 30 seconds, so it is not for long videos. An encrypted file comes encrypted, with its encryption metadata.
+ */
+export interface ResourcesGetFileParams {
+  /**
+   * The unique identifier of the resource.
+   */
+  resourceId: string;
+}
+
+/**
+ * Resources.get-page-url — The file's page on the Valu site the app is open in (at the app's own address: the one it signs in on). It does not expire; the page asks for a sign-in and checks access each time it is opened.
+ */
+export type ResourcesGetPageUrlResult = {url: string};
+
+/**
+ * Resources.get-page-url — The URL of a file's page in Valu: it never expires, asks for a sign-in, and checks access each time it is opened. Use it to send a Valu user to a file. It is not the file itself and shows nothing to somebody without access; for that use create-share-link.
+ */
+export interface ResourcesGetPageUrlParams {
+  /**
+   * The unique identifier of the resource.
+   */
+  resourceId: string;
+}
+
+/**
+ * Resources.get-public-url — The permanent URL of a public file (or of its picture, with `thumbnailSize`). Fails with 704 (`ERROR_CODES.NO_PERMISSIONS`) when the file is private, and 801 (`RESOURCE_NOT_FOUND`) when there is none.
+ */
+export type ResourcesGetPublicUrlResult = {url: string};
+
+/**
+ * Resources.get-public-url — The permanent URL of a PUBLIC file, without a token: use it for anything anyone may see (an <img>, a link on an outside page). The server is asked first, and the call FAILS when the file is private (704) or does not exist (801), so a URL that would not open is never handed out. For a private file: create-share-link to open it outside Valu, get-file to show it to the signed-in user. Pass thumbnailSize for a downscaled picture of the file instead.
+ */
+export interface ResourcesGetPublicUrlParams {
+  /**
+   * The unique identifier of the resource.
+   */
+  resourceId: string;
+  /**
+   * For a downscaled picture instead of the file: its edge in pixels (64, 128, 256, 512 or 1024).
+   */
+  thumbnailSize?: number;
+}
+
+/**
  * Resources.get-resource-url — The file's own URL for the signed-in user, private files included, and the decryption metadata an encrypted one needs. Fails with 803 (`ERROR_CODES.ROOM_IS_PRIVATE`), 704 (`NO_PERMISSIONS`) or 801 (`RESOURCE_NOT_FOUND`) when they may not open it.
  */
 export type ResourcesGetResourceUrlResult = {url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
 
 /**
- * Resources.get-resource-url — Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+ * Resources.get-resource-url — Deprecated: use get-file to show or download a file for the signed-in user, get-public-url for a public file, or create-share-link to open a private one outside Valu. Returns {url}: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead. Fails when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file).
  */
 export interface ResourcesGetResourceUrlParams {
   /**
@@ -1140,12 +1189,31 @@ export interface ResourcesGetResourceUrlParams {
 }
 
 /**
+ * Resources.get-thumbnail — The downscaled picture itself. Fails with 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has none.
+ */
+export type ResourcesGetThumbnailResult = {file: Blob, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
+
+/**
+ * Resources.get-thumbnail — Reads a file's downscaled picture for the signed-in user, private files included, and returns the picture itself, not a URL: {file, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file)). Fails with 14001 when the file has no thumbnail: show a file-type icon instead. For a public file, get-public-url with thumbnailSize gives a plain URL.
+ */
+export interface ResourcesGetThumbnailParams {
+  /**
+   * The unique identifier of the resource.
+   */
+  resourceId: string;
+  /**
+   * The desired thumbnail size in pixels. Defaults to 256.
+   */
+  thumbnailSize?: number;
+}
+
+/**
  * Resources.get-thumbnail-url — The downscaled image's URL, and the decryption metadata an encrypted resource needs. Fails with code 14001 (`ERROR_CODES.THUMBNAIL_NOT_FOUND`) when the file has no thumbnail: a type the server does not make one for, or one not made yet.
  */
 export type ResourcesGetThumbnailUrlResult = {url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string};
 
 /**
- * Resources.get-thumbnail-url — Returns a thumbnail URL for a resource at the specified size.
+ * Resources.get-thumbnail-url — Deprecated: use get-thumbnail for a private file, or get-public-url with thumbnailSize for a public one. Returns a thumbnail URL for a resource at the specified size: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead.
  */
 export interface ResourcesGetThumbnailUrlParams {
   /**
@@ -1909,12 +1977,12 @@ export interface UsersSendConnectionRequestParams {
 }
 
 /**
- * Users.get-icon — The user's avatar as a signed image URL at the size asked for; empty when they have none. It expires: ask again rather than storing it.
+ * Users.get-icon — The user's avatar as a permanent, public image URL at the size asked for; empty when they have none.
  */
 export type UsersGetIconResult = {url: string};
 
 /**
- * Users.get-icon — Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.
+ * Users.get-icon — Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded.
  */
 export interface UsersGetIconParams {
   /**
@@ -5262,7 +5330,7 @@ export interface ValuServices {
    */
   Resources: {
     /**
-     * Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+     * Creates a share link: a URL that opens a PRIVATE file for anyone, signed in or not. It is the only way to show a private file outside Valu, and revoke-share-link ends it. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null. A file that is already public needs no token: the answer is its plain URL, with `shareToken` null and nothing to revoke.
      * @channel roomful
      * @scope resources:write
      */
@@ -5274,25 +5342,53 @@ export interface ValuServices {
      */
     generateBestViewUrl(params: ResourcesGenerateBestViewUrlParams): Promise<ValuAck<ResourcesGenerateBestViewUrlResult>>;
     /**
-     * Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
+     * Deprecated: use get-public-url, which checks that the file is public. Generates the direct API URL of a PUBLIC file without asking the server: a private file does not open at it.
+     * @deprecated Use get-public-url, which checks that the file is public.
      * @channel local
      * @scope resources:read
      */
     generateDirectPublicUrl(params: ResourcesGenerateDirectPublicUrlParams): Promise<ValuAck<ResourcesGenerateDirectPublicUrlResult>>;
     /**
-     * Generates a public preview URL for a resource.
+     * Deprecated: the same as get-page-url, whose name says what it is. Generates the URL of a file's page in Valu, which asks for a sign-in; it does not make the file public.
+     * @deprecated The same as get-page-url, whose name says what it is.
      * @channel local
      * @scope resources:read
      */
     generatePublicUrl(params: ResourcesGeneratePublicUrlParams): Promise<ValuAck<ResourcesGeneratePublicUrlResult>>;
     /**
-     * Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+     * Reads a file for the signed-in user, private ones included, and returns the file itself, not a URL: {file, name, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file), or save it). Nothing in the answer opens the file for anybody else. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). The whole file is loaded before the call answers, within its 30 seconds, so it is not for long videos. An encrypted file comes encrypted, with its encryption metadata.
+     * @channel roomful
+     * @scope resources:read
+     */
+    getFile(params: ResourcesGetFileParams): Promise<ValuAck<ResourcesGetFileResult>>;
+    /**
+     * The URL of a file's page in Valu: it never expires, asks for a sign-in, and checks access each time it is opened. Use it to send a Valu user to a file. It is not the file itself and shows nothing to somebody without access; for that use create-share-link.
+     * @channel local
+     * @scope resources:read
+     */
+    getPageUrl(params: ResourcesGetPageUrlParams): Promise<ValuAck<ResourcesGetPageUrlResult>>;
+    /**
+     * The permanent URL of a PUBLIC file, without a token: use it for anything anyone may see (an <img>, a link on an outside page). The server is asked first, and the call FAILS when the file is private (704) or does not exist (801), so a URL that would not open is never handed out. For a private file: create-share-link to open it outside Valu, get-file to show it to the signed-in user. Pass thumbnailSize for a downscaled picture of the file instead.
+     * @channel local
+     * @scope resources:read
+     */
+    getPublicUrl(params: ResourcesGetPublicUrlParams): Promise<ValuAck<ResourcesGetPublicUrlResult>>;
+    /**
+     * Deprecated: use get-file to show or download a file for the signed-in user, get-public-url for a public file, or create-share-link to open a private one outside Valu. Returns {url}: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead. Fails when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file).
+     * @deprecated Use get-file to show or download a file for the signed-in user, get-public-url for a public file, or create-share-link to open a private one outside Valu.
      * @channel roomful
      * @scope resources:read
      */
     getResourceUrl(params: ResourcesGetResourceUrlParams): Promise<ValuAck<ResourcesGetResourceUrlResult>>;
     /**
-     * Returns a thumbnail URL for a resource at the specified size.
+     * Reads a file's downscaled picture for the signed-in user, private files included, and returns the picture itself, not a URL: {file, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file)). Fails with 14001 when the file has no thumbnail: show a file-type icon instead. For a public file, get-public-url with thumbnailSize gives a plain URL.
+     * @channel roomful
+     * @scope resources:read
+     */
+    getThumbnail(params: ResourcesGetThumbnailParams): Promise<ValuAck<ResourcesGetThumbnailResult>>;
+    /**
+     * Deprecated: use get-thumbnail for a private file, or get-public-url with thumbnailSize for a public one. Returns a thumbnail URL for a resource at the specified size: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead.
+     * @deprecated Use get-thumbnail for a private file, or get-public-url with thumbnailSize for a public one.
      * @channel roomful
      * @scope resources:read
      */
@@ -5528,7 +5624,7 @@ export interface ValuServices {
      */
     sendConnectionRequest(params: UsersSendConnectionRequestParams): Promise<ValuAck<UsersSendConnectionRequestResult>>;
     /**
-     * Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.
+     * Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded.
      * @channel intent
      * @scope users:read
      * @mode embedded-served

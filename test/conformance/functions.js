@@ -579,6 +579,208 @@ export const CASES = [
 
   // --- Resources -----------------------------------------------------------
   {
+    key: 'Resources.get-page-url',
+    params: { resourceId: 'res/1' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.data.url, 'https://valu.test/preview/res%2F1');
+      assert.equal(calls.length, 0, 'a local function makes no call');
+    },
+  },
+  {
+    key: 'Resources.get-public-url',
+    name: 'a public file answers its permanent URL, asked as nobody',
+    params: { resourceId: ' res/1 ' },
+    http: { '/metadata/res%2F1': { json: { data: { id: 'res/1', metadata: { contentType: 'image/png' } } } } },
+    expect: ({ ack, fetch }) => {
+      assert.deepEqual(ack.data, { url: 'https://api.valu.test/api/v0/resource/res%2F1' });
+      assert.equal(fetch.puts[0].credentials, 'omit', 'the question is what a stranger may see');
+      assert.equal(fetch.puts[0].headers, undefined, 'and carries no session');
+    },
+  },
+  {
+    key: 'Resources.get-public-url',
+    name: 'thumbnailSize answers the picture\'s URL',
+    params: { resourceId: 'res-1', thumbnailSize: 512 },
+    http: { '/metadata/res-1': { json: { data: { id: 'res-1' } } } },
+    expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/thumbnail/512/res-1'),
+  },
+  {
+    key: 'Resources.get-public-url',
+    name: 'a private file fails with 704 and names what to use',
+    params: { resourceId: 'res-1' },
+    http: { '/metadata/res-1': { json: { error: { status: true, code: 704, message: 'No permissions' } } } },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.NO_PERMISSIONS);
+      assert.match(ack.error.message, /private/);
+      assert.match(ack.error.message, /createShareLink/);
+      assert.match(ack.error.message, /getFile/);
+    },
+  },
+  {
+    key: 'Resources.get-public-url',
+    name: 'an unknown file keeps the server\'s 801',
+    params: { resourceId: 'res-1' },
+    http: { '/metadata/res-1': { json: { error: { status: true, code: 801, message: 'Resource not found' } } } },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.RESOURCE_NOT_FOUND);
+      assert.equal(ack.error.message, 'Resource not found');
+    },
+  },
+  {
+    key: 'Resources.get-public-url',
+    name: 'no answer from the server is not "private"',
+    params: { resourceId: 'res-1' },
+    http: { '/metadata/res-1': 'down' },
+    expect: ({ ack }) => assert.equal(ack.error.code, ERROR_CODES.DISCONNECTED),
+  },
+  {
+    key: 'Resources.get-file',
+    name: 'answers the file itself, and no URL',
+    params: { resourceId: ' res-1 ' },
+    rpc: {
+      'resource:getResourceUrl': ok({ url: 'https://storage.valu.test/res-1?Signature=s', encryptionVersion: '', encryptionEpoch: 0, encryptionEpk: '' }),
+      'resource:get': ok({ resource: { id: 'res-1', title: 'Report', metadata: { fileName: 'report.pdf', contentType: 'application/pdf' } } }),
+    },
+    http: { 'storage.valu.test/res-1': { body: 'hello', type: 'application/pdf' } },
+    expect: ({ ack, calls, fetch }) => {
+      assert.deepEqual(calls.find((c) => c.ns === 'resource:getResourceUrl').data, { resourceId: 'res-1' });
+      assert.ok(ack.data.file instanceof Blob);
+      assert.equal(ack.data.name, 'report.pdf');
+      assert.equal(ack.data.contentType, 'application/pdf');
+      assert.equal(ack.data.size, 5);
+      assert.equal(JSON.stringify(ack).includes('storage.valu.test'), false, 'the storage URL never leaves');
+      assert.equal(fetch.puts[0].credentials, 'omit');
+    },
+  },
+  {
+    key: 'Resources.get-file',
+    name: 'an encrypted file keeps what it takes to decrypt it',
+    params: { resourceId: 'res-1' },
+    rpc: {
+      'resource:getResourceUrl': ok({ url: 'https://storage.valu.test/res-1', encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' }),
+      'resource:get': { error: { status: true, code: 704, message: 'No permissions' } },
+    },
+    http: { 'storage.valu.test/res-1': { body: 'xx', type: '' } },
+    expect: ({ ack }) => {
+      const { file, ...rest } = ack.data;
+      assert.equal(file.size, 2);
+      assert.deepEqual(rest, { name: '', contentType: '', size: 2, encryptionVersion: 'verus.v1', encryptionEpoch: 3, encryptionEpk: 'epk' });
+    },
+  },
+  {
+    key: 'Resources.get-file',
+    name: 'a file the user may not open fails with the server\'s code, and nothing is fetched',
+    params: { resourceId: 'res-1' },
+    rpc: {
+      'resource:getResourceUrl': { error: { status: true, code: 803, message: 'Room is private' } },
+      'resource:get': { error: { status: true, code: 803, message: 'Room is private' } },
+    },
+    expect: ({ ack, fetch }) => {
+      assert.equal(ack.error.code, ERROR_CODES.ROOM_IS_PRIVATE);
+      assert.equal(fetch.puts.length, 0);
+    },
+  },
+  {
+    key: 'Resources.get-file',
+    name: 'a failed download says so without the storage URL',
+    params: { resourceId: 'res-1' },
+    rpc: {
+      'resource:getResourceUrl': ok({ url: 'https://storage.valu.test/res-1?Signature=s' }),
+      'resource:get': ok({ resource: { id: 'res-1' } }),
+    },
+    http: { 'storage.valu.test/res-1': { status: 403 } },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.DISCONNECTED);
+      assert.equal(JSON.stringify(ack).includes('storage.valu.test'), false);
+    },
+  },
+  {
+    key: 'Resources.get-thumbnail',
+    name: 'answers the picture itself, 256 when no size is given',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:getThumbnailUrl': ok({ url: 'https://storage.valu.test/t-256' }) },
+    http: { 'storage.valu.test/t-256': { body: 'png', type: 'image/png' } },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { resourceId: 'res-1', thumbnailSize: 256 });
+      const { file, ...rest } = ack.data;
+      assert.ok(file instanceof Blob);
+      assert.deepEqual(rest, { contentType: 'image/png', size: 3 });
+    },
+  },
+  {
+    key: 'Resources.get-thumbnail',
+    name: 'a file with no thumbnail fails with 14001',
+    params: { resourceId: 'res-1', thumbnailSize: 64 },
+    rpc: { 'resource:getThumbnailUrl': { error: { status: true, code: 14001, message: 'Thumbnail not found' } } },
+    expect: ({ ack }) => assert.equal(ack.error.code, ERROR_CODES.THUMBNAIL_NOT_FOUND),
+  },
+  {
+    key: 'Resources.get-resource-url',
+    name: 'a public file answers its Valu URL, not the storage one',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:getResourceUrl': ok({ url: 'https://storage.valu.test/res-1?Signature=s' }) },
+    http: { '/metadata/res-1': { json: { data: { id: 'res-1' } } } },
+    expect: ({ ack }) => assert.deepEqual(ack.data, { url: 'https://api.valu.test/api/v0/resource/res-1' }),
+  },
+  {
+    key: 'Resources.get-thumbnail-url',
+    name: 'a public file\'s thumbnail answers its Valu URL, not the storage one',
+    params: { resourceId: 'res-1', thumbnailSize: 512 },
+    rpc: { 'resource:getThumbnailUrl': ok({ url: 'https://storage.valu.test/t-512' }) },
+    http: { '/metadata/res-1': { json: { data: { id: 'res-1' } } } },
+    expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/thumbnail/512/res-1'),
+  },
+  {
+    key: 'Resources.create-share-link',
+    name: 'a public file needs no token: its plain URL, and nothing is created',
+    params: { resourceId: 'res-1' },
+    rpc: {},
+    http: { '/metadata/res-1': { json: { data: { id: 'res-1' } } } },
+    expect: ({ ack, calls }) => {
+      assert.equal(calls.length, 0);
+      assert.deepEqual(ack.data, {
+        url: 'https://api.valu.test/api/v0/resource/res-1', shareToken: null, resourceId: 'res-1', createdBy: null, created: null, expires: null,
+      });
+    },
+  },
+  {
+    key: 'Resources.create-share-link',
+    name: 'a picture is linked through the proxy, which never shows a storage URL',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:createShareToken': ok({ token: { shareToken: 't-1', resourceId: 'res-1' } }) },
+    http: {
+      '/metadata/res-1?shareToken=t-1': { json: { data: { id: 'res-1', metadata: { contentType: 'image/png' } } } },
+      '/metadata/res-1': { json: { error: { status: true, code: 704, message: 'No permissions' } } },
+    },
+    expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/proxy/res-1?shareToken=t-1'),
+  },
+  ...['video/mp4', 'audio/mpeg', 'text/html', 'image/svg+xml', 'roomful#url'].map((contentType) => ({
+    key: 'Resources.create-share-link',
+    name: `${contentType} keeps the redirecting link`,
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:createShareToken': ok({ token: { shareToken: 't-1', resourceId: 'res-1' } }) },
+    http: {
+      '/metadata/res-1?shareToken=t-1': { json: { data: { id: 'res-1', metadata: { contentType } } } },
+      '/metadata/res-1': { json: { error: { status: true, code: 704, message: 'No permissions' } } },
+    },
+    expect: ({ ack }) => assert.equal(ack.data.url, 'https://api.valu.test/api/v0/resource/res-1?shareToken=t-1'),
+  })),
+  {
+    key: 'Resources.list-share-links',
+    name: 'links a picture through the proxy, its type read with a token that still works',
+    params: { resourceId: 'res-1' },
+    rpc: { 'resource:listShareTokens': ok({ tokens: [
+      { shareToken: 'old', resourceId: 'res-1', expires: '2020-01-01T00:00:00Z' },
+      { shareToken: 'live', resourceId: 'res-1' },
+    ] }) },
+    http: { '/metadata/res-1?shareToken=live': { json: { data: { id: 'res-1', metadata: { contentType: 'image/png' } } } } },
+    expect: ({ ack }) => assert.deepEqual(ack.data.links.map((l) => l.url), [
+      'https://api.valu.test/api/v0/resource/proxy/res-1?shareToken=old',
+      'https://api.valu.test/api/v0/resource/proxy/res-1?shareToken=live',
+    ]),
+  },
+  {
     key: 'Resources.generate-public-url',
     params: { resourceId: 'res-1' },
     rpc: {},
@@ -1320,7 +1522,7 @@ export const CASES = [
 export function caseEnvironment(testCase) {
   return {
     appState: testCase.appState === null ? null : new FakeAppState(testCase.appState ?? {}),
-    fetchImpl: fakeFetch(),
+    fetchImpl: fakeFetch({ answers: testCase.http }),
     config: CONFIG,
     now: NOW,
     applicationId: testCase.applicationId === null ? null : (testCase.applicationId ?? APPLICATION_ID),

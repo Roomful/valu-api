@@ -1,6 +1,6 @@
 # Getting a socket
 
-All 71 functions in this package run over one connection, the Roomful platform
+All 75 functions in this package run over one connection, the Roomful platform
 socket. There are exactly **two** ways to get one, and everything above them is
 the same code either way:
 

@@ -131,7 +131,7 @@ People: identity, connections, following.
 - `current` — The pointer returns the store's `baseUser`; the SDK resolves the socket's own id through `social:getUsersSimpleInfo`, because headless there is no store.
 - `get` — Same RPC (`social:getUsersSimpleInfo`). The pointer takes a bare string; the SDK takes `{userId}`.
 - `getMany` — The RPC accepts a list of ids; the declared `Users.get` only asks for one. A batch read is a Phase 3 candidate.
-- `getIcon` — The typed function answers `{url}`; the pointer answered the bare string.
+- `getIcon` — The typed function answers `{url}`; the pointer answered the bare string, a storage URL that expires.
 - `deleteFriend` — The manifest declares the four request transitions and not the removal, so an agent can connect people and cannot disconnect them.
 - `getFollowersCount` — Same RPC (`social:searchUserFollowers`), but the declared function answers a page of users; the count is in the response the SDK discards.
 
@@ -175,8 +175,8 @@ Resources: the record, its URLs, its thumbnails.
 | `getResourceUrl` | `{resourceId}` | The file's own URL, for the signed-in user. | ✅ same `Resources.get-resource-url` |
 | `listBotAvatars` | `{limit?}` | The network's allowed bot avatars. | ✅ same `Resources.list-bot-avatars` |
 
-- `getThumbnailUrl` — Same RPC (`resource:getThumbnailUrl`), decryption metadata included. A file with no thumbnail fails with 14001.
-- `getResourceUrl` — Same RPC (`resource:getResourceUrl`), decryption metadata included. A file the user may not open fails with 803, 704 or 801.
+- `getThumbnailUrl` — Deprecated there: use `Resources.get-thumbnail`, or `get-public-url` with `thumbnailSize` for a public file. Same RPC (`resource:getThumbnailUrl`), decryption metadata included. A file with no thumbnail fails with 14001.
+- `getResourceUrl` — Deprecated there: use `Resources.get-file`, `get-public-url` for a public file, or `create-share-link` to open a private one outside Valu. Same RPC (`resource:getResourceUrl`), decryption metadata included. A file the user may not open fails with 803, 704 or 801.
 
 ### network
 
@@ -380,7 +380,7 @@ Nothing but the application process can answer these: they open a dock or one of
 | `RoomZones.list-room-zones` | `{roomId, claimableOnly?}` | Every zone of a room: {status: "ok", zones}. Each zone carries id (the prop id), title, its box in room metres (x, z, rotY in degrees, width, depth, height, floorOffset), the two capabilities (call, claim) and its claim policy (settings.audience is "members" or "listed"). A room with no zones returns an empty list. |
 | `RoomZones.release-zone` | `{roomId, zoneId}` | Releases the signed-in user's own claim on a zone: {status: "ok"}. Starts a one-minute cooldown before the same user may claim that zone again. Releasing a zone somebody else holds is not possible here — a room owner uses assign-zone or the Spaces app. |
 | `RoomZones.zone-occupancy` | `{roomId}` | Who holds the room's claimable zones right now: {status: "ok", occupancy} keyed by zone id, each {claim, conflicts, stale}. `claim` is null when the zone is free, else {userId, claimedAt, source, doorPolicy, displayName, status}. `stale` means the occupant no longer has access to the room, so the zone is effectively free. `conflicts` are losing claims a moderator should clear. This reads the server every time — there is no push for prop invitations. |
-| `Users.get-icon` | `{userId, size?}` | Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it. |
+| `Users.get-icon` | `{userId, size?}` | Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded. |
 
 ### The Valu Guru server answers them, on its own socket — 34
 

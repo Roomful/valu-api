@@ -267,11 +267,25 @@ export class FakeAppState {
 /**
  * A bucket that accepts a PUT and records it. The upload pipeline's only
  * non-socket step, faked so no test opens a connection.
+ *
+ * `answers` scripts the platform's REST API and the bucket for the functions
+ * that read: `{[part of the URL]: {status?, json?, body?, type?} | 'down'}`.
  */
-export function fakeFetch({ status = 200 } = {}) {
+export function fakeFetch({ status = 200, answers = {} } = {}) {
   const puts = [];
   const impl = async (url, options) => {
-    puts.push({ url, method: options?.method, headers: options?.headers, body: options?.body });
+    puts.push({ url, method: options?.method, headers: options?.headers, body: options?.body, credentials: options?.credentials });
+    const part = Object.keys(answers).find((key) => String(url).includes(key));
+    if (part) {
+      const answer = answers[part];
+      if (answer === 'down') throw new TypeError('Failed to fetch');
+      const code = answer.status ?? 200;
+      return {
+        status: code, ok: code >= 200 && code < 300,
+        json: async () => answer.json,
+        blob: async () => new Blob([answer.body ?? ''], { type: answer.type ?? '' }),
+      };
+    }
     return { status, ok: status >= 200 && status < 300, text: async () => '' };
   };
   impl.puts = puts;

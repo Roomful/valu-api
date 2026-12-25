@@ -15,19 +15,19 @@ import { ServiceRegistry } from '../src/services/registry.js';
 
 test('the catalogue matches the parity target', () => {
   assert.deepEqual(catalogSummary(), {
-    total: 71,       // everything in the catalogue — all of it runnable here
-    roomful: 61,     // the Roomful platform socket, and the only one
+    total: 75,       // everything in the catalogue — all of it runnable here
+    roomful: 63,     // the Roomful platform socket, and the only one
     'app-state': 3,  // no RPC exists; the runtime supplies the state
-    local: 7,        // answered by the SDK itself
-    socket: 61,      // there is one socket; this is it
+    local: 9,        // answered by the SDK itself
+    socket: 63,      // there is one socket; this is it
     implemented: 32, // already server tools, exact name match
-    // WHO declared them. 70 is a fact about valusocial-web and must not move
+    // WHO declared them. 74 is a fact about valusocial-web and must not move
     // when this package adds a function; 1 is scripts/extensions.js.
-    declared: 70,
+    declared: 74,
     sdkDeclared: 1,
-    serviceFunctions: 71,
+    serviceFunctions: 75,
     applicationOnly: 83,
-    remaining: 39,
+    remaining: 43,
     serverOnly: 7,
   });
 });
@@ -37,7 +37,7 @@ test('every descriptor in the catalogue is a function this package can run', () 
   // runs this itself, given the connection its channel names. There is no
   // second kind of entry any more.
   assert.equal(SERVICE_FUNCTIONS.length, SERVICE_DESCRIPTORS.length);
-  assert.equal(SERVICE_FUNCTIONS.length, 71);
+  assert.equal(SERVICE_FUNCTIONS.length, 75);
   assert.equal(isServiceFunction('Users.current'), true);
   assert.equal(isServiceFunction('Users.teleport'), false);
 });
@@ -116,7 +116,7 @@ test('every manifest intent is either a function here or explicitly excluded', a
       assert.ok(findDescriptor(key) || excluded.has(key), `${key} is neither implemented nor excluded`);
     }
   }
-  assert.equal(declared, 153, "the app's manifest declares 153 intents");
+  assert.equal(declared, 157, "the app's manifest declares 157 intents");
 });
 
 test('an SDK-declared function is a service function with its provenance on it', () => {
@@ -129,7 +129,7 @@ test('an SDK-declared function is a service function with its provenance on it',
     assert.ok(d.description.length > 0, d.key);
   }
   // And the manifest's own count is untouched by it.
-  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 70);
+  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 74);
 });
 
 test('every service in the catalogue has at least one function', () => {
@@ -264,11 +264,11 @@ test('every declared function is implemented', async () => {
   const { serviceRegistry } = await import('../src/services/impl/index.js');
   const implemented = new Set(serviceRegistry.implemented());
 
-  assert.equal(SERVICE_DESCRIPTORS.length, 71, '61 socket + 3 app-state + 7 local');
+  assert.equal(SERVICE_DESCRIPTORS.length, 75, '63 socket + 3 app-state + 9 local');
 
   const missing = SERVICE_DESCRIPTORS.map((d) => d.key).filter((key) => !implemented.has(key));
   assert.deepEqual(missing, [], 'a declared function with no handler answers 501');
-  assert.equal(implemented.size, 71);
+  assert.equal(implemented.size, 75);
 });
 
 test('the channel says WHAT answers, and every function has one', () => {
@@ -277,8 +277,8 @@ test('the channel says WHAT answers, and every function has one', () => {
     assert.ok(d.channel in counts, `${d.key} has channel "${d.channel}"`);
     counts[d.channel]++;
   }
-  assert.deepEqual(counts, { roomful: 61, 'app-state': 3, local: 7 });
-  assert.equal(counts.roomful, 61, 'the socket functions');
+  assert.deepEqual(counts, { roomful: 63, 'app-state': 3, local: 9 });
+  assert.equal(counts.roomful, 63, 'the socket functions');
   assert.equal(findDescriptor('Users.get').channel, 'roomful');
 });
 

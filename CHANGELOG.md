@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.17.0 — 2026-12-25
+
+**A file has one right address, and the API says which.** Public: its plain URL. Private and
+opened outside Valu: a share link. Private and shown to the signed-in user: the file itself.
+Storage URLs, which open a file for anyone for weeks and cannot be revoked, are on their way out.
+
+### Added
+
+- **`valu.Resources.getPublicUrl({ resourceId, thumbnailSize? })`**: a public file's permanent URL.
+  The server is asked first: a private file fails with **704** and says what to use instead.
+- **`valu.Resources.getFile({ resourceId })`** and
+  **`getThumbnail({ resourceId, thumbnailSize? })`**: the file or its picture as a `Blob`, for the
+  signed-in user, private files included. The whole file is loaded within the call's 30 seconds, so
+  they are not for long videos. Inside Valu Social they need a site that runs 2.17.0.
+- **`valu.Resources.getPageUrl({ resourceId })`**: the file's page in Valu, which asks for a sign-in.
+
+### Changed
+
+- **`getResourceUrl` and `getThumbnailUrl` answer a permanent Valu URL for a public file.** For a
+  private one they still answer a storage URL; a later version will refuse instead.
+- **`createShareLink` on a public file creates nothing**: it answers the plain URL, with
+  `shareToken: null`.
+- **Share links no longer lead to a storage URL**, except those to video, audio, HTML and SVG.
+  Links already handed out keep working.
+- **`valu.Users.getIcon` answers a permanent URL** without a signature (on a Valu site that runs
+  this version).
+
+### Deprecated
+
+- `getResourceUrl` → `getFile`, `getPublicUrl` or `createShareLink`.
+- `getThumbnailUrl` → `getThumbnail`, or `getPublicUrl` with `thumbnailSize`.
+- `generatePublicUrl` → `getPageUrl`. It never made a file public.
+- `generateDirectPublicUrl` → `getPublicUrl`, which checks.
+
 ## 2.16.0 — 2026-12-24
 
 ### Added

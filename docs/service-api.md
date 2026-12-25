@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **71** of them, on **38** services, and the same
-71 are available from a Valu Social build, from a Node script, from a
+are **75** of them, on **38** services, and the same
+75 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -266,22 +266,57 @@ Read-only access to a user's public profile artifacts — Verus verifiable crede
 
 Low-level resource service for generating URLs (thumbnails, public links, direct downloads) for resources.
 
+| you want to | the file is | call | you get |
+|---|---|---|---|
+| show or link it anywhere | public | `getPublicUrl({ resourceId })` | a permanent URL, no token. Fails with 704 when the file is private |
+| open it outside Valu | private | `createShareLink({ resourceId, expires? })` | a URL with a `shareToken`; `revokeShareLink` ends it |
+| show or download it in your app | either | `getFile({ resourceId })`, `getThumbnail({ resourceId })` | the file as a `Blob`, not a URL |
+| send a Valu user to it | either | `getPageUrl({ resourceId })` | its page in Valu, which asks for a sign-in |
+
+Not sure whether a file is public? Call `getPublicUrl` and handle 704: the server decides, from the
+folder, room or community the file is in.
+
+```javascript
+const { data, error } = await valu.Resources.getFile({ resourceId });
+if (error) return showMessage(error.message);      // 704, 801, 803
+const src = URL.createObjectURL(data.file);        // <img src>, or <a href download={data.name}>
+// … and URL.revokeObjectURL(src) once it is no longer shown
+```
+
+A page elsewhere can show a public URL (`<img src>`), but its script may not be able to read it with
+`fetch`: use `getFile` for the bytes.
+
+A share link to a video, an audio file or an HTML or SVG page leads the browser on to a storage URL,
+and whoever opened it keeps that for up to 30 days after `revokeShareLink`. Links to other files do not.
+
 **Reads**
 
 - `valu.Resources.generateBestViewUrl({ resourceId })` → `{url: string}`
   Generates an optimized view URL for a resource.
   <sub>answered by the SDK</sub>
 - `valu.Resources.generateDirectPublicUrl({ resourceId })` → `{url: string}`
-  Generates the direct API URL of a PUBLIC file. It is not a check: a private file may not open at this URL. For a file that may be private use get-resource-url.
+  Deprecated: use get-public-url, which checks that the file is public. Generates the direct API URL of a PUBLIC file without asking the server: a private file does not open at it.
   <sub>answered by the SDK</sub>
 - `valu.Resources.generatePublicUrl({ resourceId })` → `{url: string}`
-  Generates a public preview URL for a resource.
+  Deprecated: the same as get-page-url, whose name says what it is. Generates the URL of a file's page in Valu, which asks for a sign-in; it does not make the file public.
+  <sub>answered by the SDK</sub>
+- `valu.Resources.getFile({ resourceId })` → `{file: Blob, name: string, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
+  Reads a file for the signed-in user, private ones included, and returns the file itself, not a URL: {file, name, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file), or save it). Nothing in the answer opens the file for anybody else. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). The whole file is loaded before the call answers, within its 30 seconds, so it is not for long videos. An encrypted file comes encrypted, with its encryption metadata.
+  <sub>Roomful socket</sub>
+- `valu.Resources.getPageUrl({ resourceId })` → `{url: string}`
+  The URL of a file's page in Valu: it never expires, asks for a sign-in, and checks access each time it is opened. Use it to send a Valu user to a file. It is not the file itself and shows nothing to somebody without access; for that use create-share-link.
+  <sub>answered by the SDK</sub>
+- `valu.Resources.getPublicUrl({ resourceId, thumbnailSize? })` → `{url: string}`
+  The permanent URL of a PUBLIC file, without a token: use it for anything anyone may see (an <img>, a link on an outside page). The server is asked first, and the call FAILS when the file is private (704) or does not exist (801), so a URL that would not open is never handed out. For a private file: create-share-link to open it outside Valu, get-file to show it to the signed-in user. Pass thumbnailSize for a downscaled picture of the file instead.
   <sub>answered by the SDK</sub>
 - `valu.Resources.getResourceUrl({ resourceId })` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
-  Returns the URL of a file itself, for the signed-in user: use it to open or download a file, private ones included. The server checks access on every call and the call FAILS when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file). Anyone holding the URL can open the file until it expires, so ask when the user opens the file and store the resourceId, never the URL. Returns {url}, plus encryption metadata for an encrypted file.
+  Deprecated: use get-file to show or download a file for the signed-in user, get-public-url for a public file, or create-share-link to open a private one outside Valu. Returns {url}: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead. Fails when the user may not open the file: 803 (its room is private), 704 (no permission), 801 (no such file).
+  <sub>Roomful socket</sub>
+- `valu.Resources.getThumbnail({ resourceId, thumbnailSize? })` → `{file: Blob, contentType: string, size: number, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
+  Reads a file's downscaled picture for the signed-in user, private files included, and returns the picture itself, not a URL: {file, contentType, size}, where `file` is a Blob (show it with URL.createObjectURL(file)). Fails with 14001 when the file has no thumbnail: show a file-type icon instead. For a public file, get-public-url with thumbnailSize gives a plain URL.
   <sub>Roomful socket</sub>
 - `valu.Resources.getThumbnailUrl({ resourceId, thumbnailSize? })` → `{url: string, encryptionVersion?: string, encryptionEpoch?: number, encryptionEpk?: string}`
-  Returns a thumbnail URL for a resource at the specified size.
+  Deprecated: use get-thumbnail for a private file, or get-public-url with thumbnailSize for a public one. Returns a thumbnail URL for a resource at the specified size: a permanent Valu URL when the file is public. For a private file it is still a storage URL that opens it for anyone until it expires; a later version will refuse instead.
   <sub>Roomful socket</sub>
 - `valu.Resources.listBotAvatars({ limit? }?)` → `{avatars: object[]}`
   Returns the network-allowed bot avatar collection (id, name, tags) from the shared bot-avatars directory. Avatars carrying the current network's denied tags (same modesty/policy filter as the user avatar picker) are excluded. Use a returned `id` as a 3D avatar resource id (e.g. an agent's avatarResourceId).
@@ -292,8 +327,8 @@ Low-level resource service for generating URLs (thumbnails, public links, direct
 
 **Writes**
 
-- `valu.Resources.createShareLink({ resourceId, expires? })` → `{url: string, shareToken: string, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}`
-  Creates a share link: a URL that opens the resource for anyone, signed in or not, whatever its belonging. Use it to make a file public on purpose (an image on an outside page, a link sent outside Valu); a resource's own URLs stop working outside the app once the file is private. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null.
+- `valu.Resources.createShareLink({ resourceId, expires? })` → `{url: string, shareToken: string|null, resourceId: string, createdBy: string|null, created: string|null, expires: string|null}`
+  Creates a share link: a URL that opens a PRIVATE file for anyone, signed in or not. It is the only way to show a private file outside Valu, and revoke-share-link ends it. Only someone who can edit the resource may create one. Returns {url, shareToken, resourceId, createdBy, created, expires}: hand out `url`. Without `expires` the link never expires, and `expires` in the answer is null. A file that is already public needs no token: the answer is its plain URL, with `shareToken` null and nothing to revoke.
   <sub>Roomful socket</sub>
 - `valu.Resources.revokeShareLink({ resourceId, shareToken })` → `void`
   Ends one share link of a resource: its URL stops opening the file from the next request, and it cannot be brought back. Other links of the resource keep working. Only someone who can edit the resource may revoke one; an unknown or already revoked token fails with 11007. Someone who opened the link before may still open the file for up to 30 days, at the storage URL the link led them to. Revoke only links you know: a link Valu Boards made for an attached file is how the rest of the board opens it.
@@ -414,7 +449,7 @@ User management service for getting current user info, looking up users by ID, s
   Search for users within existing connections (contacts, followers, or following). Use this to find a user ID when you only know their name and they are already in your network. To discover new users outside your network, use find-user instead.
   <sub>Roomful socket</sub>
 - `valu.Users.getIcon({ userId, size? })` → `{url: string}`
-  Returns a user's avatar as a signed image URL at the requested size ({url}), or an empty url when the user has no avatar. The URL expires, so ask again rather than storing it.
+  Returns the URL of a user's avatar at the requested size ({url}), or an empty url when the user has no avatar. Avatars are public: the URL is permanent, carries no token, and shows the current avatar whenever it is loaded.
   <sub>intent · inside Valu Social only; `not_available` at the app's own address</sub>
 
 **Writes**

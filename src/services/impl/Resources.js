@@ -1,9 +1,15 @@
 // ===========================================================================
-// Resources — 9 functions: 3 `local`, 6 `roomful`.
+// Resources — 13 functions: 5 `local`, 8 `roomful`.
 //
-// The three URL builders take no network at all: a resource's public links are
-// an origin plus its id, which is why the plan classes them local and why the
-// server can build them with no socket (valu-tools/resources.ts).
+// Which one opens a file, and for whom, is ../resourceFiles.js: `get-public-url`
+// for a public file, `create-share-link` for a private one outside Valu,
+// `get-file` and `get-thumbnail` for the signed-in user, `get-page-url` for its
+// page. `get-resource-url`, `get-thumbnail-url`, `generate-public-url` and
+// `generate-direct-public-url` are deprecated for those.
+//
+// The URL builders take no network at all: a resource's page is an origin plus
+// its id, which is why the plan classes them local and why the server can build
+// them with no socket (valu-tools/resources.ts).
 //
 // `get-thumbnail-url` is NOT one of them. A thumbnail exists only once the
 // server has made one, and it never makes one for some types (.doc, video), so
@@ -12,8 +18,12 @@
 // decryption metadata an encrypted resource needs, and a file with no
 // thumbnail fails the call with 14001 (ERROR_CODES.THUMBNAIL_NOT_FOUND).
 // ===========================================================================
-import { ok, rpc, str, list, limit, invalid } from './support.js';
+import { ok, fail, rpc, raw, str, list, limit, invalid, isAckError } from './support.js';
 import { RESOURCE_PREVIEW, RESOURCE_LINK } from '../../Config.js';
+import { ERROR_CODES } from '../../Errors.js';
+import {
+  checkedPublicUrl, downloadFile, fileAnswer, isPublicFile, publicFileUrl, readAsStranger, shareLinkUrl, sharedContentType,
+} from '../resourceFiles.js';
 
 const id = (value) => encodeURIComponent(String(value).trim());
 
@@ -41,9 +51,9 @@ function timeOf(value) {
 }
 
 /** The token the server made, and the URL to hand out. */
-export function shareLinkFrom(token, apiGate) {
+export function shareLinkFrom(token, apiGate, contentType) {
   return {
-    url: `${apiGate}/api/v0/resource/${encodeURIComponent(token.resourceId)}?shareToken=${encodeURIComponent(token.shareToken ?? '')}`,
+    url: shareLinkUrl(apiGate, token.resourceId, token.shareToken, contentType),
     shareToken: token.shareToken ?? '',
     resourceId: token.resourceId,
     createdBy: token.createdBy || null,
@@ -52,8 +62,59 @@ export function shareLinkFrom(token, apiGate) {
   };
 }
 
+/** What asking the server about a file as nobody takes. */
+const lookupOf = (ctx, resourceId) => ({ fetchImpl: ctx.fetchImpl, apiGate: ctx.config.apiGate, resourceId });
+
+/** `run()`'s data as an ack, and what it throws as the failed one. */
+const acked = (run) => run().then(ok, (error) => fail(error?.code ?? ERROR_CODES.DISCONNECTED, error?.message ?? String(error)));
+
+const isLive = (link) => !link.expires || Date.parse(link.expires) > Date.now();
+
+const sizeOf = (params) => Math.trunc(Number(params.thumbnailSize) || 256);
+
 export function register(registry) {
   registry
+    // Asks first: a URL that would not open is never handed out.
+    .define('Resources.get-public-url', async (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      return acked(async () => ({
+        url: await checkedPublicUrl({ ...lookupOf(ctx, resourceId), thumbnailSize: params.thumbnailSize, timeoutMs: ctx.timeoutMs }),
+      }));
+    })
+
+    // The bytes, not a URL: the server checks access and signs a storage URL,
+    // which is fetched here and goes no further. The name is the record's; a
+    // file whose record cannot be read still comes, without one.
+    .define('Resources.get-file', async (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      const [signed, record] = await Promise.all([
+        rpc(ctx, 'resource:getResourceUrl', { resourceId }),
+        raw(ctx, 'resource:get', { resource: resourceId }),
+      ]);
+      if (isAckError(signed)) return signed;
+      const resource = isAckError(record) ? null : record?.data?.resource;
+      return acked(async () => fileAnswer(
+        await downloadFile({ fetchImpl: ctx.fetchImpl, url: signed.data.url, timeoutMs: ctx.timeoutMs }),
+        signed.data,
+        { name: str(resource?.metadata?.fileName) || str(resource?.title), contentType: str(resource?.metadata?.contentType) },
+      ));
+    })
+
+    .define('Resources.get-thumbnail', async (params, ctx) => {
+      const resourceId = str(params.resourceId).trim();
+      if (!resourceId) return invalid('resourceId is required');
+      const signed = await rpc(ctx, 'resource:getThumbnailUrl', { resourceId, thumbnailSize: sizeOf(params) });
+      if (isAckError(signed)) return signed;
+      return acked(async () => fileAnswer(
+        await downloadFile({ fetchImpl: ctx.fetchImpl, url: signed.data.url, timeoutMs: ctx.timeoutMs }), signed.data,
+      ));
+    })
+
+    .define('Resources.get-page-url', (params, ctx) =>
+      ok({ url: `${ctx.config.webBase}/${RESOURCE_PREVIEW}/${id(params.resourceId)}` }))
+
     .define('Resources.generate-public-url', (params, ctx) =>
       ok({ url: `${ctx.config.webBase}/${RESOURCE_PREVIEW}/${id(params.resourceId)}` }))
 
@@ -63,47 +124,71 @@ export function register(registry) {
     .define('Resources.generate-direct-public-url', (params, ctx) =>
       ok({ url: `${ctx.config.apiGate}/api/v0/resource/${id(params.resourceId)}` }))
 
-    .define('Resources.get-thumbnail-url', (params, ctx) => {
+    // Deprecated. A public file answers its Valu URL; a private one still the
+    // storage URL, until the apps that ask for it have moved to `get-thumbnail`.
+    .define('Resources.get-thumbnail-url', async (params, ctx) => {
       const resourceId = str(params.resourceId).trim();
       if (!resourceId) return invalid('resourceId is required');
-      const thumbnailSize = Math.trunc(Number(params.thumbnailSize) || 256);
-      return rpc(ctx, 'resource:getThumbnailUrl', { resourceId, thumbnailSize });
+      const thumbnailSize = sizeOf(params);
+      const [ack, isPublic] = await Promise.all([
+        rpc(ctx, 'resource:getThumbnailUrl', { resourceId, thumbnailSize }),
+        isPublicFile(lookupOf(ctx, resourceId)),
+      ]);
+      if (isAckError(ack) || !isPublic) return ack;
+      return ok({ ...ack.data, url: publicFileUrl(ctx.config.apiGate, resourceId, thumbnailSize) });
     })
 
     // The file itself, for the signed-in user. The gate's address above opens
     // only a public file; this asks the server, which checks access and signs a
-    // URL. Its refusal (803, 704, 801) fails the call.
-    .define('Resources.get-resource-url', (params, ctx) => {
+    // URL. Its refusal (803, 704, 801) fails the call. Deprecated, as above.
+    .define('Resources.get-resource-url', async (params, ctx) => {
       const resourceId = str(params.resourceId).trim();
       if (!resourceId) return invalid('resourceId is required');
-      return rpc(ctx, 'resource:getResourceUrl', { resourceId });
+      const [ack, isPublic] = await Promise.all([
+        rpc(ctx, 'resource:getResourceUrl', { resourceId }),
+        isPublicFile(lookupOf(ctx, resourceId)),
+      ]);
+      if (isAckError(ack) || !isPublic) return ack;
+      return ok({ ...ack.data, url: publicFileUrl(ctx.config.apiGate, resourceId) });
     })
 
     // A share link: a URL that opens the resource for anyone, signed in or
     // not, whatever its belonging. The resource's own addresses stop working
     // outside the app once the file is private (the gate answers 704); this is
     // the deliberate way to make one public. Only someone who can edit the
-    // resource gets a token. Same answer as the app's ResourceService
+    // resource gets a token. A public file needs none, so none is made. Same
+    // answer as the app's ResourceService
     // (valusocial-web src/Services/Resources/shareLink.js).
-    .define('Resources.create-share-link', (params, ctx) => {
+    .define('Resources.create-share-link', async (params, ctx) => {
       const resourceId = str(params.resourceId).trim();
       if (!resourceId) return invalid('resourceId is required');
       const expires = shareExpiry(params.expires);
       if (expires === INVALID) {
         return invalid(`expires must be an ISO 8601 date-time, a Date or a Unix time in milliseconds, got ${JSON.stringify(params.expires)}`);
       }
-      return rpc(ctx, 'resource:createShareToken', expires ? { resourceId, expires } : { resourceId },
-        (data) => shareLinkFrom({ ...data.token, resourceId: data.token?.resourceId || resourceId }, ctx.config.apiGate));
+      const lookup = lookupOf(ctx, resourceId);
+      if (await readAsStranger(lookup).then(() => true, () => false)) {
+        return ok({
+          url: publicFileUrl(ctx.config.apiGate, resourceId), shareToken: null, resourceId, createdBy: null, created: null, expires: null,
+        });
+      }
+      const made = await rpc(ctx, 'resource:createShareToken', expires ? { resourceId, expires } : { resourceId });
+      if (isAckError(made)) return made;
+      const token = { ...made.data.token, resourceId: made.data.token?.resourceId || resourceId };
+      return ok(shareLinkFrom(token, ctx.config.apiGate, await sharedContentType({ ...lookup, shareToken: token.shareToken })));
     })
 
     // Every token of the file, as the links they open. Only someone who can edit
     // the resource gets them (704 otherwise).
-    .define('Resources.list-share-links', (params, ctx) => {
+    .define('Resources.list-share-links', async (params, ctx) => {
       const resourceId = str(params.resourceId).trim();
       if (!resourceId) return invalid('resourceId is required');
-      return rpc(ctx, 'resource:listShareTokens', { resourceId }, (data) => ({
-        links: list(data.tokens).map((token) => shareLinkFrom({ ...token, resourceId: token.resourceId || resourceId }, ctx.config.apiGate)),
-      }));
+      const ack = await rpc(ctx, 'resource:listShareTokens', { resourceId });
+      if (isAckError(ack)) return ack;
+      const tokens = list(ack.data.tokens).map((token) => ({ ...token, resourceId: token.resourceId || resourceId }));
+      const live = tokens.find((token) => isLive({ expires: timeOf(token.expires) }));
+      const contentType = live ? await sharedContentType({ ...lookupOf(ctx, resourceId), shareToken: live.shareToken }) : '';
+      return ok({ links: tokens.map((token) => shareLinkFrom(token, ctx.config.apiGate, contentType)) });
     })
 
     // The server refuses the token from the next request. A storage URL someone

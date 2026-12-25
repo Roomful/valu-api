@@ -10,7 +10,7 @@
 //
 //   local functions   run here, in the page (Http.*, Time.*, the resource URL
 //                     builders), at once, whatever the parent says
-//   a file's page     (`generatePublicUrl`, `generateBestViewUrl`) also built
+//   a file's page     (`getPageUrl`, `generateBestViewUrl`) also built
 //                     here, on the origin of the site that frames the app: the
 //                     page is Valu Social's, and each brand has its own domain.
 //                     Held for `api:ready`, which is what tells the origin
@@ -98,7 +98,9 @@ export const ROUTE_COMMANDS = Object.freeze({ push: 'pushRoute', replace: 'repla
 const ROUTE = Object.freeze({ key: 'route', mutates: false });
 
 /** The links to a page of the Valu site, as opposed to the API: they need the site's origin. */
-const SITE_LINKS = new Set(['Resources.generate-public-url', 'Resources.generate-best-view-url']);
+const SITE_LINKS = new Set([
+  'Resources.get-page-url', 'Resources.generate-public-url', 'Resources.generate-best-view-url',
+]);
 
 /** What an older Valu Social leaves a service function with: the answer embedded mode always gave. */
 const unserved = (descriptor) => errorAck(
