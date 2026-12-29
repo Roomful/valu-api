@@ -8,10 +8,10 @@ without `npm run check:generated` failing.
 
 | | count |
 |---|---|
-| functions in the catalogue | **75** |
-| — of them declared by the application's manifest | 74 |
+| functions in the catalogue | **80** |
+| — of them declared by the application's manifest | 79 |
 | — of them declared by this package (scripts/extensions.js) | 1 |
-| implemented in this package | **75** |
+| implemented in this package | **80** |
 | declared intents excluded (only the application can serve them) | **83** |
 | server tools with no declared intent | **7** |
 
@@ -23,7 +23,7 @@ and the one a caller has to satisfy before the call can work.
 
 | channel | count | what serves it |
 |---|---|---|
-| `roomful` | 63 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
+| `roomful` | 68 | the Roomful platform socket — `ValuSocket.emit(ns, payload)` |
 | `app-state` | 3 | no RPC exists; the runtime holding that state supplies it |
 | `local` | 9 | computed by the SDK |
 
@@ -43,9 +43,14 @@ and the one a caller has to satisfy before the call can work.
 | CMS | `resource-get` | `roomful` | read | `read-through` | — | implemented |
 | CMS | `resource-search` | `roomful` | read | `read-through` | — | implemented |
 | CMS | `resource-upload` | `roomful` | write | `none` | — | implemented |
+| Community | `create-comment` | `roomful` | write | `none` | — | implemented |
+| Community | `create-post` | `roomful` | write | `none` | — | implemented |
 | Community | `get-channels` | `roomful` | read | `read-through` | `service__Community__get_channels` | implemented |
+| Community | `get-comments` | `roomful` | read | `read-through` | — | implemented |
 | Community | `get-community-info` | `roomful` | read | `read-through` | `service__Community__get_community_info` | implemented |
+| Community | `get-post` | `roomful` | read | `read-through` | — | implemented |
 | Community | `get-posts` | `roomful` | read | `read-through` | `service__Community__get_posts` | implemented |
+| Community | `get-sub-channels` | `roomful` | read | `read-through` | — | implemented |
 | Community | `search-communities` | `roomful` | read | `read-through` | `service__Community__search_communities` | implemented |
 | Community | `search-my-communities` | `roomful` | read | `read-through` | — | implemented |
 | Developer | `create-application` | `app-state` | write | `none` | — | implemented |

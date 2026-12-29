@@ -7,7 +7,7 @@
 // is WHICH connection answers, and this package now has exactly one:
 //
 //   roomful     `ValuSocket.emit(ns, payload)` — the Roomful platform socket.
-//               61 functions: Users, Rooms, Community, Events, Groups,
+//               68 functions: Users, Rooms, Community, Events, Groups,
 //               Networks, TextChat, Cbac, Profile, CMS, ApplicationStorage,
 //               Resources.get-resource-url, Resources.get-thumbnail-url,
 //               Resources.create-share-link, Resources.list-share-links,
@@ -118,7 +118,12 @@ export const RETURNS = {
   'Community.search-my-communities': { type: '{communities: object[], nextCursor: string}', description: 'A page of the communities the caller joined or pinned, or their invitations; each with its entity tag.' },
   'Community.get-community-info': { type: '{community: object}', description: 'The community record; subscribes the caller as a side effect.' },
   'Community.get-channels': { type: '{communityId: string, channels: object[]}', description: 'The community\'s channels, each stamped with rootChannelId.' },
-  'Community.get-posts': { type: '{rootChannelId: string, messages: object[]}', description: 'A page of channel posts with engagement counts.' },
+  'Community.get-sub-channels': { type: '{rootChannelId: string, subChannels: object[]}', description: 'Every sub-channel of the channel, all levels in one list, each stamped with rootChannelId.' },
+  'Community.create-post': { type: '{communityId: string, rootChannelId: string, subChannelId?: string, messageId: string, createdAt: string}', description: 'The new post: its id, and where it is. `valu.Social.showPost` opens it with these.' },
+  'Community.get-posts': { type: '{rootChannelId: string, messages: object[]}', description: 'A page of channel posts with engagement counts, each stamped with commentCount.' },
+  'Community.get-post': { type: '{post: object}', description: 'The post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none.' },
+  'Community.get-comments': { type: '{comments: object[], commentCount: number, hasMore: boolean}', description: 'A page of the post\'s comments, oldest first, each stamped with commentId; commentCount is the total.' },
+  'Community.create-comment': { type: '{commentId: string, createdAt: string}', description: 'The comment that was added.' },
 
   // --- DataProvider --------------------------------------------------------
   'DataProvider.pick-single': { type: '{picked: object|null}', description: 'What the user chose, or null when they cancelled.' },

@@ -2,8 +2,8 @@
 # The service API
 
 Every service function this package offers, as the call you would write. There
-are **75** of them, on **38** services, and the same
-75 are available from a Valu Social build, from a Node script, from a
+are **80** of them, on **38** services, and the same
+80 are available from a Valu Social build, from a Node script, from a
 server-side agent and from an iframe application that has a socket — that is
 what makes them service functions.
 
@@ -132,17 +132,35 @@ Community service for browsing communities, listing channels, and loading posts 
 - `valu.Community.getChannels({ communityId, limit? })` → `{communityId: string, channels: object[]}`
   Lists channels within a specific community. Returns {communityId, channels[]} where each channel has channelId, rootChannelId (same as channelId — use this for entity tags), title, and other properties.
   <sub>Roomful socket</sub>
+- `valu.Community.getComments({ channelId, postId, limit?, afterCommentId? })` → `{comments: object[], commentCount: number, hasMore: boolean}`
+  Loads the comments of a post, oldest first. Returns {comments[], commentCount, hasMore}. Each comment has commentId, authorId, created, messageBody (Markdown), attachments and, when it answers another comment, replyMessage (that comment), among other fields. commentCount counts all the comments of the post, the newest included; the commentCount of the post itself follows a moment later. A comment that a moderator has blocked has isBlocked true and no text.
+  <sub>Roomful socket</sub>
 - `valu.Community.getCommunityInfo({ communityId })` → `{community: object}`
   Retrieves detailed information about a specific community by its ID.
   <sub>Roomful socket</sub>
+- `valu.Community.getPost({ channelId, postId })` → `{post: object}`
+  Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+  <sub>Roomful socket</sub>
 - `valu.Community.getPosts({ channelId, communityId?, subChannelId?, limit?, afterMessageId? })` → `{rootChannelId: string, messages: object[]}`
-  Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+  Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+  <sub>Roomful socket</sub>
+- `valu.Community.getSubChannels({ channelId })` → `{rootChannelId: string, subChannels: object[]}`
+  Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by "/"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId.
   <sub>Roomful socket</sub>
 - `valu.Community.searchCommunities({ query?, limit?, afterCommunityId? }?)` → `{communities: object[]}`
   Search for available communities. Returns community objects with communityId, name, description, and other properties.
   <sub>Roomful socket</sub>
 - `valu.Community.searchMyCommunities({ filter, query?, cursor?, size? })` → `{communities: object[], nextCursor: string}`
   Searches communities belonging to the current user within the current network — the communities they have joined, their pinned ones, or pending invitations. Use this when the user asks about their own communities (search-communities lists open ones anyone can join). Returns {communities[], nextCursor}; every community carries communityId, communityTitle, networkId and a ready-made entity link in its `tag` field (`@[community:communityId|Name]`) — paste that `tag` verbatim when linking to the community and NEVER assemble one from ids yourself. With filter "invites" each community also carries `invitation` ({invitationId, initiatorUserId, role, message, invitedAt}).
+  <sub>Roomful socket</sub>
+
+**Writes**
+
+- `valu.Community.createComment({ communityId, channelId, postId, body, replyToCommentId? })` → `{commentId: string, createdAt: string}`
+  Adds a comment to a post as the signed-in user, immediately. The user must have joined the community, and the post must not be blocked by a moderator; otherwise the call fails with code 704. Members can also comment in a channel where only admins or moderators post. Returns {commentId, createdAt}. Each call adds a new comment: if a call gets no answer, look for the comment with get-comments before calling again.
+  <sub>Roomful socket</sub>
+- `valu.Community.createPost({ communityId, channelId, title, subChannelId?, body?, resourceIds? })` → `{communityId: string, rootChannelId: string, subChannelId?: string, messageId: string, createdAt: string}`
+  Publishes a post in a community channel or sub-channel as the signed-in user, immediately and without the post editor. The user must have joined the community and be allowed to post in the channel; otherwise the call fails with code 704. Returns {communityId, rootChannelId, subChannelId?, messageId, createdAt}. Each call publishes a new post: if a call gets no answer, look for the post with get-posts before calling again.
   <sub>Roomful socket</sub>
 
 ## Developer

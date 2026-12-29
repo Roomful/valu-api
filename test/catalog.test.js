@@ -12,22 +12,23 @@ import { APPLICATION_INTENT_REASON } from '../src/services/catalog.generated.js'
 import { APPLICATION_ONLY, APPLICATION_ONLY_GROUPS } from '../scripts/bindings.js';
 import { toolDefinition, toolDefinitions } from '../src/services/toolDefs.js';
 import { ServiceRegistry } from '../src/services/registry.js';
+import { forDescriptor } from '../src/CallPolicy.js';
 
 test('the catalogue matches the parity target', () => {
   assert.deepEqual(catalogSummary(), {
-    total: 75,       // everything in the catalogue — all of it runnable here
-    roomful: 63,     // the Roomful platform socket, and the only one
+    total: 80,       // everything in the catalogue — all of it runnable here
+    roomful: 68,     // the Roomful platform socket, and the only one
     'app-state': 3,  // no RPC exists; the runtime supplies the state
     local: 9,        // answered by the SDK itself
-    socket: 63,      // there is one socket; this is it
+    socket: 68,      // there is one socket; this is it
     implemented: 32, // already server tools, exact name match
-    // WHO declared them. 74 is a fact about valusocial-web and must not move
+    // WHO declared them. 79 is a fact about valusocial-web and must not move
     // when this package adds a function; 1 is scripts/extensions.js.
-    declared: 74,
+    declared: 79,
     sdkDeclared: 1,
-    serviceFunctions: 75,
+    serviceFunctions: 80,
     applicationOnly: 83,
-    remaining: 43,
+    remaining: 48,
     serverOnly: 7,
   });
 });
@@ -37,7 +38,7 @@ test('every descriptor in the catalogue is a function this package can run', () 
   // runs this itself, given the connection its channel names. There is no
   // second kind of entry any more.
   assert.equal(SERVICE_FUNCTIONS.length, SERVICE_DESCRIPTORS.length);
-  assert.equal(SERVICE_FUNCTIONS.length, 75);
+  assert.equal(SERVICE_FUNCTIONS.length, 80);
   assert.equal(isServiceFunction('Users.current'), true);
   assert.equal(isServiceFunction('Users.teleport'), false);
 });
@@ -116,7 +117,7 @@ test('every manifest intent is either a function here or explicitly excluded', a
       assert.ok(findDescriptor(key) || excluded.has(key), `${key} is neither implemented nor excluded`);
     }
   }
-  assert.equal(declared, 157, "the app's manifest declares 157 intents");
+  assert.equal(declared, 162, "the app's manifest declares 162 intents");
 });
 
 test('an SDK-declared function is a service function with its provenance on it', () => {
@@ -129,7 +130,7 @@ test('an SDK-declared function is a service function with its provenance on it',
     assert.ok(d.description.length > 0, d.key);
   }
   // And the manifest's own count is untouched by it.
-  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 74);
+  assert.equal(listDescriptors({ declaredBy: 'manifest' }).length, 79);
 });
 
 test('every service in the catalogue has at least one function', () => {
@@ -264,11 +265,11 @@ test('every declared function is implemented', async () => {
   const { serviceRegistry } = await import('../src/services/impl/index.js');
   const implemented = new Set(serviceRegistry.implemented());
 
-  assert.equal(SERVICE_DESCRIPTORS.length, 75, '63 socket + 3 app-state + 9 local');
+  assert.equal(SERVICE_DESCRIPTORS.length, 80, '68 socket + 3 app-state + 9 local');
 
   const missing = SERVICE_DESCRIPTORS.map((d) => d.key).filter((key) => !implemented.has(key));
   assert.deepEqual(missing, [], 'a declared function with no handler answers 501');
-  assert.equal(implemented.size, 75);
+  assert.equal(implemented.size, 80);
 });
 
 test('the channel says WHAT answers, and every function has one', () => {
@@ -277,8 +278,8 @@ test('the channel says WHAT answers, and every function has one', () => {
     assert.ok(d.channel in counts, `${d.key} has channel "${d.channel}"`);
     counts[d.channel]++;
   }
-  assert.deepEqual(counts, { roomful: 63, 'app-state': 3, local: 9 });
-  assert.equal(counts.roomful, 63, 'the socket functions');
+  assert.deepEqual(counts, { roomful: 68, 'app-state': 3, local: 9 });
+  assert.equal(counts.roomful, 68, 'the socket functions');
   assert.equal(findDescriptor('Users.get').channel, 'roomful');
 });
 
@@ -363,4 +364,14 @@ test('revoking a share link is a write: never cached, never retried', () => {
   const d = findDescriptor('Resources.revoke-share-link');
   assert.equal(d.mutates, true);
   assert.deepEqual(d.scopes, ['resources:write']);
+});
+
+test('publishing a post or a comment is a write: never cached, never retried, so one call makes one', () => {
+  for (const key of ['Community.create-post', 'Community.create-comment']) {
+    const d = findDescriptor(key);
+    assert.equal(d.mutates, true, key);
+    assert.equal(d.cache.mode, 'none', key);
+    assert.deepEqual(d.scopes, ['community:write'], key);
+    assert.equal(forDescriptor(d).retries, 0, key);
+  }
 });

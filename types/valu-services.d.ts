@@ -447,6 +447,72 @@ export interface CMSPickResourceParams {
 }
 
 /**
+ * Community.create-comment — The comment that was added.
+ */
+export type CommunityCreateCommentResult = {commentId: string, createdAt: string};
+
+/**
+ * Community.create-comment — Adds a comment to a post as the signed-in user, immediately. The user must have joined the community, and the post must not be blocked by a moderator; otherwise the call fails with code 704. Members can also comment in a channel where only admins or moderators post. Returns {commentId, createdAt}. Each call adds a new comment: if a call gets no answer, look for the comment with get-comments before calling again.
+ */
+export interface CommunityCreateCommentParams {
+  /**
+   * The unique community identifier.
+   */
+  communityId: string;
+  /**
+   * The root channel ID of the post (use rootChannelId from get-posts or create-post result).
+   */
+  channelId: string;
+  /**
+   * The ID of the post: its messageId from get-posts or create-post result.
+   */
+  postId: string;
+  /**
+   * The text of the comment, in Markdown. It cannot be blank.
+   */
+  body: string;
+  /**
+   * The commentId of the comment that this one answers.
+   */
+  replyToCommentId?: string;
+}
+
+/**
+ * Community.create-post — The new post: its id, and where it is. `valu.Social.showPost` opens it with these.
+ */
+export type CommunityCreatePostResult = {communityId: string, rootChannelId: string, subChannelId?: string, messageId: string, createdAt: string};
+
+/**
+ * Community.create-post — Publishes a post in a community channel or sub-channel as the signed-in user, immediately and without the post editor. The user must have joined the community and be allowed to post in the channel; otherwise the call fails with code 704. Returns {communityId, rootChannelId, subChannelId?, messageId, createdAt}. Each call publishes a new post: if a call gets no answer, look for the post with get-posts before calling again.
+ */
+export interface CommunityCreatePostParams {
+  /**
+   * The unique community identifier.
+   */
+  communityId: string;
+  /**
+   * The root channel ID (use rootChannelId from get-channels result). For a sub-channel, pass the root channel here and the sub-channel in subChannelId.
+   */
+  channelId: string;
+  /**
+   * The title of the post. It cannot be blank.
+   */
+  title: string;
+  /**
+   * The sub-channel to post in (use subChannelId from get-sub-channels result). Omit it to post in the root channel.
+   */
+  subChannelId?: string;
+  /**
+   * The text of the post, in Markdown.
+   */
+  body?: string;
+  /**
+   * IDs of the files to attach, up to 16. First upload them with the CMS service's resource-upload, passing communityId and, as channelId, the channel or sub-channel you post in. A file from another place is refused with code 801, and a file that is already in another post with code 16020.
+   */
+  resourceIds?: string[];
+}
+
+/**
  * Community.get-channels — The community's channels, each stamped with rootChannelId.
  */
 export type CommunityGetChannelsResult = {communityId: string, channels: Record<string, any>[]};
@@ -466,6 +532,33 @@ export interface CommunityGetChannelsParams {
 }
 
 /**
+ * Community.get-comments — A page of the post's comments, oldest first, each stamped with commentId; commentCount is the total.
+ */
+export type CommunityGetCommentsResult = {comments: Record<string, any>[], commentCount: number, hasMore: boolean};
+
+/**
+ * Community.get-comments — Loads the comments of a post, oldest first. Returns {comments[], commentCount, hasMore}. Each comment has commentId, authorId, created, messageBody (Markdown), attachments and, when it answers another comment, replyMessage (that comment), among other fields. commentCount counts all the comments of the post, the newest included; the commentCount of the post itself follows a moment later. A comment that a moderator has blocked has isBlocked true and no text.
+ */
+export interface CommunityGetCommentsParams {
+  /**
+   * The root channel ID of the post (use rootChannelId from get-posts or create-post result).
+   */
+  channelId: string;
+  /**
+   * The ID of the post: its messageId from get-posts or create-post result.
+   */
+  postId: string;
+  /**
+   * Number of comments to return, up to 100. Defaults to 20.
+   */
+  limit?: number;
+  /**
+   * Pagination cursor — the commentId of the last comment from the previous page.
+   */
+  afterCommentId?: string;
+}
+
+/**
  * Community.get-community-info — The community record; subscribes the caller as a side effect.
  */
 export type CommunityGetCommunityInfoResult = {community: Record<string, any>};
@@ -481,12 +574,31 @@ export interface CommunityGetCommunityInfoParams {
 }
 
 /**
- * Community.get-posts — A page of channel posts with engagement counts.
+ * Community.get-post — The post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none.
+ */
+export type CommunityGetPostResult = {post: Record<string, any>};
+
+/**
+ * Community.get-post — Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+ */
+export interface CommunityGetPostParams {
+  /**
+   * The root channel ID of the post (use rootChannelId from get-posts or create-post result).
+   */
+  channelId: string;
+  /**
+   * The ID of the post: its messageId from get-posts or create-post result.
+   */
+  postId: string;
+}
+
+/**
+ * Community.get-posts — A page of channel posts with engagement counts, each stamped with commentCount.
  */
 export type CommunityGetPostsResult = {rootChannelId: string, messages: Record<string, any>[]};
 
 /**
- * Community.get-posts — Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+ * Community.get-posts — Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
  */
 export interface CommunityGetPostsParams {
   /**
@@ -509,6 +621,21 @@ export interface CommunityGetPostsParams {
    * Pagination cursor — ID of the last message from previous page.
    */
   afterMessageId?: string;
+}
+
+/**
+ * Community.get-sub-channels — Every sub-channel of the channel, all levels in one list, each stamped with rootChannelId.
+ */
+export type CommunityGetSubChannelsResult = {rootChannelId: string, subChannels: Record<string, any>[]};
+
+/**
+ * Community.get-sub-channels — Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by "/"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId.
+ */
+export interface CommunityGetSubChannelsParams {
+  /**
+   * The root channel ID (use rootChannelId from get-channels result).
+   */
+  channelId: string;
 }
 
 /**
@@ -5127,11 +5254,29 @@ export interface ValuServices {
    */
   Community: {
     /**
+     * Adds a comment to a post as the signed-in user, immediately. The user must have joined the community, and the post must not be blocked by a moderator; otherwise the call fails with code 704. Members can also comment in a channel where only admins or moderators post. Returns {commentId, createdAt}. Each call adds a new comment: if a call gets no answer, look for the comment with get-comments before calling again.
+     * @channel roomful
+     * @scope community:write
+     */
+    createComment(params: CommunityCreateCommentParams): Promise<ValuAck<CommunityCreateCommentResult>>;
+    /**
+     * Publishes a post in a community channel or sub-channel as the signed-in user, immediately and without the post editor. The user must have joined the community and be allowed to post in the channel; otherwise the call fails with code 704. Returns {communityId, rootChannelId, subChannelId?, messageId, createdAt}. Each call publishes a new post: if a call gets no answer, look for the post with get-posts before calling again.
+     * @channel roomful
+     * @scope community:write
+     */
+    createPost(params: CommunityCreatePostParams): Promise<ValuAck<CommunityCreatePostResult>>;
+    /**
      * Lists channels within a specific community. Returns {communityId, channels[]} where each channel has channelId, rootChannelId (same as channelId — use this for entity tags), title, and other properties.
      * @channel roomful
      * @scope community:read
      */
     getChannels(params: CommunityGetChannelsParams): Promise<ValuAck<CommunityGetChannelsResult>>;
+    /**
+     * Loads the comments of a post, oldest first. Returns {comments[], commentCount, hasMore}. Each comment has commentId, authorId, created, messageBody (Markdown), attachments and, when it answers another comment, replyMessage (that comment), among other fields. commentCount counts all the comments of the post, the newest included; the commentCount of the post itself follows a moment later. A comment that a moderator has blocked has isBlocked true and no text.
+     * @channel roomful
+     * @scope community:read
+     */
+    getComments(params: CommunityGetCommentsParams): Promise<ValuAck<CommunityGetCommentsResult>>;
     /**
      * Retrieves detailed information about a specific community by its ID.
      * @channel roomful
@@ -5139,11 +5284,23 @@ export interface ValuServices {
      */
     getCommunityInfo(params: CommunityGetCommunityInfoParams): Promise<ValuAck<CommunityGetCommunityInfoResult>>;
     /**
-     * Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+     * Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+     * @channel roomful
+     * @scope community:read
+     */
+    getPost(params: CommunityGetPostParams): Promise<ValuAck<CommunityGetPostResult>>;
+    /**
+     * Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
      * @channel roomful
      * @scope community:read
      */
     getPosts(params: CommunityGetPostsParams): Promise<ValuAck<CommunityGetPostsResult>>;
+    /**
+     * Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by "/"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId.
+     * @channel roomful
+     * @scope community:read
+     */
+    getSubChannels(params: CommunityGetSubChannelsParams): Promise<ValuAck<CommunityGetSubChannelsResult>>;
     /**
      * Search for available communities. Returns community objects with communityId, name, description, and other properties.
      * @channel roomful
