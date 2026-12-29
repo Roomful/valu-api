@@ -313,7 +313,7 @@ Source: `src/Services/Community/CommunityService.js`
 | `Community.get-comments` | {channelId, postId, limit?, afterCommentId?} | `{comments: object[], commentCount: number, hasMore: boolean}` | read | `socket` | `read-through` |
 | `Community.get-community-info` | {communityId} | `{community: object}` | read | `socket` | `read-through` |
 | `Community.get-post` | {channelId, postId} | `{post: object}` | read | `socket` | `read-through` |
-| `Community.get-posts` | {channelId, communityId?, subChannelId?, limit?, afterMessageId?} | `{rootChannelId: string, messages: object[]}` | read | `socket` | `read-through` |
+| `Community.get-posts` | {channelId, communityId?, subChannelId?, limit?, beforeMessageId?, afterMessageId?} | `{rootChannelId: string, messages: object[], hasMore: boolean}` | read | `socket` | `read-through` |
 | `Community.get-sub-channels` | {channelId} | `{rootChannelId: string, subChannels: object[]}` | read | `socket` | `read-through` |
 | `Community.search-communities` | {query?, limit?, afterCommunityId?} | `{communities: object[]}` | read | `socket` | `read-through` |
 | `Community.search-my-communities` | {filter, query?, cursor?, size?} | `{communities: object[], nextCursor: string}` | read | `socket` | `read-through` |
@@ -327,9 +327,9 @@ Source: `src/Services/Community/CommunityService.js`
 - **`Community.get-community-info`** `{communityId}` → `{community: object}`
   Retrieves detailed information about a specific community by its ID. Answers the community record; subscribes the caller as a side effect. *(cached 30s; scope `community:read`)*
 - **`Community.get-post`** `{channelId, postId}` → `{post: object}`
-  Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post. Answers the post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none. *(cached 30s; scope `community:read`)*
-- **`Community.get-posts`** `{channelId, communityId?, subChannelId?, limit?, afterMessageId?}` → `{rootChannelId: string, messages: object[]}`
-  Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately. Answers a page of channel posts with engagement counts, each stamped with commentCount. *(cached 30s; scope `community:read`)*
+  Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 11007 when the channel has no such post. Answers the post, stamped with commentCount. Fails with 11007 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none. *(cached 30s; scope `community:read`)*
+- **`Community.get-posts`** `{channelId, communityId?, subChannelId?, limit?, beforeMessageId?, afterMessageId?}` → `{rootChannelId: string, messages: object[], hasMore: boolean}`
+  Loads posts/messages in a specific channel or sub-channel, newest first. Returns {communityId?, rootChannelId, subChannelId?, messages[], hasMore}. While hasMore is true, call again with beforeMessageId to go on to older posts. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately. Answers a page of channel posts with engagement counts, newest first, each stamped with commentCount. *(cached 30s; scope `community:read`)*
 - **`Community.get-sub-channels`** `{channelId}` → `{rootChannelId: string, subChannels: object[]}`
   Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by "/"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId. Answers every sub-channel of the channel, all levels in one list, each stamped with rootChannelId. *(cached 30s; scope `community:read`)*
 - **`Community.search-communities`** `{query?, limit?, afterCommunityId?}` → `{communities: object[]}`
@@ -404,8 +404,9 @@ Source: `src/Services/Community/CommunityService.js`
 | `channelId` | `string` | yes | The root channel ID (use rootChannelId from get-channels result). |
 | `communityId` | `string` | no | The community ID. Pass this so the response echoes it back for entity tag construction. |
 | `subChannelId` | `string` | no | Sub-channel ID when loading posts from a nested channel. Use the subChannelId field from the app context sub-channel entry. |
-| `limit` | `number` | no | Number of posts to return. Defaults to 10. |
-| `afterMessageId` | `string` | no | Pagination cursor — ID of the last message from previous page. |
+| `limit` | `number` | no | Number of posts to return, up to 100. Defaults to 10. |
+| `beforeMessageId` | `string` | no | Pagination cursor — load the posts older than this one: the messageId of the last post from the previous page. |
+| `afterMessageId` | `string` | no | Load only posts newer than this one, for example to look for new posts. Not used together with beforeMessageId. |
 
 `Community.get-sub-channels`
 

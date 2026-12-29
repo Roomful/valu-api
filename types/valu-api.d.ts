@@ -275,10 +275,10 @@ declare module '@arkeytyp/valu-api' {
         RESOURCE_NOT_FOUND: 801;
         /** The platform's own code: the resource is in a room the user may not see. */
         ROOM_IS_PRIVATE: 803;
+        /** The platform's own code: the channel has no such post or comment (`Community.get-post`). */
+        MESSAGE_NOT_FOUND: 11007;
         /** The platform's own code: the file has no thumbnail (`Resources.get-thumbnail-url`). Show a file-type icon instead. */
         THUMBNAIL_NOT_FOUND: 14001;
-        /** The platform's own code: the channel has no such post or comment (`Community.get-post`). */
-        MESSAGE_NOT_FOUND: 17004;
     };
 
     export class ValuServiceError extends Error {

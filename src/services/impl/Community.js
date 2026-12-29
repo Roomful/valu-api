@@ -206,16 +206,19 @@ export function register(registry) {
       const channelId = str(params.channelId);
       const subChannelId = str(params.subChannelId);
       const communityId = str(params.communityId);
+      const before = str(params.beforeMessageId);
       const page = await listMessages(ctx, {
         channelId,
         subChannelId,
         limit: limit(params.limit, 10),
-        afterMessageId: str(params.afterMessageId),
+        ...(before ? { messageId: before, direction: 'before' } : { afterMessageId: str(params.afterMessageId) }),
       });
       if (isAckError(page)) return page;
       return ok({
         rootChannelId: channelId,
         messages: page.data.messages.map(withCommentCount),
+        // The server sets only the one of the direction it went.
+        hasMore: Boolean(page.data.hasPrevious || page.data.hasNext),
         // Echoed back so a caller can address the next page — and build an
         // entity link — without having kept the request.
         ...(communityId ? { communityId } : {}),

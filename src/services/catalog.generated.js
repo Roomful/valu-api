@@ -985,7 +985,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Community Service",
     "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
     "source": "src/Services/Community/CommunityService.js",
-    "description": "Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.",
+    "description": "Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 11007 when the channel has no such post.",
     "availability": [
       "developer"
     ],
@@ -1002,7 +1002,7 @@ export const SERVICE_DESCRIPTORS = [
     "channel": "roomful",
     "returns": {
       "type": "{post: object}",
-      "description": "The post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none."
+      "description": "The post, stamped with commentCount. Fails with 11007 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none."
     },
     "params": {
       "required": [
@@ -1033,7 +1033,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Community Service",
     "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
     "source": "src/Services/Community/CommunityService.js",
-    "description": "Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.",
+    "description": "Loads posts/messages in a specific channel or sub-channel, newest first. Returns {communityId?, rootChannelId, subChannelId?, messages[], hasMore}. While hasMore is true, call again with beforeMessageId to go on to older posts. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.",
     "availability": [
       "ai",
       "developer"
@@ -1050,8 +1050,8 @@ export const SERVICE_DESCRIPTORS = [
     },
     "channel": "roomful",
     "returns": {
-      "type": "{rootChannelId: string, messages: object[]}",
-      "description": "A page of channel posts with engagement counts, each stamped with commentCount."
+      "type": "{rootChannelId: string, messages: object[], hasMore: boolean}",
+      "description": "A page of channel posts with engagement counts, newest first, each stamped with commentCount."
     },
     "params": {
       "required": [
@@ -1075,12 +1075,17 @@ export const SERVICE_DESCRIPTORS = [
         {
           "name": "limit",
           "type": "number",
-          "description": "Number of posts to return. Defaults to 10."
+          "description": "Number of posts to return, up to 100. Defaults to 10."
+        },
+        {
+          "name": "beforeMessageId",
+          "type": "string",
+          "description": "Pagination cursor — load the posts older than this one: the messageId of the last post from the previous page."
         },
         {
           "name": "afterMessageId",
           "type": "string",
-          "description": "Pagination cursor — ID of the last message from previous page."
+          "description": "Load only posts newer than this one, for example to look for new posts. Not used together with beforeMessageId."
         }
       ]
     },
