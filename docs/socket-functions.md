@@ -366,7 +366,7 @@ Source: `src/Services/Community/CommunityService.js`
 | `title` | `string` | yes | The title of the post. It cannot be blank. |
 | `subChannelId` | `string` | no | The sub-channel to post in (use subChannelId from get-sub-channels result). Omit it to post in the root channel. |
 | `body` | `string` | no | The text of the post, in Markdown. |
-| `resourceIds` | `string[]` | no | IDs of the files to attach, up to 16. First upload them with the CMS service's resource-upload, passing communityId and, as channelId, the channel or sub-channel you post in. A file from another place is refused with code 801, and a file that is already in another post with code 16020. |
+| `resourceIds` | `string[]` | no | IDs of the files to attach, up to 16. First upload them with the CMS service's resource-upload, passing communityId and, as channelId, the channel or sub-channel you post in. A file from another place is refused with code 801. Use each file in one post only: when a post is deleted, its files go to the community's trash, also when another post uses them. |
 
 `Community.get-channels`
 

@@ -176,6 +176,11 @@ test('a file is anything that can name itself and produce bytes', async () => {
   assert.equal(read.contentType, 'image/png');
   assert.equal(read.bytes.length, 2);
 
+  // What a file input gives: `bytes` is a method of every File in current browsers (and in Node 22), not its data.
+  const picked = new File([new Uint8Array([1, 2, 3])], 'poster.png', { type: 'image/png' });
+  assert.equal(typeof picked.bytes, 'function');
+  assert.deepEqual(await readFile(picked), { fileName: 'poster.png', contentType: 'image/png', bytes: new Uint8Array([1, 2, 3]) });
+
   await assert.rejects(() => readFile({ name: 'empty', bytes: new Uint8Array() }), /is empty/);
   await assert.rejects(() => readFile({ name: 'no bytes' }), /carries no bytes/);
   await assert.rejects(
