@@ -1633,6 +1633,17 @@ export const CASES = [
   },
   {
     key: 'CMS.resource-upload',
+    name: 'a File the user picked in a browser, which has a method called `bytes`',
+    params: { files: [new File([new Uint8Array([1, 2, 3, 4])], 'picked.png', { type: 'image/png' })] },
+    rpc: UPLOAD,
+    expect: ({ ack, fetch }) => {
+      assert.deepEqual(ack.data.failed, []);
+      assert.deepEqual(ack.data.resolved, [{ id: 'res-new', fileName: 'picked.png' }]);
+      assert.equal(fetch.puts[0].headers['Content-Range'], 'bytes 0-3/4');
+    },
+  },
+  {
+    key: 'CMS.resource-upload',
     name: 'a prop scope stages then moves',
     params: { files: [FILE], roomId: 'r-1', propId: 'p-1' },
     rpc: { ...UPLOAD, 'room:changePropContent': ok({}) },

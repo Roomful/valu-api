@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.19.1 — 2026-12-29
+
+### Fixed
+
+- **`valu.CMS.resourceUpload` and `valu.ApplicationStorage.resourceUpload` upload files picked in a
+  current browser.** Every such file came back in `failed` as "is empty": a `File` now has a built-in
+  method called `bytes`, which was taken for its data. An app inside Valu Social needs a site that
+  runs 2.19.1.
+- `valu.Community.createPost` said that a file already in another post is refused. It is accepted, but
+  use each file in one post only: when a post is deleted, its files go to the community's trash, also
+  when another post uses them.
+
 ## 2.19.0 — 2026-12-29
 
 ### Added

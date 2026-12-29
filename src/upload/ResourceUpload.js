@@ -45,7 +45,8 @@ export async function readFile(file) {
   const fileName = String(file.name ?? file.fileName ?? 'file');
   const contentType = String(file.contentType ?? file.type ?? 'application/octet-stream');
 
-  let bytes = file.bytes;
+  // In current browsers `bytes` is a method of every File and Blob; only a plain object holds its data there.
+  let bytes = typeof file.bytes === 'function' ? null : file.bytes;
   if (!bytes && typeof file.arrayBuffer === 'function') bytes = await file.arrayBuffer();
   if (!bytes) throw new TypeError(`"${fileName}" carries no bytes and cannot produce any`);
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
