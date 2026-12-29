@@ -50,6 +50,18 @@ const ROOM_PROPS = {
   'asset:getPropAsset': (payload) => ok({ asset: { id: payload.assetId, tags: payload.assetId === 'a-2' ? ['Text'] : ['Frame'] } }),
 };
 
+/** What `community:getChannelInfoAndSubscribe` answers for a member of c-1, about its channel ch-1. */
+const communityChannel = ({ sourceString = 'communityChannel:roomful:c-1:ch-1', communityRole = 'Participant', writePolicy = 'All' } = {}) =>
+  ok({ channel: { channelId: 'ch-1', sourceString }, settings: { writePolicy }, communityRole });
+
+/** What `channel:listMessagesWithEngagement` answers for the channel ch-1 of c-1, or for the channel `channelSource` names. */
+const messages = (list, { channelSource = 'communityChannel:roomful:c-1:ch-1', ...page } = {}) =>
+  ok({ messages: list, hasNext: false, total: list?.length ?? 0, channelSource, ...page });
+
+/** The comments of the post m-1 are messages of the channel t-1. */
+const COMMENTS_SOURCE = 'communityPost:roomful:c-1:ch-1:m-1';
+const COMMENTS_CHANNEL = { 'channel:getThreadChannelForMessage': ok({ channel: { channelId: 't-1', sourceString: COMMENTS_SOURCE } }) };
+
 const PROP_SAVE = {
   'room:getProp': (payload) => ok({ prop: { id: payload.propId, title: 'old', customParams: {}, styleId: 's', panelId: 'pa' } }),
   'room:updateProp': ok({}),
@@ -396,13 +408,303 @@ export const CASES = [
     },
   },
   {
+    key: 'Community.get-sub-channels',
+    params: { channelId: 'ch-1' },
+    rpc: { 'channel:listSubChannels': ok({ subChannels: [
+      { channelId: 'ch-1', subChannelId: 's-1', title: 'Issues', parentSubChannelPath: '' },
+      { channelId: 'ch-1', subChannelId: 's-2', title: 'Issue 12', parentSubChannelPath: 's-1' },
+    ] }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { channelId: 'ch-1', parentSubChannelId: '', fetchNested: true }, 'every level in one call');
+      assert.equal(ack.data.rootChannelId, 'ch-1');
+      assert.deepEqual(
+        ack.data.subChannels.map((s) => [s.rootChannelId, s.subChannelId, s.parentSubChannelPath]),
+        [['ch-1', 's-1', ''], ['ch-1', 's-2', 's-1']],
+      );
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'publishes in a sub-channel what the post editor sends, and answers where the post is',
+    params: { communityId: 'c-1', channelId: 'ch-1', subChannelId: 's-1', title: 'Issue 12', body: '# Hello', resourceIds: ['r-1', 'r-2'] },
+    rpc: { 'community:getChannelInfoAndSubscribe': communityChannel(), 'channel:createMessage': ok({ message: { messageId: 'm-1', created: 't' } }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls.map((c) => c.ns), ['community:getChannelInfoAndSubscribe', 'channel:createMessage']);
+      assert.deepEqual(calls[0].data, { communityId: 'c-1', channelId: 'ch-1' });
+      assert.deepEqual(calls[1].data, {
+        channelId: 'ch-1', subChannelId: 's-1', messageTitle: 'Issue 12', messageBody: '# Hello', messageType: 0, attachmentIds: ['r-1', 'r-2'],
+      });
+      assert.deepEqual(ack.data, { communityId: 'c-1', rootChannelId: 'ch-1', subChannelId: 's-1', messageId: 'm-1', createdAt: 't' });
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'needs only a title: the root channel, no text and no files',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: 'Issue 12' },
+    rpc: { 'community:getChannelInfoAndSubscribe': communityChannel(), 'channel:createMessage': ok({ message: { messageId: 'm-1', created: 't' } }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[1].data, {
+        channelId: 'ch-1', subChannelId: '', messageTitle: 'Issue 12', messageBody: '', messageType: 0, attachmentIds: [],
+      });
+      assert.deepEqual(ack.data, { communityId: 'c-1', rootChannelId: 'ch-1', messageId: 'm-1', createdAt: 't' });
+    },
+  },
+  {
+    // channel:createMessage writes into any channel the user may write to, chats included.
+    key: 'Community.create-post',
+    name: 'a chat is refused, so community:write never writes into one',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: 'Issue 12' },
+    rpc: { 'community:getChannelInfoAndSubscribe': communityChannel({ sourceString: 'group:roomful:g-1' }) },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 1, 'nothing is written');
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'a channel of another community is refused',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: 'Issue 12' },
+    rpc: { 'community:getChannelInfoAndSubscribe': communityChannel({ sourceString: 'communityChannel:roomful:c-2:ch-1' }) },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 1, 'nothing is written');
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'someone who has not joined is refused, as in the app',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: 'Issue 12' },
+    rpc: { 'community:getChannelInfoAndSubscribe': communityChannel({ communityRole: '' }) },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.NO_PERMISSIONS);
+      assert.equal(calls.length, 1, 'nothing is written');
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'a blank title is refused before the socket',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: '  ' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
+    key: 'Community.create-post',
+    name: 'the server\'s refusal keeps its code, and the post is sent once',
+    params: { communityId: 'c-1', channelId: 'ch-1', title: 'Issue 12', resourceIds: ['elsewhere'] },
+    rpc: {
+      'community:getChannelInfoAndSubscribe': communityChannel(),
+      'channel:createMessage': { error: { status: true, code: 801, message: 'Resource not found' } },
+    },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.RESOURCE_NOT_FOUND);
+      assert.equal(calls.filter((c) => c.ns === 'channel:createMessage').length, 1);
+    },
+  },
+  {
     key: 'Community.get-posts',
     params: { channelId: 'ch-1', communityId: 'c-1' },
-    rpc: { 'channel:listMessagesWithEngagement': ok({ messages: [{ messageId: 'm-1' }] }) },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'm-2', threadChannelId: 't-2', threadMessageCount: 3 }, { messageId: 'm-1' }]) },
     expect: ({ ack, calls }) => {
       assert.equal(ack.data.rootChannelId, 'ch-1');
       assert.equal(ack.data.communityId, 'c-1');
       assert.equal(calls[0].data.limit, 10);
+      assert.deepEqual(ack.data.messages.map((m) => m.commentCount), [3, 0], 'the server sends no count before the first comment');
+      assert.equal(ack.data.messages[0].threadChannelId, 't-2', 'the server\'s own fields stay');
+    },
+  },
+  {
+    // How comments are read with 2.17 and older: by the id of their own channel.
+    key: 'Community.get-posts',
+    name: 'the comments of a post are listed by their own channel',
+    params: { channelId: 't-1' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'x-1', messageBody: 'Nice' }], { channelSource: COMMENTS_SOURCE }) },
+    expect: ({ ack }) => assert.equal(ack.data.messages[0].messageBody, 'Nice'),
+  },
+  ...['direct:u-1:u-2', 'group:roomful:g-1', 'communityAdmin:roomful:c-1', undefined].map((channelSource) => ({
+    key: 'Community.get-posts',
+    name: `answers for community channels only, not for ${channelSource?.split(':')[0] ?? 'a channel without a source'}`,
+    params: { channelId: 'ch-9' },
+    rpc: { 'channel:listMessagesWithEngagement': ok({ messages: [{ messageId: 'm-1', messageBody: 'hello' }], channelSource }) },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(ack.data, undefined);
+    },
+  })),
+  {
+    key: 'Community.get-post',
+    params: { channelId: 'ch-1', postId: 'm-1' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'm-1', messageTitle: 'Issue 12', threadMessageCount: 2 }]) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { channelId: 'ch-1', messageId: 'm-1', direction: 'single', limit: 1 });
+      assert.deepEqual(ack.data, { post: { messageId: 'm-1', messageTitle: 'Issue 12', threadMessageCount: 2, commentCount: 2 } });
+    },
+  },
+  {
+    // The server answers for an empty channel before it looks for the message.
+    key: 'Community.get-post',
+    name: 'an unknown post has one code, whether the channel has posts or none at all',
+    params: { channelId: 'ch-1', postId: 'm-9' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([]) },
+    expect: ({ ack }) => assert.equal(ack.error.code, ERROR_CODES.MESSAGE_NOT_FOUND),
+  },
+  {
+    key: 'Community.get-post',
+    name: 'answers for community channels only',
+    params: { channelId: 'ch-9', postId: 'm-1' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'm-1', messageBody: 'hello' }], { channelSource: 'direct:u-1:u-2' }) },
+    expect: ({ ack }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(ack.data, undefined);
+    },
+  },
+  {
+    key: 'Community.get-post',
+    name: 'a blank post id is refused before the socket',
+    params: { channelId: 'ch-1', postId: ' ' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
+    },
+  },
+  {
+    key: 'Community.get-comments',
+    name: 'lists oldest first what the server sends newest first',
+    params: { channelId: 'ch-1', postId: 'm-1' },
+    rpc: {
+      ...COMMENTS_CHANNEL,
+      'channel:listMessagesWithEngagement': messages(
+        [{ messageId: 'x-2', messageBody: 'Second' }, { messageId: 'x-1', messageBody: 'First' }],
+        { channelSource: COMMENTS_SOURCE, hasNext: true, total: 7 },
+      ),
+    },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls.map((c) => [c.ns, c.data]), [
+        ['channel:getThreadChannelForMessage', { channelId: 'ch-1', messageId: 'm-1' }],
+        ['channel:listMessagesWithEngagement', { channelId: 't-1', messageId: '', direction: 'after', limit: 20 }],
+      ]);
+      assert.deepEqual(ack.data, {
+        comments: [
+          { messageId: 'x-1', messageBody: 'First', commentId: 'x-1' },
+          { messageId: 'x-2', messageBody: 'Second', commentId: 'x-2' },
+        ],
+        commentCount: 7,
+        hasMore: true,
+      });
+    },
+  },
+  {
+    key: 'Community.get-comments',
+    name: 'the next page starts after the last comment, and a page has at most 100',
+    params: { channelId: 'ch-1', postId: 'm-1', afterCommentId: 'x-2', limit: 500 },
+    rpc: { ...COMMENTS_CHANNEL, 'channel:listMessagesWithEngagement': messages([], { channelSource: COMMENTS_SOURCE, total: 2 }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[1].data, { channelId: 't-1', messageId: 'x-2', direction: 'after', limit: 100 });
+      assert.deepEqual(ack.data, { comments: [], commentCount: 2, hasMore: false });
+    },
+  },
+  {
+    key: 'Community.get-comments',
+    name: 'a post nobody has commented on has an empty list',
+    params: { channelId: 'ch-1', postId: 'm-1' },
+    rpc: { ...COMMENTS_CHANNEL, 'channel:listMessagesWithEngagement': messages(null, { channelSource: COMMENTS_SOURCE }) },
+    expect: ({ ack }) => assert.deepEqual(ack.data, { comments: [], commentCount: 0, hasMore: false }),
+  },
+  {
+    key: 'Community.get-comments',
+    name: 'the replies below a post on a user\'s own page are not a community\'s comments',
+    params: { channelId: 'ch-9', postId: 'm-1' },
+    rpc: {
+      'channel:getThreadChannelForMessage': ok({ channel: { channelId: 't-9', sourceString: 'userPostThread:u-1:ch-9:m-1' } }),
+      'channel:listMessagesWithEngagement': messages([{ messageId: 'x-1' }], { channelSource: 'userPostThread:u-1:ch-9:m-1' }),
+    },
+    expect: ({ ack }) => assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS),
+  },
+  {
+    key: 'Community.get-comments',
+    name: 'the server\'s refusal keeps its code: a chat, an unknown post, no access',
+    params: { channelId: 'ch-9', postId: 'm-1' },
+    rpc: { 'channel:getThreadChannelForMessage': { error: { status: true, code: 17002, message: 'Invalid textchat source' } } },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, 17002);
+      assert.ok(calls.every((c) => c.ns === 'channel:getThreadChannelForMessage'), 'nothing is listed');
+    },
+  },
+  {
+    key: 'Community.create-comment',
+    name: 'adds the first comment of a post, in a channel where only admins post, and answers its id',
+    params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-1', body: 'Well written!' },
+    rpc: {
+      ...COMMENTS_CHANNEL,
+      'community:getChannelInfoAndSubscribe': communityChannel({ writePolicy: 'Admin' }),
+      'channel:listMessagesWithEngagement': messages([{ messageId: 'm-1' }]),
+      'channel:createMessage': ok({ message: { messageId: 'x-1', created: 't' } }),
+    },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls.map((c) => [c.ns, c.data]), [
+        ['community:getChannelInfoAndSubscribe', { communityId: 'c-1', channelId: 'ch-1' }],
+        ['channel:listMessagesWithEngagement', { channelId: 'ch-1', messageId: 'm-1', direction: 'single', limit: 1 }],
+        ['channel:getThreadChannelForMessage', { channelId: 'ch-1', messageId: 'm-1' }],
+        ['channel:createMessage', { channelId: 't-1', messageBody: 'Well written!', messageType: 0, replyMessageId: '' }],
+      ]);
+      assert.deepEqual(ack.data, { commentId: 'x-1', createdAt: 't' });
+    },
+  },
+  {
+    key: 'Community.create-comment',
+    name: 'answers another comment',
+    params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-1', body: 'Thanks!', replyToCommentId: 'x-1' },
+    rpc: {
+      ...COMMENTS_CHANNEL,
+      'community:getChannelInfoAndSubscribe': communityChannel(),
+      'channel:listMessagesWithEngagement': messages([{ messageId: 'm-1' }]),
+      'channel:createMessage': ok({ message: { messageId: 'x-2', created: 't' } }),
+    },
+    expect: ({ calls }) => assert.equal(calls.at(-1).data.replyMessageId, 'x-1'),
+  },
+  ...[
+    ['someone who has not joined', { communityRole: '' }, {}, ERROR_CODES.NO_PERMISSIONS],
+    ['a channel of another community', { sourceString: 'communityChannel:roomful:c-2:ch-1' }, {}, ERROR_CODES.INVALID_PARAMS],
+    ['a post that a moderator has blocked', {}, { isBlocked: true }, ERROR_CODES.NO_PERMISSIONS],
+  ].map(([who, channel, post, code]) => ({
+    key: 'Community.create-comment',
+    name: `refuses ${who}`,
+    params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-1', body: 'Hello' },
+    rpc: {
+      ...COMMENTS_CHANNEL,
+      'community:getChannelInfoAndSubscribe': communityChannel(channel),
+      'channel:listMessagesWithEngagement': messages([{ messageId: 'm-1', ...post }]),
+      'channel:createMessage': ok({ message: { messageId: 'x-1', created: 't' } }),
+    },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, code);
+      assert.ok(calls.every((c) => !['channel:getThreadChannelForMessage', 'channel:createMessage'].includes(c.ns)), 'nothing is written');
+    },
+  })),
+  {
+    key: 'Community.create-comment',
+    name: 'an unknown post keeps the server\'s code, and nothing is written',
+    params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-9', body: 'Hello' },
+    rpc: {
+      'community:getChannelInfoAndSubscribe': communityChannel(),
+      'channel:listMessagesWithEngagement': { error: { status: true, code: 17004, message: 'Textchat message not found' } },
+    },
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.MESSAGE_NOT_FOUND);
+      assert.equal(calls.at(-1).ns, 'channel:listMessagesWithEngagement');
+    },
+  },
+  {
+    key: 'Community.create-comment',
+    name: 'a blank text is refused before the socket',
+    params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-1', body: ' \n' },
+    rpc: {},
+    expect: ({ ack, calls }) => {
+      assert.equal(ack.error.code, ERROR_CODES.INVALID_PARAMS);
+      assert.equal(calls.length, 0);
     },
   },
 

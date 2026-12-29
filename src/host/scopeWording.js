@@ -37,6 +37,7 @@ export const SCOPE_WORDING = Object.freeze({
   'events:read': 'See your events and meetings.',
   'events:write': 'Create and change meetings in your calendar, and invite other people to them.',
   'community:read': 'Read communities, their channels and their posts.',
+  'community:write': 'Publish posts and comments as you in the communities you have joined.',
   'cbac:read': 'See badges and the access rules built on them, and find people who hold a badge.',
   'cms:read': 'Let you pick a file to give this app, and look through the files of a room, community, channel or folder the app names.',
   'cms:search': 'Search every file you can see in this network at any time, in your library and in rooms, communities and channels, and see their names, details and where they are.',

@@ -34,6 +34,16 @@ test('picking a file and searching every file the user may see are separate cons
   assert.match(SCOPE_DESCRIPTIONS['cms:search'], /rooms, communities and channels/);
 });
 
+test('publishing posts and comments asks for more than reading them', () => {
+  for (const action of ['get-sub-channels', 'get-posts', 'get-post', 'get-comments']) {
+    assert.equal(scopeOfServiceIntent('Community', action), 'community:read', action);
+  }
+  for (const action of ['create-post', 'create-comment']) {
+    assert.equal(scopeOfServiceIntent('Community', action), 'community:write', action);
+  }
+  assert.equal(TIER_OF['community:write'], 'consent');
+});
+
 test('what an app must never reach through a service intent has no scope', () => {
   for (const [service, action] of [
     ['UnityDialog', 'open'], ['Logging', 'get-logs'], ['AiGuru', 'get-chat-history'], ['WebSocket', 'send'],

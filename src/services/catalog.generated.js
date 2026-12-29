@@ -694,6 +694,135 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": null
   },
   {
+    "key": "Community.create-comment",
+    "service": "Community",
+    "action": "create-comment",
+    "fn": "create_comment",
+    "method": "createComment",
+    "toolName": "service__Community__create_comment",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Adds a comment to a post as the signed-in user, immediately. The user must have joined the community, and the post must not be blocked by a moderator; otherwise the call fails with code 704. Members can also comment in a channel where only admins or moderators post. Returns {commentId, createdAt}. Each call adds a new comment: if a call gets no answer, look for the comment with get-comments before calling again.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:write"
+    ],
+    "mutates": true,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{commentId: string, createdAt: string}",
+      "description": "The comment that was added."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "communityId",
+          "type": "string",
+          "description": "The unique community identifier."
+        },
+        {
+          "name": "channelId",
+          "type": "string",
+          "description": "The root channel ID of the post (use rootChannelId from get-posts or create-post result)."
+        },
+        {
+          "name": "postId",
+          "type": "string",
+          "description": "The ID of the post: its messageId from get-posts or create-post result."
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "description": "The text of the comment, in Markdown. It cannot be blank."
+        }
+      ],
+      "optional": [
+        {
+          "name": "replyToCommentId",
+          "type": "string",
+          "description": "The commentId of the comment that this one answers."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
+    "key": "Community.create-post",
+    "service": "Community",
+    "action": "create-post",
+    "fn": "create_post",
+    "method": "createPost",
+    "toolName": "service__Community__create_post",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Publishes a post in a community channel or sub-channel as the signed-in user, immediately and without the post editor. The user must have joined the community and be allowed to post in the channel; otherwise the call fails with code 704. Returns {communityId, rootChannelId, subChannelId?, messageId, createdAt}. Each call publishes a new post: if a call gets no answer, look for the post with get-posts before calling again.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:write"
+    ],
+    "mutates": true,
+    "cache": {
+      "mode": "none"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{communityId: string, rootChannelId: string, subChannelId?: string, messageId: string, createdAt: string}",
+      "description": "The new post: its id, and where it is. `valu.Social.showPost` opens it with these."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "communityId",
+          "type": "string",
+          "description": "The unique community identifier."
+        },
+        {
+          "name": "channelId",
+          "type": "string",
+          "description": "The root channel ID (use rootChannelId from get-channels result). For a sub-channel, pass the root channel here and the sub-channel in subChannelId."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "The title of the post. It cannot be blank."
+        }
+      ],
+      "optional": [
+        {
+          "name": "subChannelId",
+          "type": "string",
+          "description": "The sub-channel to post in (use subChannelId from get-sub-channels result). Omit it to post in the root channel."
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "description": "The text of the post, in Markdown."
+        },
+        {
+          "name": "resourceIds",
+          "type": "string[]",
+          "description": "IDs of the files to attach, up to 16. First upload them with the CMS service's resource-upload, passing communityId and, as channelId, the channel or sub-channel you post in. A file from another place is refused with code 801, and a file that is already in another post with code 16020."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Community.get-channels",
     "service": "Community",
     "action": "get-channels",
@@ -744,6 +873,65 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": "service__Community__get_channels"
   },
   {
+    "key": "Community.get-comments",
+    "service": "Community",
+    "action": "get-comments",
+    "fn": "get_comments",
+    "method": "getComments",
+    "toolName": "service__Community__get_comments",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Loads the comments of a post, oldest first. Returns {comments[], commentCount, hasMore}. Each comment has commentId, authorId, created, messageBody (Markdown), attachments and, when it answers another comment, replyMessage (that comment), among other fields. commentCount counts all the comments of the post, the newest included; the commentCount of the post itself follows a moment later. A comment that a moderator has blocked has isBlocked true and no text.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "read-through",
+      "ttlMs": 30000,
+      "key": "channelId"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{comments: object[], commentCount: number, hasMore: boolean}",
+      "description": "A page of the post's comments, oldest first, each stamped with commentId; commentCount is the total."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "channelId",
+          "type": "string",
+          "description": "The root channel ID of the post (use rootChannelId from get-posts or create-post result)."
+        },
+        {
+          "name": "postId",
+          "type": "string",
+          "description": "The ID of the post: its messageId from get-posts or create-post result."
+        }
+      ],
+      "optional": [
+        {
+          "name": "limit",
+          "type": "number",
+          "description": "Number of comments to return, up to 100. Defaults to 20."
+        },
+        {
+          "name": "afterCommentId",
+          "type": "string",
+          "description": "Pagination cursor — the commentId of the last comment from the previous page."
+        }
+      ]
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Community.get-community-info",
     "service": "Community",
     "action": "get-community-info",
@@ -788,6 +976,54 @@ export const SERVICE_DESCRIPTORS = [
     "implementedBy": "service__Community__get_community_info"
   },
   {
+    "key": "Community.get-post",
+    "service": "Community",
+    "action": "get-post",
+    "fn": "get_post",
+    "method": "getPost",
+    "toolName": "service__Community__get_post",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "read-through",
+      "ttlMs": 30000,
+      "key": "channelId"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{post: object}",
+      "description": "The post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "channelId",
+          "type": "string",
+          "description": "The root channel ID of the post (use rootChannelId from get-posts or create-post result)."
+        },
+        {
+          "name": "postId",
+          "type": "string",
+          "description": "The ID of the post: its messageId from get-posts or create-post result."
+        }
+      ],
+      "optional": []
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
+  },
+  {
     "key": "Community.get-posts",
     "service": "Community",
     "action": "get-posts",
@@ -797,7 +1033,7 @@ export const SERVICE_DESCRIPTORS = [
     "serviceTitle": "Community Service",
     "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
     "source": "src/Services/Community/CommunityService.js",
-    "description": "Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.",
+    "description": "Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.",
     "availability": [
       "ai",
       "developer"
@@ -815,7 +1051,7 @@ export const SERVICE_DESCRIPTORS = [
     "channel": "roomful",
     "returns": {
       "type": "{rootChannelId: string, messages: object[]}",
-      "description": "A page of channel posts with engagement counts."
+      "description": "A page of channel posts with engagement counts, each stamped with commentCount."
     },
     "params": {
       "required": [
@@ -851,6 +1087,49 @@ export const SERVICE_DESCRIPTORS = [
     "sdkParams": [],
     "declaredBy": "manifest",
     "implementedBy": "service__Community__get_posts"
+  },
+  {
+    "key": "Community.get-sub-channels",
+    "service": "Community",
+    "action": "get-sub-channels",
+    "fn": "get_sub_channels",
+    "method": "getSubChannels",
+    "toolName": "service__Community__get_sub_channels",
+    "serviceTitle": "Community Service",
+    "serviceDescription": "Community service for browsing communities, listing channels, and loading posts within channels.",
+    "source": "src/Services/Community/CommunityService.js",
+    "description": "Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by \"/\"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId.",
+    "availability": [
+      "developer"
+    ],
+    "permissions": [],
+    "scopes": [
+      "community:read"
+    ],
+    "mutates": false,
+    "cache": {
+      "mode": "read-through",
+      "ttlMs": 30000,
+      "key": "channelId"
+    },
+    "channel": "roomful",
+    "returns": {
+      "type": "{rootChannelId: string, subChannels: object[]}",
+      "description": "Every sub-channel of the channel, all levels in one list, each stamped with rootChannelId."
+    },
+    "params": {
+      "required": [
+        {
+          "name": "channelId",
+          "type": "string",
+          "description": "The root channel ID (use rootChannelId from get-channels result)."
+        }
+      ],
+      "optional": []
+    },
+    "sdkParams": [],
+    "declaredBy": "manifest",
+    "implementedBy": null
   },
   {
     "key": "Community.search-communities",

@@ -304,7 +304,7 @@ test('a post that fails shows an error and leaves the window open', () => {
 
 const CONSENT_SCOPES = [
   'users:write', 'rooms:read', 'rooms:write', 'textchat:read', 'textchat:write', 'groups:read', 'groups:write',
-  'events:read', 'events:write', 'community:read', 'cbac:read', 'cms:read', 'cms:search', 'cms:write', 'resources:write',
+  'events:read', 'events:write', 'community:read', 'community:write', 'cbac:read', 'cms:read', 'cms:search', 'cms:write', 'resources:write',
   'commerce:read', 'commerce:write', 'commerce:sell',
   'networks:write', 'videochat:read', 'videochat:write', 'hubs:read', 'hubs:write', 'valuguru:write',
 ];
@@ -333,6 +333,8 @@ test('the sentences say the strongest thing their scope allows, and promise noth
   // textchat:write reaches any user, and the agent writes to the user unasked
   assert.match(said('textchat:write'), /to any user as you/);
   assert.match(said('textchat:write'), /agent message you directly/);
+  // community:write publishes under the user's own name
+  assert.match(said('community:write'), /Publish posts and comments as you/);
   // events:write invites other people
   assert.match(said('events:write'), /meetings/);
   assert.match(said('events:write'), /invite other people to them/);

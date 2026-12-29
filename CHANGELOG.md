@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.18.0 — 2026-12-29
+
+### Added
+
+- **`valu.Community.createPost({ communityId, channelId, title, body?, subChannelId?, resourceIds? })`**
+  publishes a post as the signed-in user and answers its `messageId`, without the post editor that
+  `valu.Social.createPost` opens. The channel's "who can post" setting applies, and the user must
+  have joined the community (**704** otherwise). Upload files first with `valu.CMS.resourceUpload`,
+  passing `communityId` and, as `channelId`, the channel or sub-channel of the post. Each call makes
+  a new post and is never repeated for you: after a timeout, look with `getPosts` before calling again.
+- **`valu.Community.createComment({ communityId, channelId, postId, body, replyToCommentId? })`** adds
+  a comment to a post as the signed-in user and answers its `commentId`. The user must have joined the
+  community (**704** otherwise). "Who can post" does not apply to comments. Like `createPost`, it is
+  never repeated for you.
+- **`valu.Community.getComments({ channelId, postId, limit?, afterCommentId? })`**: the comments of any
+  post, oldest first, with `commentCount` and `hasMore`. It needs `community:read` only, no chat scope.
+  As with other reads, the answer is kept for 30 seconds, or until the app adds a comment. To ask
+  again sooner: `valu.invoke('Community.getComments', params, { bypassCache: true })`.
+- **`valu.Community.getPost({ channelId, postId })`**: one post by its id. Fails with **17004**
+  (`ERROR_CODES.MESSAGE_NOT_FOUND`, new) when the channel has no such post.
+- **`valu.Community.getSubChannels({ channelId })`**: every sub-channel of a channel, all levels.
+- **`community:write`**, a new consent, asked once per app: "Publish posts and comments as you in the
+  communities you have joined." An app inside Valu Social needs a site that runs 2.18.0 for these
+  functions.
+
+### Changed
+
+- **Each post of `valu.Community.getPosts` has a `commentCount`**, 0 when it has no comments.
+- **`getPosts` answers for community channels only**: channels of posts, and the comments of a post.
+  Any other channel fails with **400**.
+
 ## 2.17.0 — 2026-12-25
 
 **A file has one right address, and the API says which.** Public: its plain URL. Private and

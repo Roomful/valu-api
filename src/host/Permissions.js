@@ -71,6 +71,7 @@ export const TIER_OF = Object.freeze({
   'events:read': 'consent',
   'events:write': 'consent',
   'community:read': 'consent',
+  'community:write': 'consent',
   'cbac:read': 'consent',
   'cms:read': 'consent',
   'cms:search': 'consent',
