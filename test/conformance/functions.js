@@ -56,7 +56,7 @@ const communityChannel = ({ sourceString = 'communityChannel:roomful:c-1:ch-1', 
 
 /** What `channel:listMessagesWithEngagement` answers for the channel ch-1 of c-1, or for the channel `channelSource` names. */
 const messages = (list, { channelSource = 'communityChannel:roomful:c-1:ch-1', ...page } = {}) =>
-  ok({ messages: list, hasNext: false, total: list?.length ?? 0, channelSource, ...page });
+  ok({ messages: list, hasPrevious: false, hasNext: false, total: list?.length ?? 0, channelSource, ...page });
 
 /** The comments of the post m-1 are messages of the channel t-1. */
 const COMMENTS_SOURCE = 'communityPost:roomful:c-1:ch-1:m-1';
@@ -513,6 +513,27 @@ export const CASES = [
       assert.equal(calls[0].data.limit, 10);
       assert.deepEqual(ack.data.messages.map((m) => m.commentCount), [3, 0], 'the server sends no count before the first comment');
       assert.equal(ack.data.messages[0].threadChannelId, 't-2', 'the server\'s own fields stay');
+      assert.equal(ack.data.hasMore, false);
+    },
+  },
+  {
+    key: 'Community.get-posts',
+    name: 'goes back to older posts from the last one the caller has, in a sub-channel too',
+    params: { channelId: 'ch-1', subChannelId: 's-1', limit: 500, beforeMessageId: 'm-5', afterMessageId: 'm-1' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'm-4' }], { hasPrevious: true }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { channelId: 'ch-1', subChannelId: 's-1', limit: 100, messageId: 'm-5', direction: 'before' });
+      assert.equal(ack.data.hasMore, true);
+    },
+  },
+  {
+    key: 'Community.get-posts',
+    name: 'afterMessageId still loads newer posts, and hasMore is then about those',
+    params: { channelId: 'ch-1', afterMessageId: 'm-1' },
+    rpc: { 'channel:listMessagesWithEngagement': messages([{ messageId: 'm-2' }], { hasNext: true }) },
+    expect: ({ ack, calls }) => {
+      assert.deepEqual(calls[0].data, { channelId: 'ch-1', subChannelId: '', limit: 10, afterMessageId: 'm-1' });
+      assert.equal(ack.data.hasMore, true);
     },
   },
   {
@@ -690,7 +711,7 @@ export const CASES = [
     params: { communityId: 'c-1', channelId: 'ch-1', postId: 'm-9', body: 'Hello' },
     rpc: {
       'community:getChannelInfoAndSubscribe': communityChannel(),
-      'channel:listMessagesWithEngagement': { error: { status: true, code: 17004, message: 'Textchat message not found' } },
+      'channel:listMessagesWithEngagement': { error: { status: true, code: 11007, message: 'Item not found' } },
     },
     expect: ({ ack, calls }) => {
       assert.equal(ack.error.code, ERROR_CODES.MESSAGE_NOT_FOUND);

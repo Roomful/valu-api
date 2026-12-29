@@ -574,12 +574,12 @@ export interface CommunityGetCommunityInfoParams {
 }
 
 /**
- * Community.get-post — The post, stamped with commentCount. Fails with 17004 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none.
+ * Community.get-post — The post, stamped with commentCount. Fails with 11007 (`ERROR_CODES.MESSAGE_NOT_FOUND`) when there is none.
  */
 export type CommunityGetPostResult = {post: Record<string, any>};
 
 /**
- * Community.get-post — Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+ * Community.get-post — Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 11007 when the channel has no such post.
  */
 export interface CommunityGetPostParams {
   /**
@@ -593,12 +593,12 @@ export interface CommunityGetPostParams {
 }
 
 /**
- * Community.get-posts — A page of channel posts with engagement counts, each stamped with commentCount.
+ * Community.get-posts — A page of channel posts with engagement counts, newest first, each stamped with commentCount.
  */
-export type CommunityGetPostsResult = {rootChannelId: string, messages: Record<string, any>[]};
+export type CommunityGetPostsResult = {rootChannelId: string, messages: Record<string, any>[], hasMore: boolean};
 
 /**
- * Community.get-posts — Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+ * Community.get-posts — Loads posts/messages in a specific channel or sub-channel, newest first. Returns {communityId?, rootChannelId, subChannelId?, messages[], hasMore}. While hasMore is true, call again with beforeMessageId to go on to older posts. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
  */
 export interface CommunityGetPostsParams {
   /**
@@ -614,11 +614,15 @@ export interface CommunityGetPostsParams {
    */
   subChannelId?: string;
   /**
-   * Number of posts to return. Defaults to 10.
+   * Number of posts to return, up to 100. Defaults to 10.
    */
   limit?: number;
   /**
-   * Pagination cursor — ID of the last message from previous page.
+   * Pagination cursor — load the posts older than this one: the messageId of the last post from the previous page.
+   */
+  beforeMessageId?: string;
+  /**
+   * Load only posts newer than this one, for example to look for new posts. Not used together with beforeMessageId.
    */
   afterMessageId?: string;
 }
@@ -5284,13 +5288,13 @@ export interface ValuServices {
      */
     getCommunityInfo(params: CommunityGetCommunityInfoParams): Promise<ValuAck<CommunityGetCommunityInfoResult>>;
     /**
-     * Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+     * Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 11007 when the channel has no such post.
      * @channel roomful
      * @scope community:read
      */
     getPost(params: CommunityGetPostParams): Promise<ValuAck<CommunityGetPostResult>>;
     /**
-     * Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+     * Loads posts/messages in a specific channel or sub-channel, newest first. Returns {communityId?, rootChannelId, subChannelId?, messages[], hasMore}. While hasMore is true, call again with beforeMessageId to go on to older posts. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
      * @channel roomful
      * @scope community:read
      */

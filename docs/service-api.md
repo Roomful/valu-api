@@ -139,10 +139,10 @@ Community service for browsing communities, listing channels, and loading posts 
   Retrieves detailed information about a specific community by its ID.
   <sub>Roomful socket</sub>
 - `valu.Community.getPost({ channelId, postId })` → `{post: object}`
-  Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 17004 when the channel has no such post.
+  Loads one post by its ID. Returns {post}, with the same fields as a post from get-posts. Fails with code 11007 when the channel has no such post.
   <sub>Roomful socket</sub>
-- `valu.Community.getPosts({ channelId, communityId?, subChannelId?, limit?, afterMessageId? })` → `{rootChannelId: string, messages: object[]}`
-  Loads posts/messages in a specific channel or sub-channel. Returns {communityId?, rootChannelId, subChannelId?, messages[]}. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
+- `valu.Community.getPosts({ channelId, communityId?, subChannelId?, limit?, beforeMessageId?, afterMessageId? })` → `{rootChannelId: string, messages: object[], hasMore: boolean}`
+  Loads posts/messages in a specific channel or sub-channel, newest first. Returns {communityId?, rootChannelId, subChannelId?, messages[], hasMore}. While hasMore is true, call again with beforeMessageId to go on to older posts. Each post has messageId, authorId, created, messageTitle, messageBody (Markdown), attachments and commentCount, among other fields. The rootChannelId and subChannelId in the response are the exact values to use when constructing community-post or community-sub-channel-post entity tags — no need to track them separately.
   <sub>Roomful socket</sub>
 - `valu.Community.getSubChannels({ channelId })` → `{rootChannelId: string, subChannels: object[]}`
   Lists all sub-channels of a channel, including the ones nested inside other sub-channels. Returns {rootChannelId, subChannels[]} where each sub-channel has subChannelId, rootChannelId, title, parentSubChannelPath (the IDs of its parents, outermost first, joined by "/"; empty at the top level) and parentSubChannelTitles. In get-posts and create-post, pass rootChannelId as channelId, and subChannelId.

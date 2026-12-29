@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.19.0 — 2026-12-29
+
+### Added
+
+- **`valu.Community.getPosts({ channelId, beforeMessageId })` goes back to older posts.** Posts come
+  newest first, at most 100 per call, and the answer now has `hasMore`. While it is true, call again
+  with the `messageId` of the last post you have. `afterMessageId` only loads newer posts, which its
+  description did not say.
+
+### Fixed
+
+- **A missing post or comment fails with 11007, and `ERROR_CODES.MESSAGE_NOT_FOUND` now says so.**
+  2.18.0 named 17004, a code the server does not send here. `valu.Community.getPost` answered that
+  wrong code itself for a channel without any posts.
+
 ## 2.18.0 — 2026-12-29
 
 ### Added

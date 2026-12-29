@@ -26,13 +26,14 @@ export const ERROR_CODES = {
   /** The platform's own code, passed through: the resource is in a room the
    * user may not see. */
   ROOM_IS_PRIVATE: 803,
+  /** The platform's own code ("Item not found"), passed through by
+   * `Community.get-post` and the comment functions: the channel has no such post
+   * or comment. */
+  MESSAGE_NOT_FOUND: 11007,
   /** The platform's own code, passed through by `Resources.get-thumbnail-url`:
    * the file has no thumbnail. The server makes none for some types (.doc,
    * video). Show a file-type icon instead. */
   THUMBNAIL_NOT_FOUND: 14001,
-  /** The platform's own code, passed through by `Community.get-post` and the
-   * comment functions: the channel has no such post or comment. */
-  MESSAGE_NOT_FOUND: 17004,
 };
 
 /**
