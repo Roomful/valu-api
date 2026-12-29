@@ -164,6 +164,20 @@ export function fakeGuruWebSocket({ autoOpen = false, onSocket } = {}) {
 // ---------------------------------------------------------------------------
 
 /**
+ * `clone` with the files of `data` put back. A browser hands a `File` to
+ * another window as a `File`; Node 22 clones it into a `Blob` without a name.
+ */
+function withFiles(data, clone) {
+  if (data instanceof File) {
+    return new File([clone], data.name, { type: data.type, lastModified: data.lastModified });
+  }
+  if (Array.isArray(data) || Object.getPrototypeOf(data ?? 0) === Object.prototype) {
+    for (const key of Object.keys(clone)) clone[key] = withFiles(data[key], clone[key]);
+  }
+  return clone;
+}
+
+/**
  * One side of a {@link FakeWindowPair}.
  *
  * `postMessage` has the browser's meaning: `X.postMessage(data, targetOrigin)`
@@ -224,7 +238,7 @@ class FakePairWindow {
       this.dropped.push({ data, targetOrigin });
       return;
     }
-    this.dispatch({ data: structuredClone(data), origin: this.peer.origin, source: this.peer });
+    this.dispatch({ data: withFiles(data, structuredClone(data)), origin: this.peer.origin, source: this.peer });
   }
 
   /** Deliver an arbitrary event to this side's listeners — a third window, a forged origin. */
